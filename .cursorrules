@@ -1,0 +1,86 @@
+QuizGame My Version
+
+Voila, il s'agit d'un jeu educatif dont j'ai développé en plusieurs versions et que je souhaite améliorer.
+
+## QuizGame Master que je nomme désormais par "QuizNiger Édition", c'est le nom du jeu, comme sont nom l'indique, il s'agit d'un jeu de quiz qui propose a 'lutilisateur des questions sur des theme et sujets variés, mais basé sur les cultures et geographie du Niger et de l'Afrique de l'Ouest.
+
+La première version que j'ai développé etais en Python pur, jouable directement dans la console du terminale, c'est la version Terminale su jeu que j'ai développé dans le cadre de mon appretissage du Python, c'etais un excellent peojet pour mettre en pratique des notions comme les bases du langage, la base de données, et la modulation.
+
+La deuxième version est allé plus loin, j'avais commencé a avoir du gout pour les interface graphique, donc j'ai fais des  recherche sur comment créer des interfaces graphique en Python, et mes recherches m'ont mené vers Tkinter, ensuite pour une plus belle experience en UI, j'ai découvert CustomTKinter, une surcouche de Tk classique, j'avais entierement codé le jeu en CustoTkinter, et implementé toutes les fonctionnalitées du jeu.
+
+## Objet : Création d'une application web "Quiz Master Game" moderne et immersive.
+Stack Technique : 
+-Python/Django backend (Pour l'instant ne t'occupe pas du backend, tout au long de ce projet, ton role principale serais celui du senior frontend)
+-React/JavaScript avec Tailwind CSS
+-Framer Motion  pour donner des super-pouvoirs d'animation
+
+## 📝 Exemple de questions
+
+Le quiz couvre divers sujets sur le Niger et l'Afrique de l'Ouest :
+
+| Catégorie | Exemple de question |
+|-----------|---------------------|
+| 🌍 Géographie | "Quelle est la capitale du Niger ?" |
+| 🎭 Culture | "Quelle est la danse traditionnelle du Niger ?" |
+| 📜 Histoire | "En quelle année le Niger a-t-il obtenu son indépendance ?" |
+| 🌾 Agriculture | "Quel est l'aliment de base des Nigeriens ?" |
+
+### Règles du jeu
+
+- Le score minimum affiché est **0** (même en cas de réponses incorrectes)
+- Les questions sont tirées aléatoirement 
+- Chaque partie propose **10 questions uniques**
+- Le record est **persisté** entre les sessions
+
+## Vibe & Design :
+Crée une interface au style "Dark Premium" avec une palette de couleurs néon/cyber : Fond bleu nuit profond (#10103d), accents violets vibrants (#7c3aed) et retours visuels dynamiques (vert émeraude pour le succès, rouge rubis pour l'erreur).
+Utilise des coins arrondis généreux (border-radius: 15px), des ombres portées subtiles et des animations fluides lors des transitions d'écrans.
+L'esthétique doit être celle d'un jeu vidéo moderne, épuré mais vivant (utilises des emojis et des icônes élégantes).
+
+## Feedback Temps Réel :
+Quand l'utilisateur répond, la bordure du champ de saisie doit changer de couleur instantanément.
+Affiche un bandeau de feedback temporaire (ex: "✅ +1 point !" ou "❌ Raté, la réponse était...").
+Gestion du Score & Persistance : Le score peut devenir négatif si on se trompe, mais l'affichage final reste au-dessus de 0. Sauvegarde le meilleur score (High Score) de manière persistante (SQLite ou fichier externe).
+Contenu initial : Utilise des questions sur la culture et la géographie du Niger (Capitale, Indépendance, Gastronomie comme le Kilishi, etc.).
+
+## Fonctionnalités :
+*10 questions aléatoires** à chaque partie pour une expérience renouvelée
+*Le quiz propose deux types de questions : 
+	-QCM (Choix Multiples) : 4 choix présentés sous forme de cartes tactiles réactives avec validation visuelle instantanée (émeraude pour bonne réponse, 	rubis pour erreur).
+	-Questions Ouvertes (Textuelles) : Saisie directe au clavier par le joueur avec validation par touche Entrée ou bouton dédié, sans distinction stricte 	majuscule/minuscule pour une ergonomie tolérante.
+*systeme de suggestion (Hint) : 
+	-l'utilisatteur peut cliqué sur un boutton pour demander un indice de la reponse, 
+	-trois indices par partie,
+	-en QCM supprime 2 mauvaises options, 
+	-en texte = révèle la 1ère lettre + nb de lettres (exp: Indice : Commence par 'G' (et contient 14 lettres))
+	- Une fois les 3 indices utilisés, le bouton se désactive pour le reste de la partie
+	-Chaque indice utilisé coûte toujours 0,5 point
+	- Bonus "Zéro Indice" : Si un joueur termine la partie sans utiliser un seul indice, un bonus massif de +2 points est automatiquement ajouté à son score 	final.
+	-un message vert 🎁 BONUS +2 PTS : AUCUN INDICE UTILISÉ ! apparaît
+
+
+
+### LES 3 ÉCRANS DU JEU
+# Écran d'Accueil (StartScreen.jsx) :
+Titre "QuizNiger Édition" en néon.
+Trophée animé.
+Affichage du Record actuel (High Score).
+Bouton de lancement de la partie.
+
+# Écran de Jeu (QuizScreen.jsx) :
+Barre supérieure avec bouton « Quitter la partie » pour abandonner et revenir à l'accueil à tout moment  avec message d'avertissement lui indiquant qu'il va perdre sa progression de la partie, .
+Barre de progression dynamique (Question X/10).
+Carte de la question avec badge de catégorie.
+Bouton d'indice contextuel.
+Zone de réponse (grille QCM ou champ texte avec validation).
+Bandeau temporaire de feedback temps réel (✅ +1 point ! ou ❌ Raté, la bonne réponse était...).
+
+# Écran Final (ResultScreen.jsx) :
+Bilan complet de la session : Score final, Indices restants (ex: 2/3), Record à battre.
+Badge bonus +2 pts si 0 indice utilisé.
+Bouton pour recommencer une nouvelle partie.
+
+## Le But du jeu
+-Objectif Utilisateur (Pédagogique & Ludique)
+Apprendre en s'amusant : Tester et enrichir ses connaissances sur le Niger de façon stimulante et non rébarbative.
+Relever un défi : Tenter de battre son propre record, optimiser ses réponses pour décrocher le bonus parfait des +2 points.
