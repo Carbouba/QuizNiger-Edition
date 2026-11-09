@@ -1,0 +1,86 @@
+import React from 'react';
+import { AnimatePresence } from 'motion/react';
+import { useQuizGame } from './hooks/useQuizGame.jsx';
+import StartScreen from './screens/StartScreen';
+import QuizScreen from './screens/QuizScreen';
+import ResultScreen from './screens/ResultScreen';
+
+/**
+ * QuizGame : Composant racine du jeu QuizNiger Édition
+ * Orchestre les 3 écrans selon la machine à états de useQuizGame
+ */
+export default function QuizGame() {
+    const {
+        gameState,
+        currentQuestion,
+        currentIndex,
+        totalQuestions,
+        score,
+        displayedScore,
+        highScore,
+        hintsRemaining,
+        showHint,
+        disabledOptions,
+        selectedOption,
+        isCorrect,
+        feedback,
+        textInput,
+        setTextInput,
+        startGame,
+        quitGame,
+        triggerHint,
+        submitAnswer
+    } = useQuizGame();
+
+    return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+            <AnimatePresence mode="wait">
+
+                {/* 1. Écran d'accueil */}
+                {gameState === 'START' && (
+                    <StartScreen
+                        key="start"
+                        highScore={highScore}
+                        onStart={startGame}
+                        onQuit={quitGame}
+                    />
+                )}
+
+                {/* 2. Écran de jeu */}
+                {gameState === 'PLAYING' && (
+                    <QuizScreen
+                        key="quiz"
+                        currentQuestion={currentQuestion}
+                        currentIndex={currentIndex}
+                        totalQuestions={totalQuestions}
+                        displayedScore={displayedScore}
+                        highScore={highScore}
+                        hintsRemaining={hintsRemaining}
+                        showHint={showHint}
+                        disabledOptions={disabledOptions}
+                        selectedOption={selectedOption}
+                        isCorrect={isCorrect}
+                        feedback={feedback}
+                        textInput={textInput}
+                        onTextInputChange={setTextInput}
+                        onTriggerHint={triggerHint}
+                        onSubmitAnswer={submitAnswer}
+                        onQuit={quitGame}
+                    />
+                )}
+
+                {/* 3. Écran final de résultats */}
+                {gameState === 'FINISHED' && (
+                    <ResultScreen
+                        key="result"
+                        finalScore={displayedScore}
+                        hintsRemaining={hintsRemaining}
+                        highScore={highScore}
+                        onRestart={startGame}
+                    />
+                )}
+
+            </AnimatePresence>
+        </div>
+    );
+}
