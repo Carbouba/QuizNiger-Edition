@@ -24,7 +24,8 @@ export default function QuizScreen({
                                        onTextInputChange,
                                        onTriggerHint,
                                        onSubmitAnswer,
-                                       onQuit
+                                       onQuit, user,
+                                       quitSound, toggleSound, isMuted, onBouttonClick
                                    }) {
     if (!currentQuestion) return null;
 
@@ -49,6 +50,10 @@ export default function QuizScreen({
                 score={displayedScore}
                 highScore={highScore}
                 onOpenQuitModal={() => setOnOpenQuitModal(true)}
+                user={user}
+                toggleSound={toggleSound}
+                isMuted={isMuted}
+                onBouttonClick={onBouttonClick}
             />
 
             {/* Intitulé de la question */}
@@ -98,6 +103,8 @@ export default function QuizScreen({
                 onQuit={onQuit}
                 isOpen={onOpenQuitModal}
                 onCancelQuit={() => setOnOpenQuitModal(false)}
+                quitSound={quitSound}
+                onBouttonClick={onBouttonClick}
             />
         </motion.div>
 

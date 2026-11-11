@@ -1,30 +1,42 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { X, Volume2 } from 'lucide-react';
+import { X, Volume2, VolumeX } from 'lucide-react';
 
 export default function ProgressBar({
                                         currentIndex,
                                         totalQuestions,
                                         score,
                                         highScore,
-                                        onOpenQuitModal
+                                        onOpenQuitModal, user,toggleSound, isMuted, onBouttonClick
                                     }) {
+
+    const handleQuit = () => {
+        onBouttonClick()
+        if (onOpenQuitModal) onOpenQuitModal();
+    }
     return (
         <div className="w-full mb-8">
             {/* 1. Barre supérieure : Quitter, Titre centré, Son */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
                 <button
-                    onClick={onOpenQuitModal}
+                    onClick={
+                        handleQuit
+                    }
                     className="py-1.5 px-3 group bg-brand-orange hover:bg-brand-orange-hover active:scale-98 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md"
                 >
                     <X size={20} className="transition-all group-hover:scale-[1.5] "/>
                     <span>Quitter la partie</span>
                 </button>
                 <button
-                    className="p-2 -mr-2 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition-colors"
-                    title="Son"
+                    onClick={toggleSound}
+                    className={`p-2 -mr-2 rounded-full transition-colors cursor-pointer bg-blue-50 ${
+                        isMuted
+                            ? 'text-slate-300 hover:text-slate-500 hover:bg-slate-100'
+                            : 'text-blue-600 hover:bg-blue-100'
+                    }`}
+                    title={isMuted ? "Activer le son" : "Couper le son"}
                 >
-                    <Volume2 size={20} />
+                    {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
                 </button>
             </div>
 
@@ -43,7 +55,7 @@ export default function ProgressBar({
                         {score}
                         </motion.div>
                         <div className="flex flex-col items-start gap-2 ">
-                            <span className="text-xs font-bold text-slate-700 block leading-tight">Vous</span>
+                            <span className="text-xs font-bold text-slate-700 block leading-tight">@{user.user_name}</span>
                             <span className="inline-block bg-blue-50 text-blue-600 text-[10px] font-bold px-1.5 py-0.2 rounded">
                           Votre record</span>
                         </div>

@@ -29,7 +29,8 @@ export default function QuizGame() {
         startGame,
         quitGame,
         triggerHint,
-        submitAnswer
+        submitAnswer, user, previousScore, corectQuestions,
+        playVictory, playError, toggleSound, isMuted, playGameStart, playIntro, playButtonClick
     } = useQuizGame();
 
     return (
@@ -43,6 +44,10 @@ export default function QuizGame() {
                         highScore={highScore}
                         onStart={startGame}
                         onQuit={quitGame}
+                        user={user}
+                        onBouttonClick={playButtonClick}
+                        intro={playIntro}
+
                     />
                 )}
 
@@ -66,6 +71,11 @@ export default function QuizGame() {
                         onTriggerHint={triggerHint}
                         onSubmitAnswer={submitAnswer}
                         onQuit={quitGame}
+                        user={user}
+                        quitSound={playError}
+                        toggleSound={toggleSound}
+                        isMuted={isMuted}
+                        onBouttonClick={playButtonClick}
                     />
                 )}
 
@@ -77,6 +87,10 @@ export default function QuizGame() {
                         hintsRemaining={hintsRemaining}
                         highScore={highScore}
                         onRestart={startGame}
+                        user={user}
+                        previousScore={previousScore}
+                        correctQuestions={corectQuestions}
+                        totalQuestions={totalQuestions}
                     />
                 )}
 

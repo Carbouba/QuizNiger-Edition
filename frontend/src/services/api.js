@@ -71,9 +71,10 @@ export function getStoredHighScore() {
     return parseFloat(localStorage.getItem('quiz_high_score') || '0');
 }
 export function getStoredUser(){
-    return localStorage.getItem('storedUser')
+    const data = localStorage.getItem('storedUser')
+    return JSON.parse(data)
 }
 export function saveUser(user){
     // const userExist = getStoredUser()
-    localStorage.setItem('storedUser', user)
+    localStorage.setItem('storedUser', JSON.stringify(user))
 }

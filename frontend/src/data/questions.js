@@ -20,11 +20,51 @@ export const ALL_QUESTIONS = [
         hint: "Cette année est souvent appelée 'l'année de l'Afrique'."
     },
     {
+        id: 'hist-2',
+        category: 'Histoire',
+        text: "De quel pays le Niger a-t-il obtenu son indépendance ?",
+        answer: "France",
+        options: ["Amerique", "France", "Chine", "Espagne"],
+        hint: "Cette année est souvent appelée 'l'année de l'Afrique'."
+    },
+    {
+        id: 'hist-3',
+        category: 'Histoire',
+        text: "Qui fut le premier président du Niger indépendant ?",
+        answer: "Diori Hamani",
+        options: ["Seyni Kountché", "Tandja Mahamadou", "Diori Hamani", "Ibrahim Baré"],
+        hint: "Cette année est souvent appelée 'l'année de l'Afrique'."
+    },
+    {
         id: 'cult-1',
         category: 'Culture & Gastronomie',
         text: "Quelle spécialité de viande séchée et épicée est mondialement réputée au Niger ?",
         answer: "Kilishi",
         options: ["Suya", "Kilishi", "Dambou", "Chawarma"],
+        hint: "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil."
+    },
+    {
+        id: 'cult-8',
+        category: 'Culture & Gastronomie',
+        text: "Comment appelle-t-on la bouillie de mil bue le matin ?",
+        answer: "Koko",
+        options: ["Boullie", "Tapioka", "Degué", "Koko"],
+        hint: "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil."
+    },
+    {
+        id: 'cult-4',
+        category: 'Culture & Gastronomie',
+        text: "Comment s'appelle le thé vert très sucré bu tout au long de la journée ?",
+        answer: "Ataye",
+        options: ["Tisane", "Lipton", "Ataye", "Café"],
+        hint: "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil."
+    },
+    {
+        id: 'cult-3',
+        category: 'Culture & Gastronomie',
+        text: "Comment appelle-t-on le griot au Niger en langue haoussa ?",
+        answer: "Maroki",
+        options: ["Griot", "Maroki", "Talibé", "Almagiri"],
         hint: "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil."
     },
     {
@@ -41,6 +81,22 @@ export const ALL_QUESTIONS = [
         text: "Quelle cité historique est réputée pour sa Grande Mosquée en terre et son minaret de 27m ?",
         answer: "Agadez",
         options: ["Tahoua", "Diffa", "Agadez", "Dosso"],
+        hint: "Cette ville est classée au patrimoine mondial de l'UNESCO comme porte du désert."
+    },
+    {
+        id: 'cult-5',
+        category: 'Culture',
+        text: "Quel vêtement long et ample est porté par les hommes nigériens ?",
+        answer: "Boubou",
+        options: ["Bazin", "Boubou", "Shadda", "Tissu"],
+        hint: "Cette ville est classée au patrimoine mondial de l'UNESCO comme porte du désert."
+    },
+    {
+        id: 'cult-6',
+        category: 'Culture',
+        text: "Quel mot signifie 'bienvenue' en haoussa ?",
+        answer: "Barka da zuwa",
+        options: ["Barka", "Sannu", "Barka da zuwa", "Ina ini"],
         hint: "Cette ville est classée au patrimoine mondial de l'UNESCO comme porte du désert."
     },
     {

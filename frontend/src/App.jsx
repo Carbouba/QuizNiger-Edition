@@ -7,12 +7,17 @@ import ProtectedRoute from "./context/ProtectedRoute.jsx";
 
 function App() {
 
+    const {playIntro, playButtonClick} = useQuizGame()
+
     return (
         <div
             className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-blue-100 selection:text-blue-900">
             <main className="w-full max-w-4xl mx-auto px-4 py-6 md:py-10 flex-1 flex flex-col justify-center">
                 <Routes>
-                    <Route path="/new-profile" element={<CreateProfileScreen/>}/>
+                    <Route path="/new-profile" element={<CreateProfileScreen
+                        onBouttonClick={playButtonClick}
+                        intro={playIntro}
+                    />}/>
                     <Route element={<ProtectedRoute/>}>
                         <Route path="/quiz" element={<QuizGame/>}/>
                     </Route>

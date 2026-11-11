@@ -1,72 +1,262 @@
 
-import { motion } from 'motion/react';
-import {Send} from "lucide-react";
-import {useState} from "react";
+import {AnimatePresence, motion} from 'motion/react';
+import {Send, Loader2, AlertCircle, ArrowLeftFromLineIcon} from "lucide-react";
+import {useEffect, useState} from "react";
+import {saveUser} from "../../services/api.js";
+import {Link, Navigate, useNavigate} from "react-router-dom";
 
-export default function CreateProfileScreen() {
+export default function CreateProfileScreen({onBouttonClick, intro}) {
     const [fulleName, setFullName] = useState("")
     const [userName, setUserName] = useState("")
+    const [creatingProfileLoading, setCreatingProfileLoading] = useState(false)
+    const [validatingProfileLoading, setValidatingProfileLoading] = useState(false)
+    const [activeTab, setActiveTab] = useState('infos')
+    const [error, setError] = useState('')
+
+    const navigate = useNavigate()
+
     const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
-            // onSubmit(value);
+            handleSubmit(e)
         }
-    };
+    }
+
+    const handleSubmit = (e) => {
+        e.preventDefault()
+        if (!userName || !fulleName) {
+            setError('Veuillez renseigner tous les champs obligatoires.')
+            setTimeout(() => {
+                setError(null)
+            }, 2000)
+            return
+        }
+        setValidatingProfileLoading(true)
+        setTimeout(() => {
+            setValidatingProfileLoading(false)
+            setActiveTab('confirm')
+        }, 1000)
+    }
+
+    const handleSaveProfile = () => {
+        const user = {
+            full_name: fulleName,
+            user_name: userName
+        }
+        saveUser(user)
+
+        setTimeout(() => {
+            return navigate('/quiz')
+        }, 2000)
+    }
+
+
+    const userInitials = (
+        fulleName
+    )
+    .trim()
+    .substring(0, 2)
+    .toUpperCase();
+
+    const playIntro = () => intro()
+
+
+    useEffect(() => {
+        playIntro()
+    }, [])
 
     return (
         <motion.div
-            key="finished"
+            key="new-profile"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center p-8 md:p-12 text-center max-w-3xl mx-auto w-full bg-slate-500"
+            className="flex flex-col items-center p-8 md:p-12 text-center max-w-3xl mx-auto w-full "
         >
-            <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight mb-1">
-                Bienvenue !
-            </h2>
-            <p className="text-slate-500 text-sm font-medium mb-6">
-                Commençons par créer ton profile
-            </p>
-            <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex flex-col  w-full"
-            >
-                <div className="flex flex-col gap-2">
-                    <label htmlFor="full_name">Quel est ton nom complet ?</label>
-                    <input
-                        id="full_name"
-                        type="text"
-                        value={fulleName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Tapez votre réponse ici..."
-                        className=
-                            "flex-1 bg-white border-2 rounded-2xl px-5 py-4 font-semibold text-base md:text-lg text-slate-900 outline-none transition-all placeholder:text-slate-400 custom-button-shadow"
-                        autoFocus={true}
-                    />
-                </div>
-                <div className="flex flex-col gap-2">
-                    <label htmlFor="user_name">Quel est ton nom complet ?</label>
-                    <input
-                        id="user_name"
-                        type="text"
-                        value={fulleName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Tapez votre réponse ici..."
-                        className=
-                            "flex-1 bg-white border-2 rounded-2xl px-5 py-4 font-semibold text-base md:text-lg text-slate-900 outline-none transition-all placeholder:text-slate-400 custom-button-shadow"
-                        autoFocus={true}
-                    />
-                </div>
-            </motion.div>
+
+            {
+                activeTab === 'infos' && (
+                    <>
+                        <AnimatePresence mode={"wait"}>
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 1.5 }}
+                                exit={{opacity: 0, y: 8}}
+                            >
+                                <motion.div
+                                    key="h1.1"
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: .90 }}
+
+                                >
+                                    <h2 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-1">
+                                        Bienvenue !
+                                    </h2>
+                                    <p className="text-slate-500 text-sm md:text-xl font-medium mb-8">
+                                        Commençons par créer votre profil
+                                    </p>
+                                </motion.div>
+                                <div
+                                    className="flex flex-col sm:flex-row sm:items-center gap-3 w-full mb-8"
+                                >
+                                    <div className="flex sm:flex-1 flex-col text-left gap-1 text-slate-500 font-bold text-xs sm:text-sm">
+                                        <label htmlFor="full_name">Quel est votre nom complet ?</label>
+                                        <input
+                                            id="full_name"
+                                            type="text"
+                                            value={fulleName}
+                                            onChange={(e) => setFullName(e.target.value)}
+                                            onKeyDown={handleKeyDown}
+                                            placeholder="Exp: Boubacar Mamane Sani..."
+                                            className=
+                                                "flex-1 bg-white border-2 rounded-2xl px-5 py-4 font-semibold text-base md:text-lg text-slate-900 outline-none transition-all placeholder:text-slate-400 custom-button-shadow"
+                                            autoFocus={true}
+                                        />
+                                    </div>
+                                    <div className="flex flex-col text-left sm:items-start gap-1 text-slate-500 font-bold text-xs sm:text-sm">
+                                        <label htmlFor="user_name">Choisissez un nom d'utilisateur</label>
+                                        <input
+                                            id="user_name"
+                                            type="text"
+                                            value={userName}
+                                            onChange={(e) => setUserName(e.target.value)}
+                                            onKeyDown={handleKeyDown}
+                                            placeholder="Exp: Carbouba...."
+                                            className=
+                                                "flex-1 bg-white border-2 rounded-2xl px-5 py-4 font-semibold text-base md:text-lg text-slate-900 outline-none transition-all placeholder:text-slate-400 custom-button-shadow"
+                                        />
+                                    </div>
+                                </div>
+
+                                {error && (
+                                    <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs flex items-start gap-2.5 animate-in fade-in mb-4">
+                                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                                        <span className="font-semibold">{error}</span>
+                                    </div>
+                                )}
+
+                                <div
+                                    className="flex flex-col-reverse gap-2 md:flex-row w-full">
+                                    <Link
+                                        to="/quiz"
+                                        onClick={() => onBouttonClick()}
+                                        className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                    >
+                                        <ArrowLeftFromLineIcon size={16}/>
+                                        <span>Retour à l'accueil</span>
+                                    </Link>
+                                    <button
+                                        onClick={(e) => {
+                                            onBouttonClick()
+                                            handleSubmit(e)
+                                        }}
+                                        disabled={validatingProfileLoading}
+                                        className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-blue hover:bg-brand-blue-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                    >
+                                        {validatingProfileLoading
+                                            ? (
+                                                <>
+                                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                                    <span>Chargement...</span>
+                                                </>
+                                            ) :
+                                            (
+                                                <>
+                                                    <Send size={16} />
+                                                    <span>Envoyer</span>
+                                                </>
+                                            )
+                                        }
+
+                                    </button>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+                    </>
+                )
+            }
+            {activeTab === 'confirm' && (
+                <>
+                    <AnimatePresence mode={"wait"}>
+                        <motion.div key="confirm"
+                                    initial={{ opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 1 }}
+                                    exit={{opacity: 0, y: 8}}
+
+                        >
+                            <motion.div
+                                key="h1"
+                                initial={{ opacity: 0, scale: 0.90 }}
+                                animate={{ opacity: 1, scale: 1 }}>
+                                <h2 className="text-4xl text-center md:text-6xl font-black text-slate-900 tracking-tight mb-1">
+                                    👋 Barka da zuwa
+                                </h2>
+                                <p className="text-slate-500 text-sm md:text-xl font-medium mb-8">
+                                    Veuillez revérifier les informations que vous avez fournies.
+                                </p>
+                            </motion.div>
+
+                            <div className="flex flex-col items-center gap-2">
+                                <div className="w-20 h-20 rounded-lg bg-brand-orange/20 text-brand-orange border-2  border-brand-orange-hover/30 flex items-center justify-center font-bold text-4xl shrink-0">
+                                    {userInitials}
+                                </div>
+                                <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight mb-1">
+                                    {fulleName}
+                                </h2>
+                                <p className="text-slate-500 text-xl font-medium mb-8">
+                                    @{userName}
+                                </p>
+                            </div>
 
 
-            <button
-                className="px-8 py-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all cursor-pointer disabled:opacity-40 disabled:scale-100 flex items-center justify-center gap-2 shadow-sm"
-            >
-                <Send size={16} />
-                <span>Valider</span>
-            </button>
+                            <motion.div
+                                key="btns"
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="flex flex-col-reverse gap-2 md:flex-row">
+                                <button
+                                    onClick={() => {
+                                        onBouttonClick()
+                                        setActiveTab('infos')
+                                    }}
+                                    className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                >
+                                    <ArrowLeftFromLineIcon size={16}/>
+                                    <span>Retourner</span>
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        onBouttonClick()
+                                        setCreatingProfileLoading(!creatingProfileLoading)
+                                        handleSaveProfile()
+                                    }}
+                                    disabled={creatingProfileLoading}
+                                    className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-green hover:bg-brand-green-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                >
+                                    {creatingProfileLoading
+                                        ? (
+                                            <>
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                <span>Création du profil...</span>
+                                            </>
+                                        ) :
+                                        (
+                                            <>
+                                                <Send size={16} />
+                                                <span>Créer mon profil</span>
+                                            </>
+                                        )
+                                    }
+
+                                </button>
+
+                            </motion.div>
+                        </motion.div>
+                    </AnimatePresence>
+
+                </>
+            )}
         </motion.div>
     );
 }

@@ -4,8 +4,9 @@ import {AnimatePresence, motion} from "motion/react";
 /*
 * Affiche une boîte de dialogue si le joueur tente de quitter en cours de partie.
 * */
-export function QuitGameModal({onQuit, isOpen, indx, totalQestions, onCancelQuit}){
+export function QuitGameModal({onQuit, isOpen, indx, totalQestions, onCancelQuit, quitSound, onBouttonClick}){
     if (!isOpen) return null;
+    quitSound()
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
@@ -42,7 +43,10 @@ export function QuitGameModal({onQuit, isOpen, indx, totalQestions, onCancelQuit
                         Terminé la partie
                     </button>
                     <button
-                        onClick={onCancelQuit}
+                        onClick={() => {
+                            onBouttonClick()
+                            onCancelQuit()
+                        }}
                         type="submit"
                         className="w-full py-2.5 px-4 group bg-quiz-error hover:bg-brand-orange-hover text-white font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98 hover:scale-[1.02] transition-all"
                     >
