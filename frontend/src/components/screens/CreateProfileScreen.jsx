@@ -25,7 +25,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         if (!userName || !fulleName) {
             setError('Veuillez renseigner tous les champs obligatoires.')
             setTimeout(() => {
-                setError(null)
+                setError('')
             }, 2000)
             return
         }
@@ -42,6 +42,9 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
             user_name: userName
         }
         saveUser(user)
+
+        // Envoie un +1 dans votre tableau de bord Umami !
+        window.umami?.track('profil_cree')
 
         setTimeout(() => {
             return navigate('/quiz')
