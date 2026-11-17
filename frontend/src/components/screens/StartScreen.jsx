@@ -29,16 +29,16 @@ export default function StartScreen({ highScore, onStart, onQuit, user, intro, o
                 {/*</div>*/}
 
                 {/* 1. Barre supérieure : Quitter*/}
-                <div className="flex items-center justify-between pb-4 border-b border-slate-300 mb-6">
-                    <Link
-                        to='/new-profile'
-                        onClick={() => onBouttonClick()}
-                        className="py-1.5 px-3 group bg-brand-green hover:bg-brand-green-hover active:scale-98 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md"
-                    >
-                        <ArrowLeftFromLineIcon size={20} className="transition-all group-hover:-translate-x-1" />
-                        <span>Créer mon profil</span>
-                    </Link>
-                </div>
+                {/*<div className="flex items-center justify-between pb-4 border-b border-slate-300 mb-6">*/}
+                {/*    <Link*/}
+                {/*        to='/new-profile'*/}
+                {/*        onClick={() => onBouttonClick()}*/}
+                {/*        className="py-1.5 px-3 group bg-brand-green hover:bg-brand-green-hover active:scale-98 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md"*/}
+                {/*    >*/}
+                {/*        <ArrowLeftFromLineIcon size={20} className="transition-all group-hover:-translate-x-1" />*/}
+                {/*        <span>Créer mon profil</span>*/}
+                {/*    </Link>*/}
+                {/*</div>*/}
 
                 {/*<h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-3">*/}
                 {/*    Quiz<span className="text-brand-orange">Niger</span> Édition*/}
