@@ -44,7 +44,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         saveUser(user)
 
         // Envoie un +1 dans votre tableau de bord Umami !
-        window.umami?.track('profil_cree')
+        window.umami?.track(`Nouveau joueur: ${userName}`)
 
         setTimeout(() => {
             return navigate('/quiz')
