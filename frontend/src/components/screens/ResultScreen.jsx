@@ -9,7 +9,7 @@ export default function ResultScreen({
                                          onRestart,
                                          user,
                                          correctQuestions,
-                                         totalQuestions,
+                                         totalQuestions, onBouttonClick
                                      }) {
     const gotBonus = hintsRemaining === 3
     const hasBattleScore = finalScore >= highScore
@@ -46,14 +46,18 @@ export default function ResultScreen({
                                 key="span1"
                                 initial={{scale: 0}}
                                 animate={{scale: 1.2}}
-                                transition={{duration: 1, scale: {type: "spring", visualDuration: 0.8, bounce: 0.5}}}
+                                transition={{duration: 1,
+                                    repeat: Infinity,
+                                    scale: {type: "spring", visualDuration: 0.8, bounce: 0.5}}}
                                 className="sm:text-9xl text-8xl translate-x-10">🎉
                             </motion.span>
                             <motion.span
                                 key='span2'
                                 initial={{scale: 0}}
                                 animate={{scale: 1.2}}
-                                transition={{duration: 1, scale: {type: "spring", visualDuration: 0.4, bounce: 0.5}}}
+                                transition={{duration: 1,
+                                repeat: Infinity,
+                                    scale: {type: "spring", visualDuration: 0.4, bounce: 0.5}}}
                                 className="sm:text-9xl text-8xl -rotate-90 -translate-x-10">🎉
                             </motion.span>
                         </motion.div>
@@ -131,7 +135,7 @@ export default function ResultScreen({
 
                 <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-            Record à battre
+            Record
           </span>
                     <span className="text-2xl md:text-3xl font-black text-blue-600">
             {highScore}
@@ -141,7 +145,10 @@ export default function ResultScreen({
 
             {/* Bouton Rejouer */}
             <button
-                onClick={onRestart}
+                onClick={() => {
+                    onBouttonClick()
+                    onRestart()
+                }}
                 className="w-full sm:py-4.5 py-3 px-3 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-2xl sm:text-base text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
             >
                 <RotateCcw size={18}/>

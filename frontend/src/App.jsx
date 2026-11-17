@@ -1,11 +1,19 @@
 import QuizGame from "./components/QuizGame.jsx";
-import {Routes, Route} from "react-router-dom";
+import {Routes, Route, useLocation, useNavigate} from "react-router-dom";
 import CreateProfileScreen from "./components/screens/CreateProfileScreen.jsx";
 import {useQuizGame} from "./components/hooks/useQuizGame.jsx";
 import ProtectedRoute from "./context/ProtectedRoute.jsx";
+import {useEffect} from "react";
 
 
 function App() {
+    // const location = useLocation()
+    const navigate = useNavigate()
+    useEffect(() => {
+        if(location.pathname === '/'){
+            navigate('/quiz')
+        }
+    }, []);
 
     const {playIntro, playButtonClick} = useQuizGame()
 

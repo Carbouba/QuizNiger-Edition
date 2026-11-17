@@ -1,4 +1,3 @@
-
 import {AnimatePresence, motion} from 'motion/react';
 import {Send, Loader2, AlertCircle, ArrowLeftFromLineIcon} from "lucide-react";
 import {useEffect, useState} from "react";
@@ -67,26 +66,26 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
     return (
         <motion.div
             key="new-profile"
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{opacity: 0, scale: 0.98}}
+            animate={{opacity: 1, scale: 1}}
             className="flex flex-col items-center p-8 md:p-12 text-center max-w-3xl mx-auto w-full "
         >
 
-            {
-                activeTab === 'infos' && (
-                    <>
-                        <AnimatePresence mode={"wait"}>
+            <AnimatePresence mode={"wait"}>
+                {
+                    activeTab === 'infos' && (
+                        <>
                             <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 1.5 }}
+                                initial={{opacity: 0, y: 10}}
+                                animate={{opacity: 1, y: 0}}
+                                transition={{duration: 1.5}}
                                 exit={{opacity: 0, y: 8}}
                             >
                                 <motion.div
                                     key="h1.1"
-                                    initial={{ opacity: 0, y: 5 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: .90 }}
+                                    initial={{opacity: 0, y: 5}}
+                                    animate={{opacity: 1, y: 0}}
+                                    transition={{duration: .90}}
 
                                 >
                                     <h2 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-1">
@@ -99,7 +98,8 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                 <div
                                     className="flex flex-col sm:flex-row sm:items-center gap-3 w-full mb-8"
                                 >
-                                    <div className="flex sm:flex-1 flex-col text-left gap-1 text-slate-500 font-bold text-xs sm:text-sm">
+                                    <div
+                                        className="flex sm:flex-1 flex-col text-left gap-1 text-slate-500 font-bold text-xs sm:text-sm">
                                         <label htmlFor="full_name">Quel est votre nom complet ?</label>
                                         <input
                                             id="full_name"
@@ -113,7 +113,8 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                             autoFocus={true}
                                         />
                                     </div>
-                                    <div className="flex flex-col text-left sm:items-start gap-1 text-slate-500 font-bold text-xs sm:text-sm">
+                                    <div
+                                        className="flex flex-col text-left sm:items-start gap-1 text-slate-500 font-bold text-xs sm:text-sm">
                                         <label htmlFor="user_name">Choisissez un nom d'utilisateur</label>
                                         <input
                                             id="user_name"
@@ -128,12 +129,21 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                     </div>
                                 </div>
 
-                                {error && (
-                                    <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs flex items-start gap-2.5 animate-in fade-in mb-4">
-                                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                                        <span className="font-semibold">{error}</span>
-                                    </div>
-                                )}
+                                <AnimatePresence mode={"popLayout"}>
+                                    {error && (
+                                        <motion.div
+                                            className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs flex items-start gap-2.5 animate-in fade-in mb-4"
+                                            key="error"
+                                            initial={{y: -10, opacity: 0}}
+                                            animate={{y: 0, opacity: 1}}
+                                            exit={{y: -10, opacity: 0}}
+                                            transition={{duration: .25, y: {type: 'spring', bounce: .5}}}
+                                        >
+                                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5"/>
+                                            <span className="font-semibold">{error}</span>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
 
                                 <div
                                     className="flex flex-col-reverse gap-2 md:flex-row w-full">
@@ -156,13 +166,13 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                         {validatingProfileLoading
                                             ? (
                                                 <>
-                                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                                    <Loader2 className="w-4 h-4 animate-spin"/>
                                                     <span>Chargement...</span>
                                                 </>
                                             ) :
                                             (
                                                 <>
-                                                    <Send size={16} />
+                                                    <Send size={16}/>
                                                     <span>Envoyer</span>
                                                 </>
                                             )
@@ -171,24 +181,25 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                     </button>
                                 </div>
                             </motion.div>
-                        </AnimatePresence>
-                    </>
-                )
-            }
+
+                        </>
+                    )
+                }
+            </AnimatePresence>
+            <AnimatePresence mode={"wait"}>
             {activeTab === 'confirm' && (
                 <>
-                    <AnimatePresence mode={"wait"}>
                         <motion.div key="confirm"
-                                    initial={{ opacity: 0, y: 8 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 1 }}
+                                    initial={{opacity: 0, y: 8}}
+                                    animate={{opacity: 1, y: 0}}
+                                    transition={{duration: 1}}
                                     exit={{opacity: 0, y: 8}}
 
                         >
                             <motion.div
                                 key="h1"
-                                initial={{ opacity: 0, scale: 0.90 }}
-                                animate={{ opacity: 1, scale: 1 }}>
+                                initial={{opacity: 0, scale: 0.90}}
+                                animate={{opacity: 1, scale: 1}}>
                                 <h2 className="text-4xl text-center md:text-6xl font-black text-slate-900 tracking-tight mb-1">
                                     👋 Barka da zuwa
                                 </h2>
@@ -198,7 +209,8 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                             </motion.div>
 
                             <div className="flex flex-col items-center gap-2">
-                                <div className="w-20 h-20 rounded-lg bg-brand-orange/20 text-brand-orange border-2  border-brand-orange-hover/30 flex items-center justify-center font-bold text-4xl shrink-0">
+                                <div
+                                    className="w-20 h-20 rounded-lg bg-brand-orange/20 text-brand-orange border-2  border-brand-orange-hover/30 flex items-center justify-center font-bold text-4xl shrink-0">
                                     {userInitials}
                                 </div>
                                 <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight mb-1">
@@ -212,8 +224,8 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
 
                             <motion.div
                                 key="btns"
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
+                                initial={{opacity: 0, y: 8}}
+                                animate={{opacity: 1, y: 0}}
                                 className="flex flex-col-reverse gap-2 md:flex-row">
                                 <button
                                     onClick={() => {
@@ -237,13 +249,13 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                     {creatingProfileLoading
                                         ? (
                                             <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                <Loader2 className="w-4 h-4 animate-spin"/>
                                                 <span>Création du profil...</span>
                                             </>
                                         ) :
                                         (
                                             <>
-                                                <Send size={16} />
+                                                <Send size={16}/>
                                                 <span>Créer mon profil</span>
                                             </>
                                         )
@@ -253,10 +265,11 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
 
                             </motion.div>
                         </motion.div>
-                    </AnimatePresence>
+
 
                 </>
             )}
+            </AnimatePresence>
         </motion.div>
     );
 }

@@ -91,6 +91,7 @@ export default function QuizGame() {
                         previousScore={previousScore}
                         correctQuestions={corectQuestions}
                         totalQuestions={totalQuestions}
+                        onBouttonClick={playButtonClick}
                     />
                 )}
 

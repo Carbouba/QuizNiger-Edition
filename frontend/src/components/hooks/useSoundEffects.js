@@ -10,7 +10,7 @@ const SOUND_PRESETS = {
         notes: [480, 720],       // Deux notes rapides qui montent
         durees: [0.03, 0.05],    // Très court
         type: 'sine',
-        volume: 0.08             // Modifiez ici si le clic est trop fort ou trop faible !
+        volume: 0.20          // Modifiez ici si le clic est trop fort ou trop faible !
     },
 
     // 2. Musique douce d'accueil (StartScreen)
@@ -18,7 +18,7 @@ const SOUND_PRESETS = {
         notes: [330, 392, 494, 587], // Accord musical zen
         durees: [0.25, 0.25, 0.35, 0.50],
         type: 'sine',
-        volume: 0.09
+        volume: 0.20
     },
 
     // 3. Coup d'envoi quand le quiz commence (QuizScreen)
@@ -26,7 +26,7 @@ const SOUND_PRESETS = {
         notes: [440, 554, 880],  // "Prêt ? Partez !"
         durees: [0.08, 0.08, 0.25],
         type: 'sine',
-        volume: 0.12
+        volume: 0.50
     },
 
     // 4. Bonne réponse (+1 pt)
@@ -34,15 +34,15 @@ const SOUND_PRESETS = {
         notes: [523, 659, 784],  // Do - Mi - Sol joyeux
         durees: [0.08, 0.08, 0.16],
         type: 'sine',
-        volume: 0.12
+        volume: 0.50
     },
 
     // 5. Mauvaise réponse (-1 pt)
     error: {
-        notes: [220, 160],       // Deux notes graves qui descendent
+        notes: [160, 110],       // Deux notes graves qui descendent
         durees: [0.12, 0.22],
         type: 'triangle',        // Onde triangle pour marquer l'erreur
-        volume: 0.10
+        volume: 1
     },
 
     // 6. Indice demandé (💡)
@@ -50,7 +50,7 @@ const SOUND_PRESETS = {
         notes: [880, 1175],      // Deux notes très aiguës type "idée / carillon"
         durees: [0.06, 0.18],
         type: 'sine',
-        volume: 0.09
+        volume: 0.10
     },
 
     // 7. Victoire (Nouveau record battu !)
@@ -58,7 +58,7 @@ const SOUND_PRESETS = {
         notes: [440, 554, 659, 880], // Fanfare montante
         durees: [0.10, 0.10, 0.10, 0.40],
         type: 'sine',
-        volume: 0.14
+        volume: 1
     },
 
     // 8. Défaite (Record non battu)
@@ -66,7 +66,7 @@ const SOUND_PRESETS = {
         notes: [392, 349, 311, 261], // Petite mélodie descendante mélancolique
         durees: [0.18, 0.18, 0.22, 0.45],
         type: 'triangle',
-        volume: 0.10
+        volume: 1
     }
 };
 

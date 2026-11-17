@@ -11,7 +11,6 @@ export default function ProgressBar({
                                     }) {
 
     const handleQuit = () => {
-        onBouttonClick()
         if (onOpenQuitModal) onOpenQuitModal();
     }
     return (
