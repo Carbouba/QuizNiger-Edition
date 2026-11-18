@@ -1,5 +1,13 @@
 import {AnimatePresence, motion} from 'motion/react';
-import {Send, Loader2, AlertCircle, ArrowLeftFromLineIcon} from "lucide-react";
+import {
+    Send,
+    Loader2,
+    AlertCircle,
+    ArrowLeftFromLineIcon,
+    ArrowRight,
+    ArrowLeftIcon,
+    ArrowRightFromLineIcon
+} from "lucide-react";
 import {useEffect, useState} from "react";
 import {saveUser} from "../../services/api.js";
 import {Link, Navigate, useNavigate} from "react-router-dom";
@@ -55,7 +63,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         saveUser(user)
 
         // Envoie un +1 dans votre tableau de bord Umami !
-        // window.umami?.track(`Nouveau joueur: ${userName}`)
+        window.umami?.track(`Nouveau joueur: ${userName}`)
 
         setTimeout(() => {
             return navigate('/quiz')
@@ -129,7 +137,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                     </div>
                                     <div
                                         className="flex flex-col text-left sm:items-start gap-1 text-slate-500 font-bold text-xs sm:text-sm">
-                                        <label htmlFor="user_name">Choisissez un nom d'utilisateur</label>
+                                        <label htmlFor="user_name">Choisissez un nom de joueur</label>
                                         <input
                                             id="user_name"
                                             type="text"
@@ -161,21 +169,21 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
 
                                 <div
                                     className="flex flex-col-reverse gap-2 md:flex-row w-full">
-                                    <Link
-                                        to="/quiz"
-                                        onClick={() => onBouttonClick()}
-                                        className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
-                                    >
-                                        <ArrowLeftFromLineIcon size={16}/>
-                                        <span>Retour à l'accueil</span>
-                                    </Link>
+                                    {/*<Link*/}
+                                    {/*    to="/quiz"*/}
+                                    {/*    onClick={() => onBouttonClick()}*/}
+                                    {/*    className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}*/}
+                                    {/*>*/}
+                                    {/*    <ArrowLeftFromLineIcon size={16}/>*/}
+                                    {/*    <span>Retour à l'accueil</span>*/}
+                                    {/*</Link>*/}
                                     <button
                                         onClick={(e) => {
                                             onBouttonClick()
                                             handleSubmit(e)
                                         }}
                                         disabled={validatingProfileLoading}
-                                        className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-blue hover:bg-brand-blue-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                        className={`group cursor-pointer active:scale-95 px-8 py-4 bg-brand-blue hover:bg-brand-blue-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
                                     >
                                         {validatingProfileLoading
                                             ? (
@@ -186,8 +194,8 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                             ) :
                                             (
                                                 <>
-                                                    <Send size={16}/>
-                                                    <span>Envoyer</span>
+                                                    <span>Suivant</span>
+                                                    <ArrowRightFromLineIcon size={16} className="group-hover:scale-[1.5] group-hover:translate-x-1 transition-all"/>
                                                 </>
                                             )
                                         }
@@ -245,9 +253,9 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                         onBouttonClick()
                                         setActiveTab('infos')
                                     }}
-                                    className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                    className={`group cursor-pointer active:scale-95 px-8 py-4 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
                                 >
-                                    <ArrowLeftFromLineIcon size={16}/>
+                                    <ArrowLeftFromLineIcon size={16} className="group-hover:scale-[1.5] group-hover:-translate-x-1 transition-all"/>
                                     <span>Retourner</span>
                                 </button>
                                 <button
@@ -257,7 +265,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                         handleSaveProfile()
                                     }}
                                     disabled={creatingProfileLoading}
-                                    className={`cursor-pointer active:scale-95 px-8 py-4 bg-brand-green hover:bg-brand-green-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
+                                    className={`group cursor-pointer active:scale-95 px-8 py-4 bg-brand-green hover:bg-brand-green-hover text-white rounded-2xl font-bold uppercase tracking-wider text-sm transition-all disabled:opacity-40  flex items-center justify-center gap-2 shadow-sm w-full`}
                                 >
                                     {creatingProfileLoading
                                         ? (
@@ -268,7 +276,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                         ) :
                                         (
                                             <>
-                                                <Send size={16}/>
+                                                <Send size={16} className="group-hover:scale-[1.2] group-hover:translate-x-1 transition-all"/>
                                                 <span>Créer mon profil</span>
                                             </>
                                         )
