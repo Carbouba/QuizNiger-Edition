@@ -11,6 +11,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
     const [validatingProfileLoading, setValidatingProfileLoading] = useState(false)
     const [activeTab, setActiveTab] = useState('infos')
     const [error, setError] = useState('')
+    const [userNameHasBlank, setUserNameHasBlank] = useState(false)
 
     const navigate = useNavigate()
 
@@ -23,7 +24,14 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
     const handleSubmit = (e) => {
         e.preventDefault()
         if (!userName || !fulleName) {
-            setError('Veuillez renseigner tous les champs obligatoires.')
+            setError('Veuillez renseigner tous les champs.')
+            setTimeout(() => {
+                setError('')
+            }, 2000)
+            return
+        }
+        if (userName.includes(' ')){
+            setError('Le nom d\'utilisateur ne doit pas contenir d\'espace.')
             setTimeout(() => {
                 setError('')
             }, 2000)
@@ -37,14 +45,17 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
     }
 
     const handleSaveProfile = () => {
+
         const user = {
             full_name: fulleName,
             user_name: userName
+            .trim()
+            .toLowerCase()
         }
         saveUser(user)
 
         // Envoie un +1 dans votre tableau de bord Umami !
-        window.umami?.track(`Nouveau joueur: ${userName}`)
+        // window.umami?.track(`Nouveau joueur: ${userName}`)
 
         setTimeout(() => {
             return navigate('/quiz')
@@ -74,15 +85,15 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
             className="flex flex-col items-center p-8 md:p-12 text-center max-w-3xl mx-auto w-full "
         >
 
-            <AnimatePresence mode={"wait"}>
+
                 {
                     activeTab === 'infos' && (
                         <>
                             <motion.div
                                 initial={{opacity: 0, y: 10}}
                                 animate={{opacity: 1, y: 0}}
-                                transition={{duration: 1.5}}
-                                exit={{opacity: 0, y: 8}}
+                                transition={{duration: 1}}
+                                exit={{opacity: 0}}
                             >
                                 <motion.div
                                     key="h1.1"
@@ -132,7 +143,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                     </div>
                                 </div>
 
-                                <AnimatePresence mode={"popLayout"}>
+                                <AnimatePresence mode={"wait"}>
                                     {error && (
                                         <motion.div
                                             className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs flex items-start gap-2.5 animate-in fade-in mb-4"
@@ -188,15 +199,14 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                         </>
                     )
                 }
-            </AnimatePresence>
-            <AnimatePresence mode={"wait"}>
+
             {activeTab === 'confirm' && (
                 <>
                         <motion.div key="confirm"
                                     initial={{opacity: 0, y: 8}}
                                     animate={{opacity: 1, y: 0}}
                                     transition={{duration: 1}}
-                                    exit={{opacity: 0, y: 8}}
+                                    exit={{opacity: 0}}
 
                         >
                             <motion.div
@@ -272,7 +282,6 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
 
                 </>
             )}
-            </AnimatePresence>
         </motion.div>
     );
 }

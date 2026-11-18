@@ -44,7 +44,7 @@ export default function StartScreen({ highScore, onStart, onQuit, user, intro, o
                 {/*    Quiz<span className="text-brand-orange">Niger</span> Édition*/}
                 {/*</h1>*/}
                 <h2 className="text-3xl text-center md:text-4xl font-black text-slate-900 tracking-tight mb-1">
-                    👋 Sannu <span className="text-brand-orange">@{user?.user_name}</span>
+                    👋 Sannu <span className="text-brand-orange">@{user?.user_name.toLowerCase()}</span>
                 </h2>
                 <p className="text-slate-500 text-md font-medium mb-8">
                     Testez vos connaissances sur des sujets variés :
