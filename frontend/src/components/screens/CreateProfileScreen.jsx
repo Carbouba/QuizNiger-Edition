@@ -12,6 +12,18 @@ import {useEffect, useState} from "react";
 import {saveUser} from "../../services/api.js";
 import {Link, Navigate, useNavigate} from "react-router-dom";
 
+// Générateur de couleur déterministe pour les avatars
+const AVATAR_COLORS = [
+    'bg-blue-500', 'bg-indigo-500', 'bg-purple-500',
+    'bg-pink-500', 'bg-teal-500', 'bg-emerald-500', 'bg-amber-500'
+];
+
+function getAvatarColor(name = '') {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
+    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
 export default function CreateProfileScreen({onBouttonClick, intro}) {
     const [fulleName, setFullName] = useState("")
     const [userName, setUserName] = useState("")
@@ -71,19 +83,20 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
     }
 
 
-    const userInitials = (
-        fulleName
-    )
-    .trim()
-    .substring(0, 2)
-    .toUpperCase();
-
     const playIntro = () => intro()
 
 
     useEffect(() => {
         playIntro()
     }, [])
+
+    const initial = fulleName
+    .trim()
+    .split(' ') // Decoupe le nom par l'espace, renvoie une liste
+    .map((n) => n[0]) // Parcour la liste recuperé la premiere lettre de chaque element
+    .join('') // Joint Tous les elements en supprimment l'espace
+    .slice(0, 2) // Extrais une portion de chaque element en commenàant par l'element 0 à 2 exclu
+    .toUpperCase() // Transforme les lettre en majiscule
 
     return (
         <motion.div
@@ -230,9 +243,8 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                             </motion.div>
 
                             <div className="flex flex-col items-center gap-2">
-                                <div
-                                    className="w-20 h-20 rounded-lg bg-brand-orange/20 text-brand-orange border-2  border-brand-orange-hover/30 flex items-center justify-center font-bold text-4xl shrink-0">
-                                    {userInitials}
+                                <div className={`w-20 h-20 rounded-full ${getAvatarColor(fulleName)} text-white  flex items-center justify-center font-bold text-xl shrink-0 shadow-2xs`}>
+                                    {initial}
                                 </div>
                                 <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight mb-1">
                                     {fulleName}
