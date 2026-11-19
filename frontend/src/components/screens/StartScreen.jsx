@@ -1,6 +1,6 @@
 
 import { motion } from 'motion/react';
-import {Play, Trophy, Sparkles, Volume2, X, ArrowLeftFromLineIcon, CheckCircle} from 'lucide-react';
+import {Play, Trophy, Sparkles, Volume2, X, ArrowLeftFromLineIcon, CheckCircle, User} from 'lucide-react';
 import {Link} from "react-router-dom";
 
 export default function StartScreen({ highScore, onStart, onQuit, user, intro, onBouttonClick }) {
@@ -38,6 +38,14 @@ export default function StartScreen({ highScore, onStart, onQuit, user, intro, o
                 {/*        <ArrowLeftFromLineIcon size={20} className="transition-all group-hover:-translate-x-1" />*/}
                 {/*        <span>Créer mon profil</span>*/}
                 {/*    </Link>*/}
+                {/*    <Link*/}
+                {/*        to='/profil'*/}
+                {/*        onClick={() => onBouttonClick()}*/}
+                {/*        className="py-1.5 px-3  hover:bg-slate-100 active:scale-98 text-black rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2"*/}
+                {/*    >*/}
+                {/*        <User size={20}/>*/}
+                {/*        <span>Mon profil</span>*/}
+                {/*    </Link>*/}
                 {/*</div>*/}
 
                 {/*<h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-3">*/}
@@ -46,7 +54,7 @@ export default function StartScreen({ highScore, onStart, onQuit, user, intro, o
                 <h2 className="text-3xl text-center md:text-4xl font-black text-slate-900 tracking-tight mb-1">
                     👋 Sannu <span className="text-brand-orange">@{user?.user_name.toLowerCase()}</span>
                 </h2>
-                <p className="text-slate-500 text-md font-medium mb-8">
+                <p className="text-slate-500 text-xs md:text-sm font-medium mb-8">
                     Testez vos connaissances sur des sujets variés :
                     <br/>Culture, géographie & patrimoine de l'Afrique de l'Ouest
                 </p>
@@ -76,12 +84,12 @@ export default function StartScreen({ highScore, onStart, onQuit, user, intro, o
                     </div>
                 </div>
 
-                <div className="w-full flex flex-col items-start p-3 bg-white border border-slate-200 rounded-xl mb-8">
+                <div className="w-full flex flex-col items-start gap-3 p-3 bg-white border border-slate-200 rounded-xl mb-8">
                     <span className="text-xs font-bold text-slate-800 block mb-2">🎮 Comment jouer</span>
-                    <div className="flex items-center justify-center gap-2"><CheckCircle size={10} className="font-bold text-slate-900"/> <span className="text-[11px] text-slate-500 ">Cliquez sur « Commencer la partie ». Dix questions tirées au sort vous seront posées.</span></div>
-                    <div className="flex items-center justify-center gap-2"><CheckCircle size={10} className="font-bold text-slate-900"/> <span className="text-[11px] text-slate-500 ">Tapez votre réponse, puis appuyez sur Entrée ou sur « Valider ».</span></div>
-                    <div className="flex items-center justify-center gap-2"><CheckCircle size={10} className="font-bold text-slate-900"/> <span className="text-[11px] text-slate-500 ">Une bonne réponse rapporte 1,5 point. Une mauvaise en retire 1.</span></div>
-                    <div className="flex items-center justify-center gap-2"><CheckCircle size={10} className="font-bold text-slate-900"/> <span className="text-[11px] text-slate-500 ">Battez le record - Votre score est enregistré s'il dépasse le record actuel.</span></div>
+                    <div className="flex items-center justify-center gap-2"><CheckCircle  className="w-3 h-3 md:w-4 md:h-4 font-bold text-base text-slate-900"/> <span className="text-[11px] text-slate-500 ">Cliquez sur « Commencer la partie ». Dix questions tirées au sort vous seront posées.</span></div>
+                    <div className="flex items-center justify-center gap-2"><CheckCircle className="w-3 h-3 md:w-4 md:h-4  font-bold text-base text-slate-900"/> <span className="text-[11px] text-slate-500 ">Tapez votre réponse, puis appuyez sur Entrée ou sur « Valider ».</span></div>
+                    <div className="flex items-center justify-center gap-2"><CheckCircle  className="w-3 h-3 md:w-4 md:h-4  font-bold text-base text-slate-900"/> <span className="text-[11px] text-slate-500 ">Une bonne réponse rapporte 1,5 point. Une mauvaise en retire 1.</span></div>
+                    <div className="flex items-center justify-center gap-2"><CheckCircle className="w-3 h-3 md:w-4 md:h-4  font-bold text-base text-slate-900"/> <span className="text-[11px] text-slate-500 ">Battez le record - Votre score est enregistré s'il dépasse le record actuel.</span></div>
 
                 </div>
 

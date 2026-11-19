@@ -1,6 +1,7 @@
 import React from 'react';
 import {motion} from 'motion/react';
 import {RotateCcw, Award, CheckCircle} from 'lucide-react';
+import Buttons from "../ui/Buttons.jsx";
 
 export default function ResultScreen({
                                          finalScore,
@@ -13,6 +14,11 @@ export default function ResultScreen({
                                      }) {
     const gotBonus = hintsRemaining === 3
     const hasBattleScore = finalScore >= highScore
+
+    const handleRestart = () => {
+        onBouttonClick()
+        onRestart()
+    }
 
     return (
         <motion.div
@@ -113,9 +119,9 @@ export default function ResultScreen({
                 </motion.div>
             )}
 
-            {/* Cartes de statistiques épurées */}
+            {/* Cartes de statistiques  */}
             <div className="grid grid-cols-3 gap-3 mb-8">
-                <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl">
+                <div className="p-4 bg-slate-50 flex flex-col items-center border border-slate-200/80 rounded-2xl">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
             Votre score
           </span>
@@ -124,7 +130,7 @@ export default function ResultScreen({
           </span>
                 </div>
 
-                <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl">
+                <div className="p-4 bg-slate-50 flex flex-col items-center border border-slate-200/80 rounded-2xl">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
             Questions correct
           </span>
@@ -137,7 +143,7 @@ export default function ResultScreen({
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
             Record
           </span>
-                    <span className="text-2xl md:text-3xl font-black text-blue-600">
+                    <span className="text-2xl flex flex-col items-center md:text-3xl font-black text-blue-600">
             {highScore}
           </span>
                 </div>
@@ -145,10 +151,7 @@ export default function ResultScreen({
 
             {/* Bouton Rejouer */}
             <button
-                onClick={() => {
-                    onBouttonClick()
-                    onRestart()
-                }}
+                onClick={handleRestart}
                 className="w-full sm:py-4.5 py-3 px-3 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-2xl sm:text-base text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
             >
                 <RotateCcw size={18}/>

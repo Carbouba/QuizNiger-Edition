@@ -21,10 +21,10 @@ export default function ProgressBar({
                     onClick={
                         handleQuit
                     }
-                    className="py-1.5 px-3 group bg-brand-orange hover:bg-brand-orange-hover active:scale-98 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md"
+                    className="md:p-2 p-1.5 group bg-brand-orange hover:bg-brand-orange-hover active:scale-98 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md"
                 >
                     <X size={20} className="transition-all group-hover:scale-[1.5] "/>
-                    <span>Quitter la partie</span>
+                    {/*<span>Quitter la partie</span>*/}
                 </button>
                 <button
                     onClick={toggleSound}

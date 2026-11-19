@@ -1,5 +1,6 @@
 import {CheckCircle2, X, XCircle} from "lucide-react";
 import {AnimatePresence, motion} from "motion/react";
+import Buttons from "./Buttons.jsx";
 
 /*
 * Affiche une boîte de dialogue si le joueur tente de quitter en cours de partie.
@@ -7,6 +8,10 @@ import {AnimatePresence, motion} from "motion/react";
 export function QuitGameModal({onQuit, isOpen, indx, totalQestions, onCancelQuit, quitSound, onBouttonClick}){
     if (!isOpen) return null;
     quitSound()
+    const cancelQuit = () => {
+        onBouttonClick()
+        onCancelQuit()
+    }
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
@@ -34,25 +39,27 @@ export function QuitGameModal({onQuit, isOpen, indx, totalQestions, onCancelQuit
                     </p>
                 </div>
                 <div className="px-6 py-2 pt-2 flex items-center justify-between gap-1">
-                    <button
-                        onClick={onQuit}
-                        type="submit"
-                        className="w-full py-2.5 px-4 group bg-brand-green hover:bg-brand-green-hover text-white font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98 hover:scale-[1.02] transition-all"
-                    >
-                        <CheckCircle2 size={15} className="transition-all group-hover:scale-[1.5] " />
-                        Terminé la partie
-                    </button>
-                    <button
-                        onClick={() => {
-                            onBouttonClick()
-                            onCancelQuit()
-                        }}
-                        type="submit"
-                        className="w-full py-2.5 px-4 group bg-quiz-error hover:bg-brand-orange-hover text-white font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98 hover:scale-[1.02] transition-all"
-                    >
-                        <XCircle size={15} className="transition-all group-hover:scale-[1.5] " />
-                        Annulé
-                    </button>
+                    {/*<button*/}
+                    {/*    onClick={onQuit}*/}
+                    {/*    type="submit"*/}
+                    {/*    className="w-full py-2.5 px-4 group bg-quiz-error hover:bg-brand-orange-hover text-white font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98 hover:scale-[1.02] transition-all"*/}
+                    {/*>*/}
+                    {/*    <XCircle size={15} className="transition-all group-hover:scale-[1.5] " />*/}
+                    {/*    Terminé la partie*/}
+                    {/*</button>*/}
+                    <Buttons onClick={onQuit} Icon={XCircle} text="Terminé la partie" type="red" size={15}/>
+                    {/*<button*/}
+                    {/*    onClick={() => {*/}
+                    {/*        onBouttonClick()*/}
+                    {/*        onCancelQuit()*/}
+                    {/*    }}*/}
+                    {/*    type="submit"*/}
+                    {/*    className="w-full py-2.5 px-4 group bg-brand-green hover:bg-brand-green-hover  text-white font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98 hover:scale-[1.02] transition-all"*/}
+                    {/*>*/}
+                    {/*    <CheckCircle2 size={15} className="transition-all group-hover:scale-[1.5] " />*/}
+                    {/*    Revenir*/}
+                    {/*</button>*/}
+                    <Buttons Icon={CheckCircle2} onClick={cancelQuit} text="Revenir" type='green' size={15}/>
                 </div>
             </motion.div>
         </div>
