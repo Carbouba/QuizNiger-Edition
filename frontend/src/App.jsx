@@ -1,41 +1,65 @@
-import QuizGame from "./components/QuizGame.jsx";
-import {Routes, Route, useLocation, useNavigate} from "react-router-dom";
-import CreateProfileScreen from "./components/screens/CreateProfileScreen.jsx";
-import {useQuizGame} from "./components/hooks/useQuizGame.jsx";
-import ProtectedRoute from "./context/ProtectedRoute.jsx";
-import {useEffect} from "react";
-import UserprofilePage from "./components/screens/UserProfilPage.jsx";
-
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Header from './components/layout/Header.jsx';
+import LandingPage from './components/screens/LandingPage.jsx';
+import BlogPage from './components/screens/BlogPage.jsx';
+import CreateProfileScreen from './components/screens/CreateProfileScreen.jsx';
+import QuizGame from './components/QuizGame.jsx';
+import UserprofilePage from './components/screens/UserProfilPage.jsx';
+import ProtectedRoute from './context/ProtectedRoute.jsx';
+import { useQuizGame } from './components/hooks/useQuizGame.jsx';
 
 function App() {
-    // const location = useLocation()
-    const navigate = useNavigate()
-    useEffect(() => {
-        if(location.pathname === '/'){
-            navigate('/quiz')
-        }
-    }, [navigate]);
-
-    const {playIntro, playButtonClick} = useQuizGame()
+    const { user, isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
 
     return (
-        <div
-            className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-blue-100 selection:text-blue-900">
-            <main className="w-full max-w-4xl mx-auto px-4 py-6 md:py-10 flex-1 flex flex-col justify-center">
+        <div className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-amber-900">
+            {/* Header global dynamique */}
+            <Header
+                user={user}
+                isMuted={isMuted}
+                toggleSound={toggleSound}
+                onButtonClick={playButtonClick}
+            />
+
+            {/* Corps principal avec routage */}
+            <main className="flex-1 w-full flex flex-col">
                 <Routes>
-                    <Route path="/new-profil" element={<CreateProfileScreen
-                        onBouttonClick={playButtonClick}
-                        intro={playIntro}
-                    />}/>
-                    <Route element={<ProtectedRoute/>}>
-                        <Route path="/quiz" element={<QuizGame/>}/>
-                        <Route path="/profil" element={<UserprofilePage/>}></Route>
+                    {/* 1. Landing Page principale */}
+                    <Route
+                        path="/"
+                        element={<LandingPage onPlayClick={playButtonClick} />}
+                    />
+
+                    {/* 2. Page Blog d'actualités */}
+                    <Route
+                        path="/blog"
+                        element={<BlogPage />}
+                    />
+
+                    {/* 3. Création de profil (supporte les deux variantes d'URL) */}
+                    <Route
+                        path="/new-profile"
+                        element={<CreateProfileScreen onBouttonClick={playButtonClick} intro={playIntro} />}
+                    />
+                    <Route
+                        path="/new-profil"
+                        element={<CreateProfileScreen onBouttonClick={playButtonClick} intro={playIntro} />}
+                    />
+
+                    {/* 4. Routes protégées nécessitant un profil */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="/quiz" element={<QuizGame />} />
+                        <Route path="/moi" element={<UserprofilePage />} />
+                        <Route path="/profil" element={<UserprofilePage />} />
                     </Route>
 
+                    {/* 5. Fallback pour toute URL inconnue */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </main>
         </div>
-    )
+    );
 }
 
-export default App
+export default App;

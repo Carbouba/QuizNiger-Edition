@@ -1,0 +1,32 @@
+[
+  {
+    "file": "air-indigo.svg",
+    "name": "Aïr indigo",
+    "inspiration": "turban"
+  },
+  {
+    "file": "river-gold.svg",
+    "name": "Fleuve & or",
+    "inspiration": "wrap"
+  },
+  {
+    "file": "sahel-embroidered.svg",
+    "name": "Sahel brodé",
+    "inspiration": "cap"
+  },
+  {
+    "file": "pastoral-coral.svg",
+    "name": "Pastorale corail",
+    "inspiration": "braids"
+  },
+  {
+    "file": "manga-oasis.svg",
+    "name": "Manga oasis",
+    "inspiration": "scarf"
+  },
+  {
+    "file": "desert-night.svg",
+    "name": "Désert nocturne",
+    "inspiration": "veil"
+  }
+]

@@ -1,0 +1,21 @@
+:root {
+  --qn-oasis: #10B981;
+  --qn-oasis-dark: #047857;
+  --qn-terracotta: #EA580C;
+  --qn-terracotta-dark: #C2410C;
+  --qn-sungold: #F59E0B;
+  --qn-sungold-dark: #D97706;
+  --qn-sun-highlight: #FDE68A;
+  --qn-sahelnight: #0F172A;
+  --qn-nightsoft: #1E293B;
+  --qn-coral: #EF4444;
+  --qn-coral-dark: #B91C1C;
+  --qn-sand: #FFF8EC;
+  --qn-cream: #F7F5EF;
+  --qn-white: #FFFFFF;
+  --qn-slate: #64748B;
+  --qn-line: #E2E8F0;
+  --qn-font-display: 'Fredoka', sans-serif;
+  --qn-font-ui: 'Plus Jakarta Sans', sans-serif;
+  --qn-radius-button: 18px;
+}

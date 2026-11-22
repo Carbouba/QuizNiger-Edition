@@ -1,17 +1,14 @@
-import {useQuizGame} from "../components/hooks/useQuizGame.jsx";
-import {Outlet, Navigate} from "react-router-dom";
+import React from 'react';
+import { useQuizGame } from '../components/hooks/useQuizGame.jsx';
+import { Outlet, Navigate } from 'react-router-dom';
 
+export default function ProtectedRoute() {
+    const { user } = useQuizGame();
 
-export default function ProtectedRoute(){
-    //   Initialisation de l'utilisateur
-    const { user } = useQuizGame()
-    console.log(user)
-
-    // Si l'utilisateur n'existe pas, renvoyer vers la page de création de profile
-    if (!user){
-        return <Navigate to="/new-profile"/>
+    // Si le joueur n'a pas encore créé de profil, redirection vers la page de création
+    if (!user) {
+        return <Navigate to="/new-profile" replace />;
     }
 
-//     Sinon, continuer
-    return <Outlet/>
+    return <Outlet />;
 }

@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "name": "QuizNiger Édition",
+    "version": "1.0.0"
+  },
+  "color": {
+    "oasis": "#10B981",
+    "oasisDark": "#047857",
+    "terracotta": "#EA580C",
+    "terracottaDark": "#C2410C",
+    "sunGold": "#F59E0B",
+    "sunGoldDark": "#D97706",
+    "sunHighlight": "#FDE68A",
+    "sahelNight": "#0F172A",
+    "nightSoft": "#1E293B",
+    "coral": "#EF4444",
+    "coralDark": "#B91C1C",
+    "sand": "#FFF8EC",
+    "cream": "#F7F5EF",
+    "white": "#FFFFFF",
+    "slate": "#64748B",
+    "line": "#E2E8F0"
+  },
+  "font": {
+    "display": "Fredoka",
+    "ui": "Plus Jakarta Sans"
+  },
+  "radius": {
+    "small": 12,
+    "medium": 18,
+    "large": 24,
+    "round": 999
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "xl": 40,
+    "2xl": 64
+  },
+  "bevel": {
+    "green": "inset 0 2px 0 rgba(255,255,255,.5), inset 0 -5px 0 #047857",
+    "orange": "inset 0 2px 0 rgba(255,255,255,.44), inset 0 -5px 0 #C2410C",
+    "gold": "inset 0 2px 0 #FDE68A, inset 0 -5px 0 #D97706"
+  }
+}

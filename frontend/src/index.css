@@ -1,43 +1,161 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
     --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Fredoka", cursive, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-    --color-brand-orange: #dc4d1a;
-    --color-brand-orange-hover: #c83700;
-    --color-brand-green: #21a538;
-    --color-brand-green-hover: #00941d;
-    --color-brand-blue: #045ee6;
-    --color-brand-blue-hover: #0052cc;
-    --color-brand-light-blue: #eff6ff;
+    /* Palette Sahélienne & Royale QuizNiger */
+    --color-qn-oasis: #10B981;
+    --color-qn-oasis-dark: #047857;
+    --color-qn-terracotta: #EA580C;
+    --color-qn-terracotta-dark: #C2410C;
+    --color-qn-sungold: #F59E0B;
+    --color-qn-sungold-dark: #D97706;
+    --color-qn-sun-highlight: #FDE68A;
+    --color-qn-sahelnight: #0F172A;
+    --color-qn-nightsoft: #1E293B;
+    --color-qn-coral: #EF4444;
+    --color-qn-coral-dark: #B91C1C;
+    --color-qn-sand: #FFF8EC;
+    --color-qn-cream: #F7F5EF;
+    --color-qn-slate: #64748B;
+    --color-qn-line: #E2E8F0;
 
-    --color-quiz-bg: #f8fafc;
-    --color-quiz-card: #ffffff;
-    --color-quiz-border: #e2e8f0;
+    /* Ancien mapping rétrocompatible */
+    --color-brand-orange: #EA580C;
+    --color-brand-orange-hover: #C2410C;
+    --color-brand-green: #10B981;
+    --color-brand-green-hover: #047857;
+    --color-brand-blue: #0284C7;
+    --color-brand-blue-hover: #0369A1;
+    --color-brand-light-blue: #F0F9FF;
 
-    --color-quiz-success: #10b981;
-    --color-quiz-success-bg: #ecfdf5;
-    --color-quiz-error: #ef4444;
-    --color-quiz-error-bg: #fef2f2;
+    --color-quiz-bg: #F7F5EF;
+    --color-quiz-card: #FFFFFF;
+    --color-quiz-border: #E2E8F0;
+    --color-quiz-success: #10B981;
+    --color-quiz-success-bg: #ECFDF5;
+    --color-quiz-error: #EF4444;
+    --color-quiz-error-bg: #FEF2F2;
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
     body {
         @apply font-sans antialiased text-slate-900 bg-white;
-        background-color: #ffffff;
+        background-color: #FFFFFF;
+    }
+    h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
     }
 }
 
+/* Boutons tactiles 3D (Style Royal Match) */
+.btn-3d-green {
+    background: #10B981;
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -4px 0 #047857, 0 4px 10px rgba(16,185,129,0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-3d-green:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -4px 0 #047857, 0 6px 14px rgba(16,185,129,0.3);
+}
+.btn-3d-green:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.2), inset 0 -1px 0 #047857;
+}
+
+.btn-3d-orange {
+    background: #EA580C;
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -4px 0 #C2410C, 0 4px 10px rgba(234,88,12,0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-3d-orange:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -4px 0 #C2410C, 0 6px 14px rgba(234,88,12,0.3);
+}
+.btn-3d-orange:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.2), inset 0 -1px 0 #C2410C;
+}
+
+.btn-3d-gold {
+    background: #F59E0B;
+    color: #78350F;
+    box-shadow: inset 0 2px 0 #FDE68A, inset 0 -4px 0 #D97706, 0 4px 10px rgba(245,158,11,0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-3d-gold:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: inset 0 2px 0 #FDE68A, inset 0 -4px 0 #D97706, 0 6px 14px rgba(245,158,11,0.3);
+}
+.btn-3d-gold:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.2), inset 0 -1px 0 #D97706;
+}
+
+.btn-3d-red {
+    background: #EF4444;
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -4px 0 #B91C1C, 0 4px 10px rgba(239,68,68,0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-3d-red:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+.btn-3d-red:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.2), inset 0 -1px 0 #B91C1C;
+}
+
+.btn-3d-white {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 0 #E2E8F0, 0 6px 12px rgba(15,23,42,0.06);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-3d-white:hover {
+    background: #F8FAFC;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #CBD5E1, 0 8px 16px rgba(15,23,42,0.08);
+}
+.btn-3d-white:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #CBD5E1;
+}
+
+.btn-3d-dark {
+    background: #0F172A;
+    color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -4px 0 #020617, 0 4px 10px rgba(15,23,42,0.3);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-3d-dark:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+.btn-3d-dark:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,0.3), inset 0 -1px 0 #020617;
+}
+
+/* Masquer le Header global en cours de partie */
+body.is-game-playing header {
+    display: none !important;
+}
+
+/* Animations et utilitaires */
 .custom-card-shadow {
     box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
-}
-
-.custom-button-shadow {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-}
-
-.custom-button-shadow:hover {
-    box-shadow: 0 6px 16px -2px rgba(0, 102, 255, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
 }

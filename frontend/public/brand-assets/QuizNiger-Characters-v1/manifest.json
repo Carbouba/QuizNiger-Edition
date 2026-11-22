@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "aissata",
+    "name": "Aïssata",
+    "gender": "female",
+    "culturalInspiration": "Zarma-Songhaï",
+    "region": "Fleuve Niger",
+    "full": "/characters/full/aissata.svg",
+    "avatar": "/characters/avatars/aissata.svg"
+  },
+  {
+    "slug": "issoufou",
+    "name": "Issoufou",
+    "gender": "male",
+    "culturalInspiration": "Zarma-Songhaï",
+    "region": "Fleuve Niger",
+    "full": "/characters/full/issoufou.svg",
+    "avatar": "/characters/avatars/issoufou.svg"
+  },
+  {
+    "slug": "hadiza",
+    "name": "Hadiza",
+    "gender": "female",
+    "culturalInspiration": "Haoussa",
+    "region": "Centre-Sud",
+    "full": "/characters/full/hadiza.svg",
+    "avatar": "/characters/avatars/hadiza.svg"
+  },
+  {
+    "slug": "oumarou",
+    "name": "Oumarou",
+    "gender": "male",
+    "culturalInspiration": "Haoussa",
+    "region": "Centre-Sud",
+    "full": "/characters/full/oumarou.svg",
+    "avatar": "/characters/avatars/oumarou.svg"
+  },
+  {
+    "slug": "tissalat",
+    "name": "Tissalat",
+    "gender": "female",
+    "culturalInspiration": "Touareg",
+    "region": "Aïr & Ténéré",
+    "full": "/characters/full/tissalat.svg",
+    "avatar": "/characters/avatars/tissalat.svg"
+  },
+  {
+    "slug": "amastan",
+    "name": "Amastan",
+    "gender": "male",
+    "culturalInspiration": "Touareg",
+    "region": "Aïr & Ténéré",
+    "full": "/characters/full/amastan.svg",
+    "avatar": "/characters/avatars/amastan.svg"
+  },
+  {
+    "slug": "fati",
+    "name": "Fati",
+    "gender": "female",
+    "culturalInspiration": "Peule-Wodaabe",
+    "region": "Sahel pastoral",
+    "full": "/characters/full/fati.svg",
+    "avatar": "/characters/avatars/fati.svg"
+  },
+  {
+    "slug": "boubacar",
+    "name": "Boubacar",
+    "gender": "male",
+    "culturalInspiration": "Peule-Wodaabe",
+    "region": "Sahel pastoral",
+    "full": "/characters/full/boubacar.svg",
+    "avatar": "/characters/avatars/boubacar.svg"
+  },
+  {
+    "slug": "khadija",
+    "name": "Khadija",
+    "gender": "female",
+    "culturalInspiration": "Kanouri-Manga",
+    "region": "Est nigérien",
+    "full": "/characters/full/khadija.svg",
+    "avatar": "/characters/avatars/khadija.svg"
+  },
+  {
+    "slug": "ali",
+    "name": "Ali",
+    "gender": "male",
+    "culturalInspiration": "Kanouri-Manga",
+    "region": "Est nigérien",
+    "full": "/characters/full/ali.svg",
+    "avatar": "/characters/avatars/ali.svg"
+  }
+]

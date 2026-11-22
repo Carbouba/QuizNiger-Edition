@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useQuizGame } from './hooks/useQuizGame.jsx';
 import StartScreen from './screens/StartScreen';
@@ -32,6 +32,18 @@ export default function QuizGame() {
         submitAnswer, user, previousScore, corectQuestions,
         playVictory, playError, toggleSound, isMuted, playGameStart, playIntro, playButtonClick
     } = useQuizGame();
+
+    // Masquer le Header global pendant la phase active de jeu (QuizScreen)
+    useEffect(() => {
+        if (gameState === 'PLAYING') {
+            document.body.classList.add('is-game-playing');
+        } else {
+            document.body.classList.remove('is-game-playing');
+        }
+        return () => {
+            document.body.classList.remove('is-game-playing');
+        };
+    }, [gameState]);
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4">
