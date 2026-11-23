@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Play, ArrowRight, Sparkles, Trophy, Check, Volume2, X } from 'lucide-react';
+import { Play, ArrowRight, Sparkles, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function HeroSection({ onPlayClick }) {

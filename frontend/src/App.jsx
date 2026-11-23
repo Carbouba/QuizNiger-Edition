@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/layout/Header.jsx';
 import LandingPage from './components/screens/LandingPage.jsx';

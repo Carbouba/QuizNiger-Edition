@@ -15,7 +15,7 @@ export default function LandingPage({ onPlayClick }) {
             <RibbonSection />
             <FeaturesSection />
             <CategoriesSection />
-            {/*<CharactersSection />*/}
+            <CharactersSection />
             <HowToPlaySection />
             <CommunitySection />
             <CtaBannerSection />

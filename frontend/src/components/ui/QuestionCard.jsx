@@ -1,43 +1,59 @@
-import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Lightbulb } from 'lucide-react';
 
-export default function QuestionCard({ question, showHint }) {
+export default function QuestionCard({ question, currentIndex, showHint }) {
     if (!question) return null;
 
+    const formattedIndex = currentIndex !== undefined
+        ? String(currentIndex + 1).padStart(2, '0')
+        : null;
+
     return (
-        <div className="mb-8 text-left">
-            {/* Badge Catégorie sobre */}
-            {question.category && (
-                <span className="inline-block mb-3 px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold tracking-wide">
-          {question.category}
-        </span>
-            )}
-
-            {/* Titre de la question : Typographie grande, noire, épurée */}
-            <motion.h2
+        <div className="w-full mb-5">
+            {/* Carte de Question Élevée */}
+            <motion.div
                 key={question.id}
-                initial={{ opacity: 0, y: 4 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-2xl md:text-3xl font-black text-slate-900 leading-snug tracking-tight"
+                transition={{ duration: 0.3 }}
+                className="w-full p-6 sm:p-8 rounded-[28px] bg-white border border-slate-200/90 shadow-md text-center relative overflow-hidden"
             >
-                {question.text}
-            </motion.h2>
+                {/* Badge Catégorie */}
+                {question.category && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-qn-terracotta text-[10px] font-black uppercase tracking-widest mb-3">
+                        <span>✦</span>
+                        <span>{question.category}</span>
+                    </div>
+                )}
 
-            {/* Révélation de l'indice */}
+                {/* Numéro de question discret */}
+                {formattedIndex && (
+                    <span className="block text-[10px] font-black tracking-widest text-slate-400 uppercase mb-2">
+                        QUESTION {formattedIndex}
+                    </span>
+                )}
+
+                {/* Intitulé de la question */}
+                <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 leading-snug tracking-tight max-w-xl mx-auto">
+                    {question.text}
+                </h2>
+            </motion.div>
+
+            {/* Révélation d'indice stylisée (si activé) */}
             <AnimatePresence>
                 {showHint && (
                     <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
+                        initial={{ opacity: 0, height: 0, y: -4 }}
+                        animate={{ opacity: 1, height: 'auto', y: 0 }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="mt-4 p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs md:text-sm font-semibold text-blue-900 flex items-center gap-2"
+                        className="mt-3 p-3.5 rounded-2xl bg-[#FFF8EC] border border-amber-200/90 text-amber-900 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-2xs"
                     >
-                        <span>💡</span>
+                        <Lightbulb size={16} className="text-qn-sungold shrink-0" />
                         <span>
-              {question.options
-                  ? "Indice : 2 mauvaises options ont été écartées !"
-                  : `Indice : Commence par '${question.answer[0]}' (contient ${question.answer.length} lettres)`}
-            </span>
+                            {question.options
+                                ? "Indice : 2 mauvaises options ont été écartées !"
+                                : `Indice : Commence par « ${question.answer.trim()[0].toUpperCase()} » (contient ${question.answer.trim().length} lettres)`}
+                        </span>
                     </motion.div>
                 )}
             </AnimatePresence>

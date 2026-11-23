@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import ProgressBar from '../ui/ProgressBar';
 import QuestionCard from '../ui/QuestionCard';
@@ -6,31 +6,36 @@ import OptionButton from '../ui/OptionButton';
 import TextInputField from '../ui/TextInputField';
 import HintButton from '../ui/HintButton';
 import FeedbackToast from '../ui/FeedbackToast';
-import {QuitGameModal} from "../ui/QuitGameModal.jsx";
+import QuitGameModal from '../ui/QuitGameModal';
 
 export default function QuizScreen({
-                                       currentQuestion,
-                                       currentIndex,
-                                       totalQuestions,
-                                       displayedScore,
-                                       highScore,
-                                       hintsRemaining,
-                                       showHint,
-                                       disabledOptions,
-                                       selectedOption,
-                                       isCorrect,
-                                       feedback,
-                                       textInput,
-                                       onTextInputChange,
-                                       onTriggerHint,
-                                       onSubmitAnswer,
-                                       onQuit, user,
-                                       quitSound, toggleSound, isMuted, onBouttonClick
-                                   }) {
+    currentQuestion,
+    currentIndex,
+    totalQuestions,
+    displayedScore,
+    highScore,
+    hintsRemaining,
+    showHint,
+    disabledOptions,
+    selectedOption,
+    isCorrect,
+    feedback,
+    textInput,
+    onTextInputChange,
+    onTriggerHint,
+    onSubmitAnswer,
+    onQuit,
+    user,
+    quitSound,
+    toggleSound,
+    isMuted,
+    onBouttonClick
+}) {
+    const [isQuitModalOpen, setIsQuitModalOpen] = useState(false);
+
     if (!currentQuestion) return null;
 
     const isLocked = selectedOption !== null;
-    const [onOpenQuitModal, setOnOpenQuitModal] = useState(false)
 
     return (
         <motion.div
@@ -38,36 +43,44 @@ export default function QuizScreen({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="w-full max-w-3xl mx-auto px-2 relative"
+            className="w-full max-w-2xl mx-auto px-3 sm:px-4 pb-8 relative"
         >
-            {/* Toast Feedback discret */}
+            {/* Feedback Toast discret en haut */}
             <FeedbackToast feedback={feedback} />
 
-            {/* En-tête style Trivia (Avatar, scores, points indicateurs, quitter) */}
+            {/* Barre de statut du jeu (Quitter 3D rouge, progression, score et son) */}
             <ProgressBar
                 currentIndex={currentIndex}
                 totalQuestions={totalQuestions}
                 score={displayedScore}
                 highScore={highScore}
-                onOpenQuitModal={() => setOnOpenQuitModal(true)}
+                onOpenQuitModal={() => setIsQuitModalOpen(true)}
                 user={user}
                 toggleSound={toggleSound}
                 isMuted={isMuted}
                 onBouttonClick={onBouttonClick}
             />
 
-            {/* Intitulé de la question */}
+            {/* Carte Question Sahelo-Royal */}
             <QuestionCard
                 question={currentQuestion}
                 showHint={showHint}
             />
 
-            {/* Options en grille 2x2 (comme dans l'image de référence) */}
+            {/* Bouton d'indice placé au-dessus des choix de réponses (comme dans les maquettes) */}
+            <HintButton
+                hintsRemaining={hintsRemaining}
+                showHint={showHint}
+                isLocked={isLocked}
+                onTriggerHint={onTriggerHint}
+            />
+
+            {/* Options QCM ou saisie libre */}
             {currentQuestion.options && currentQuestion.options.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                     {currentQuestion.options.map((option, idx) => (
                         <OptionButton
-                            key={option}
+                            key={`${currentIndex}-${idx}`}
                             option={option}
                             index={idx}
                             correctAnswer={currentQuestion.answer}
@@ -79,7 +92,7 @@ export default function QuizScreen({
                     ))}
                 </div>
             ) : (
-                <div className="mb-6">
+                <div className="mb-4">
                     <TextInputField
                         value={textInput}
                         onChange={onTextInputChange}
@@ -90,23 +103,16 @@ export default function QuizScreen({
                 </div>
             )}
 
-            {/* Bouton d'indice contextuel discret */}
-            <HintButton
-                hintsRemaining={hintsRemaining}
-                showHint={showHint}
-                isLocked={isLocked}
-                onTriggerHint={onTriggerHint}
-            />
+            {/* Modale d'abandon avec bouton sécurisé 3D vert */}
             <QuitGameModal
-                totalQestions={totalQuestions}
+                isOpen={isQuitModalOpen}
                 indx={currentIndex}
+                totalQestions={totalQuestions}
                 onQuit={onQuit}
-                isOpen={onOpenQuitModal}
-                onCancelQuit={() => setOnOpenQuitModal(false)}
+                onCancelQuit={() => setIsQuitModalOpen(false)}
                 quitSound={quitSound}
                 onBouttonClick={onBouttonClick}
             />
         </motion.div>
-
     );
 }

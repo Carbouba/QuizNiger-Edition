@@ -1,5 +1,6 @@
-import { Check, Play, Trophy, Sparkles } from 'lucide-react';
+import { Check, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {motion} from 'motion/react'
 
 export default function HowToPlaySection() {
     return (
@@ -9,71 +10,47 @@ export default function HowToPlaySection() {
                     
                     {/* Colonne gauche : Carte visuelle avec badges d'étapes */}
                     <div className="lg:col-span-6 flex justify-center order-2 lg:order-1">
-                        <div className="relative w-full max-w-[400px] h-[480px] rounded-[36px] bg-gradient-to-br from-amber-300 to-amber-500 p-6 flex items-center justify-center shadow-xl border-4 border-white">
-                            
-                            {/* Cercles concentriques décoratifs */}
-                            <div className="absolute inset-4 rounded-full border border-white/30 pointer-events-none" />
-                            <div className="absolute inset-16 rounded-full border border-white/20 pointer-events-none" />
-
-                            {/* Carte Résultat flottante */}
-                            <div className="relative z-10 w-[260px] bg-white rounded-3xl p-6 shadow-2xl text-center border border-slate-100 -rotate-2 hover:rotate-0 transition-transform duration-300">
-                                
-                                {/* Couronne trophée */}
-                                <div className="w-14 h-14 -mt-12 mx-auto rounded-2xl bg-qn-sungold text-white flex items-center justify-center border-4 border-[#FEF3C7] shadow-md">
-                                    <Trophy size={26} />
-                                </div>
-
-                                <span className="text-[10px] font-black uppercase tracking-wider text-qn-terracotta block mt-3 mb-1">
-                                    BRAVO, @AMINA !
-                                </span>
-                                <h3 className="font-display text-xl font-bold text-slate-900 leading-tight mb-4">
-                                    Grand Maître <br />du Niger !
-                                </h3>
-
-                                <div className="grid grid-cols-2 gap-2 mb-3">
-                                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                        <span className="text-[9px] font-bold text-slate-400 block uppercase">Score</span>
-                                        <span className="font-display text-base font-bold text-slate-900">10 pts</span>
-                                    </div>
-                                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                        <span className="text-[9px] font-bold text-slate-400 block uppercase">Réponses</span>
-                                        <span className="font-display text-base font-bold text-slate-900">8 / 10</span>
-                                    </div>
-                                </div>
-
-                                <div className="py-2 px-3 rounded-xl bg-qn-oasis text-white text-[10px] font-black tracking-wider uppercase flex items-center justify-center gap-1.5 shadow-xs">
-                                    <Sparkles size={12} className="text-amber-200" />
-                                    <span>BONUS +2 POINTS</span>
-                                </div>
-                            </div>
+                        <div className="relative w-full p-6 flex items-center justify-center ">
+                            <img src="/brand-assets/Ecrans%20mobile/Mobile%20screen%20for%20HowToPlay%20section.png"
+                            className="max-w-xl w-md md:w-full"
+                                 alt=""/>
 
                             {/* Puces d'étapes flottantes */}
-                            <div className="absolute -left-2 top-8 z-20 bg-white/95 backdrop-blur-xs py-2 px-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2.5 -rotate-6">
+                            <motion.div
+                                animate={{y: [0, 8, 0]}}
+                                transition={{repeat: Infinity, duration: 3, ease: 'easeInOut', delay: 1}}
+                                className="absolute  -left-2 top-10 md:left-10 md:top-15 z-20 bg-white/95 backdrop-blur-xs py-2 px-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2.5 -rotate-6">
                                 <span className="w-6 h-6 rounded-lg bg-qn-terracotta text-white font-display font-bold text-xs flex items-center justify-center">
                                     01
                                 </span>
                                 <span className="text-[11px] font-bold text-slate-800 leading-tight text-left">
                                     Choisis <br />ton défi
                                 </span>
-                            </div>
+                            </motion.div>
 
-                            <div className="absolute -right-2 top-1/2 -translate-y-1/2 z-20 bg-white/95 backdrop-blur-xs py-2 px-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2.5 rotate-6">
+                            <motion.div
+                                animate={{y: [0, 6, 0]}}
+                                transition={{repeat: Infinity, duration: 3, ease: 'easeInOut', delay: 1}}
+                                className="absolute -right-2 top-1/2 md:-right-5 md:top-1/2   -translate-y-1/2 z-20 bg-white/95 backdrop-blur-xs py-2 px-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2.5 rotate-6">
                                 <span className="w-6 h-6 rounded-lg bg-qn-oasis text-white font-display font-bold text-xs flex items-center justify-center">
                                     02
                                 </span>
                                 <span className="text-[11px] font-bold text-slate-800 leading-tight text-left">
                                     Réponds & <br />apprends
                                 </span>
-                            </div>
+                            </motion.div>
 
-                            <div className="absolute left-6 -bottom-3 z-20 bg-white/95 backdrop-blur-xs py-2 px-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2.5 rotate-3">
+                            <motion.div
+                            animate={{y: [0, -6, 0]}}
+                            transition={{repeat: Infinity, duration: 2, ease: 'easeInOut', delay: .90}}
+                                className="absolute left-6 bottom-15 md:left-20 md:bottom-20 z-20 bg-white/95 backdrop-blur-xs py-2 px-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-2.5 rotate-3">
                                 <span className="w-6 h-6 rounded-lg bg-qn-sahelnight text-white font-display font-bold text-xs flex items-center justify-center">
                                     03
                                 </span>
                                 <span className="text-[11px] font-bold text-slate-800 leading-tight text-left">
                                     Bats ton <br />record
                                 </span>
-                            </div>
+                            </motion.div>
 
                         </div>
                     </div>

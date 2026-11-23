@@ -1,4 +1,3 @@
-import React from 'react';
 import { useQuizGame } from '../components/hooks/useQuizGame.jsx';
 import { Outlet, Navigate } from 'react-router-dom';
 

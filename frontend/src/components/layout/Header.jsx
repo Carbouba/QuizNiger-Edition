@@ -95,26 +95,28 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, isPl
                             >
                                 <span>Accueil</span>
                             </Link>
-                            <Link
-                                to="/quiz"
-                                onClick={handleNavClick}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
-                                    location.pathname === '/quiz' ? 'text-qn-oasis bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                                }`}
-                            >
-                                <Sparkles size={14} className="text-qn-oasis" />
-                                <span>Quiz</span>
-                            </Link>
-                            <Link
-                                to="/moi"
-                                onClick={handleNavClick}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
-                                    location.pathname === '/moi' ? 'text-qn-terracotta bg-orange-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                                }`}
-                            >
-                                <User size={14} className="text-qn-terracotta" />
-                                <span>Moi</span>
-                            </Link>
+                            {user && <>
+                                <Link
+                                    to="/quiz"
+                                    onClick={handleNavClick}
+                                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                                        location.pathname === '/quiz' ? 'text-qn-oasis bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    <Sparkles size={14} className="text-qn-oasis" />
+                                    <span>Quiz</span>
+                                </Link>
+                                <Link
+                                    to="/moi"
+                                    onClick={handleNavClick}
+                                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                                        location.pathname === '/moi' ? 'text-qn-terracotta bg-orange-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    <User size={14} className="text-qn-terracotta" />
+                                    <span>Moi</span>
+                                </Link>
+                            </>}
                             <Link
                                 to="/blog"
                                 onClick={handleNavClick}
@@ -145,14 +147,42 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, isPl
 
                     {/* Capsule Utilisateur ou Bouton Jouer */}
                     {isLanding ? (
-                        <Link
-                            to="/quiz"
-                            onClick={handleNavClick}
-                            className="btn-3d-green px-5 py-2.5 rounded-xl font-display text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm"
-                        >
-                            <Play fill="currentColor" size={13} />
-                            <span>Jouer</span>
-                        </Link>
+                        <>
+                            <Link
+                                to="/quiz"
+                                onClick={handleNavClick}
+                                className="btn-3d-green px-5 py-2.5 rounded-xl font-display text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm"
+                            >
+                                <Play fill="currentColor" size={13} />
+                                <span>Jouer</span>
+                            </Link>
+
+                            {user && (
+                                <Link
+                                    to="/moi"
+                                    onClick={handleNavClick}
+                                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors"
+                                >
+                                    <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
+                                        {user?.avatar ? (
+                                            <img
+                                                src={`/characters/avatars/${user.avatar}.svg`}
+                                                alt={user.user_name}
+                                                className="w-full h-full object-cover"
+                                                onError={(e) => {
+                                                    e.currentTarget.style.display = 'none';
+                                                }}
+                                            />
+                                        ) : (
+                                            user?.user_name?.substring(0, 2).toUpperCase() || 'QN'
+                                        )}
+                                    </div>
+                                    <span className="text-xs font-bold text-slate-800 hidden sm:inline">
+                                @{user?.user_name}
+                            </span>
+                                </Link>
+                            )}
+                        </>
                     ) : user ? (
                         <Link
                             to="/moi"
