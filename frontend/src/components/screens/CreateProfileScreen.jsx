@@ -1,23 +1,23 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Check, ArrowRight, ArrowLeft, Loader2, Trophy } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { saveUser } from '../../services/api.js';
+import {useState, useEffect} from 'react';
+import {motion, AnimatePresence} from 'motion/react';
+import {Check, ArrowRight, ArrowLeft, Loader2, Trophy, Upload} from 'lucide-react';
+import {useNavigate} from 'react-router-dom';
+import {saveUser} from '../../services/api.js';
 
 const AVAILABLE_AVATARS = [
-    { slug: "issoufou", name: "Issoufou" },
-    { slug: "hadiza", name: "Hadiza" },
-    { slug: "amastan", name: "Amastan" },
-    { slug: "aissata", name: "Aïssata" },
-    { slug: "oumarou", name: "Oumarou" },
-    { slug: "tissalat", name: "Tissalat" },
-    { slug: "fati", name: "Fati" },
-    { slug: "boubacar", name: "Boubacar" },
-    { slug: "khadija", name: "Khadija" },
-    { slug: "ali", name: "Ali" }
+    {slug: "issoufou", name: "Issoufou"},
+    {slug: "hadiza", name: "Hadiza"},
+    {slug: "amastan", name: "Amastan"},
+    {slug: "aissata", name: "Aïssata"},
+    {slug: "oumarou", name: "Oumarou"},
+    {slug: "tissalat", name: "Tissalat"},
+    {slug: "fati", name: "Fati"},
+    {slug: "boubacar", name: "Boubacar"},
+    {slug: "khadija", name: "Khadija"},
+    {slug: "ali", name: "Ali"}
 ];
 
-export default function CreateProfileScreen({ onBouttonClick, intro }) {
+export default function CreateProfileScreen({onBouttonClick, intro}) {
     const [fullName, setFullName] = useState("");
     const [userName, setUserName] = useState("");
     const [selectedAvatar, setSelectedAvatar] = useState("issoufou");
@@ -25,12 +25,18 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [showAllAvatars, setShowAllAvatars] = useState(false);
+    const [file, setFile] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState(null);
 
     const navigate = useNavigate();
 
     useEffect(() => {
         if (intro) intro();
     }, [intro]);
+
+    const handleChange = (e) => {
+        setFile(URL.createObjectURL(e.target.files[0]))
+    }
 
     const handleContinue = (e) => {
         e.preventDefault();
@@ -74,13 +80,15 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
 
     return (
         <div className="w-full min-h-[calc(100vh-72px)] bg-[#FDFCF7] flex items-center justify-center py-10 px-4">
-            <div className="w-full max-w-4xl bg-white rounded-[32px] border border-slate-200/90 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-                
+            <div
+                className="w-full max-w-4xl bg-white rounded-[32px] border border-slate-200/90 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
                 {/* Volet décoratif gauche (sur Desktop) */}
-                <div className="hidden lg:flex lg:col-span-5 bg-[#047857] text-white p-10 flex-col justify-between relative overflow-hidden">
+                <div
+                    className="hidden lg:flex lg:col-span-5 bg-[#047857] text-white p-10 flex-col justify-between relative overflow-hidden">
                     <div className="relative z-10">
                         <span className="text-[10px] font-black uppercase tracking-widest text-emerald-200 block mb-2">
-                            BIENVENUE DANS L'AVENTURE
+                            BIENVENUE
                         </span>
                         <h2 className="font-display text-4xl font-bold leading-tight mb-4">
                             {activeTab === 'infos' ? "Ton voyage commence ici." : "Un nouveau champion se prépare."}
@@ -93,36 +101,38 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                     </div>
 
                     {/* Décoration soleil */}
-                    <div className="relative z-10 my-8 flex justify-center">
-                        <div className="w-48 h-48 rounded-full bg-white/10 p-3 flex items-center justify-center">
-                            <img
-                                src={`/characters/full/${selectedAvatar}.svg`}
-                                alt=""
-                                className="h-44 object-contain object-bottom drop-shadow-lg"
-                                onError={(e) => {
-                                    e.currentTarget.src = `/characters/avatars/${selectedAvatar}.svg`;
-                                }}
-                            />
-                        </div>
-                    </div>
+                    {/*<div className="relative z-10 my-8 flex justify-center">*/}
+                    {/*    <div className="w-48 h-48 rounded-full bg-white/10 p-3 flex items-center justify-center">*/}
+                    {/*        <img*/}
+                    {/*            src={`/characters/full/${selectedAvatar}.svg`}*/}
+                    {/*            alt=""*/}
+                    {/*            className="h-44 object-contain object-bottom drop-shadow-lg"*/}
+                    {/*            onError={(e) => {*/}
+                    {/*                e.currentTarget.src = `/characters/avatars/${selectedAvatar}.svg`;*/}
+                    {/*            }}*/}
+                    {/*        />*/}
+                    {/*    </div>*/}
+                    {/*</div>*/}
 
-                    <div className="relative z-10 pt-4 border-t border-emerald-600/60 text-xs text-emerald-200 flex items-center justify-between">
+                    <div
+                        className="relative z-10 pt-4 border-t border-emerald-600/60 text-xs text-emerald-200 flex items-center justify-between">
                         <span>QuizNiger Édition</span>
-                        <span className="font-bold">✦ 100% Culture Sahélienne</span>
+                        {/*<span className="font-bold">✦ 100% Culture Sahélienne</span>*/}
                     </div>
                 </div>
 
                 {/* Volet formulaire droit */}
                 <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
-                    
+
                     {/* Indicateur d'étape */}
                     <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
                         <span className="text-[11px] font-black uppercase tracking-wider text-qn-terracotta">
                             {activeTab === 'infos' ? "Étape 1 sur 2" : "Étape 2 sur 2"}
                         </span>
                         <div className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full bg-qn-oasis" />
-                            <span className={`w-2.5 h-2.5 rounded-full ${activeTab === 'confirm' ? 'bg-qn-oasis' : 'bg-slate-200'}`} />
+                            <span className="w-2.5 h-2.5 rounded-full bg-qn-oasis"/>
+                            <span
+                                className={`w-2.5 h-2.5 rounded-full ${activeTab === 'confirm' ? 'bg-qn-oasis' : 'bg-slate-200'}`}/>
                         </div>
                     </div>
 
@@ -131,9 +141,9 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                             /* ÉTAPE 1 : FORMULAIRE D'INFOS + AVATAR */
                             <motion.div
                                 key="step-1"
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 10 }}
+                                initial={{opacity: 0, x: -10}}
+                                animate={{opacity: 1, x: 0}}
+                                exit={{opacity: 0, x: 10}}
                                 className="space-y-6"
                             >
                                 <div>
@@ -146,7 +156,8 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                 </div>
 
                                 {error && (
-                                    <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 animate-shake">
+                                    <div
+                                        className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 animate-shake">
                                         <span>⚠️</span>
                                         <span>{error}</span>
                                     </div>
@@ -155,7 +166,8 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                 <div className="space-y-4">
                                     {/* Champ Nom complet */}
                                     <div>
-                                        <label htmlFor="full_name" className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 text-left">
+                                        <label htmlFor="full_name"
+                                               className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 text-left">
                                             Ton nom complet
                                         </label>
                                         <div className="relative">
@@ -169,8 +181,9 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                                 autoFocus
                                             />
                                             {fullName.trim().length > 2 && (
-                                                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-emerald-100 text-qn-oasis flex items-center justify-center">
-                                                    <Check size={14} />
+                                                <div
+                                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-emerald-100 text-qn-oasis flex items-center justify-center">
+                                                    <Check size={14}/>
                                                 </div>
                                             )}
                                         </div>
@@ -178,11 +191,13 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
 
                                     {/* Champ Nom de joueur / Pseudo */}
                                     <div>
-                                        <label htmlFor="user_name" className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 text-left">
+                                        <label htmlFor="user_name"
+                                               className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5 text-left">
                                             Ton nom de joueur
                                         </label>
                                         <div className="relative flex items-center">
-                                            <span className="absolute left-3.5 w-7 h-7 rounded-lg bg-emerald-50 text-qn-oasis font-bold flex items-center justify-center text-xs">
+                                            <span
+                                                className="absolute left-3.5 w-7 h-7 rounded-lg bg-emerald-50 text-qn-oasis font-bold flex items-center justify-center text-xs">
                                                 @
                                             </span>
                                             <input
@@ -201,7 +216,8 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
 
                                     {/* Sélecteur d'Avatars culturels */}
                                     <div className="pt-2 text-left">
-                                        <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2.5">
+                                        <label
+                                            className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2.5">
                                             Choisis ton avatar
                                         </label>
                                         <div className="flex items-center gap-3 flex-wrap">
@@ -228,12 +244,14 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                                             className="w-full h-full object-cover rounded-xl"
                                                         />
                                                         {isSelected && (
-                                                            <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-qn-sungold text-white flex items-center justify-center text-[10px] shadow-xs">
+                                                            <div
+                                                                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-qn-sungold text-white flex items-center justify-center text-[10px] shadow-xs">
                                                                 ✓
                                                             </div>
                                                         )}
                                                     </button>
                                                 );
+
                                             })}
 
                                             {/* Bouton afficher plus */}
@@ -245,6 +263,47 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                                 {showAllAvatars ? "Moins" : "+6"}
                                             </button>
                                         </div>
+                                        <div className="flex items-center gap-3 mt-3">
+                                            <div className="w-24 h-24 rounded-full shrink-0  overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-sm">
+                                                {file ? (
+                                                    <img
+                                                        src={file}
+                                                        alt="Aperçu de la couverture"
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    /* Placeholder affiché avant la sélection d'un fichier */
+                                                    <div
+                                                        className="flex flex-col items-center justify-center text-slate-400 p-1 text-center">
+
+                                                        <span className="text-[10px] mt-1 font-medium">---</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div>
+                                                <label
+                                                    className="flex flex-col items-center justify-center p-3 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-lg
+                                                cursor-pointer bg-white transition-colors">
+                                                    <Upload className="w-4 h-4 text-amber-600 mb-1"/>
+                                                    <span className="text-xs font-semibold text-slate-700">'Choisir une image sur votre PC'</span>
+                                                    <span
+                                                        className="text-[10px] text-slate-400">PNG, JPG, WebP jusqu'à 5 Mo</span>
+                                                    <input
+                                                        onChange={(e) => handleChange(e)}
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                    />
+                                                </label>
+                                                {file && <button
+                                                    type="button"
+                                                    onClick={() => setFile('')}
+                                                    className="text-[11px] text-rose-600 hover:underline mt-1 font-medium"
+                                                >
+                                                    Retirer la photo
+                                                </button>}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -255,7 +314,7 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                         className="btn-3d-green w-full py-4 rounded-2xl font-display text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md"
                                     >
                                         <span>Continuer</span>
-                                        <ArrowRight size={18} />
+                                        <ArrowRight size={18}/>
                                     </button>
                                 </div>
                             </motion.div>
@@ -263,9 +322,9 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                             /* ÉTAPE 2 : CONFIRMATION DU PROFIL */
                             <motion.div
                                 key="step-2"
-                                initial={{ opacity: 0, x: 10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -10 }}
+                                initial={{opacity: 0, x: 10}}
+                                animate={{opacity: 1, x: 0}}
+                                exit={{opacity: 0, x: -10}}
                                 className="space-y-6 text-center"
                             >
                                 <div>
@@ -278,17 +337,20 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                 </div>
 
                                 {/* Carte récapitulative */}
-                                <div className="bg-[#FFF8EC] border-2 border-amber-200/80 rounded-3xl p-6 sm:p-8 flex flex-col items-center shadow-sm">
+                                <div
+                                    className="bg-[#FFF8EC] border-2 border-amber-200/80 rounded-3xl p-6 sm:p-8 flex flex-col items-center shadow-sm">
                                     {/* Avatar dans un anneau */}
                                     <div className="relative mb-4">
-                                        <div className="w-24 h-24 rounded-full border-4 border-qn-terracotta bg-white p-1 shadow-md flex items-center justify-center overflow-hidden">
+                                        <div
+                                            className="w-24 h-24 rounded-full border-4 border-qn-terracotta bg-white p-1 shadow-md flex items-center justify-center overflow-hidden">
                                             <img
-                                                src={`/characters/avatars/${selectedAvatar}.svg`}
+                                                src={file ? file : `/characters/avatars/${selectedAvatar}.svg`}
                                                 alt={userName}
                                                 className="w-full h-full object-cover rounded-full"
                                             />
                                         </div>
-                                        <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-qn-sungold text-white text-[9px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
+                                        <span
+                                            className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-qn-sungold text-white text-[9px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
                                             FUTUR CHAMPION
                                         </span>
                                     </div>
@@ -301,13 +363,16 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                     </p>
 
                                     {/* Rang de départ */}
-                                    <div className="w-full p-3.5 rounded-2xl bg-white border border-amber-200 flex items-center justify-between text-left">
+                                    <div
+                                        className="w-full p-3.5 rounded-2xl bg-white border border-amber-200 flex items-center justify-between text-left">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-xl bg-qn-sungold text-white flex items-center justify-center">
-                                                <Trophy size={20} />
+                                            <div
+                                                className="w-10 h-10 rounded-xl bg-qn-sungold text-white flex items-center justify-center">
+                                                <Trophy size={20}/>
                                             </div>
                                             <div>
-                                                <span className="text-[9px] font-black uppercase text-slate-400 block tracking-wider">Rang de départ</span>
+                                                <span
+                                                    className="text-[9px] font-black uppercase text-slate-400 block tracking-wider">Rang de départ</span>
                                                 <span className="font-display text-sm font-bold text-slate-800">Explorateur du Sahel</span>
                                             </div>
                                         </div>
@@ -325,13 +390,13 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                     >
                                         {loading ? (
                                             <>
-                                                <Loader2 size={18} className="animate-spin" />
+                                                <Loader2 size={18} className="animate-spin"/>
                                                 <span>Création en cours...</span>
                                             </>
                                         ) : (
                                             <>
                                                 <span>Créer mon profil</span>
-                                                <Check size={18} />
+                                                <Check size={18}/>
                                             </>
                                         )}
                                     </button>
@@ -342,7 +407,7 @@ export default function CreateProfileScreen({ onBouttonClick, intro }) {
                                         disabled={loading}
                                         className="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 w-full py-2 cursor-pointer transition-colors"
                                     >
-                                        <ArrowLeft size={14} />
+                                        <ArrowLeft size={14}/>
                                         <span>Modifier mes informations</span>
                                     </button>
                                 </div>

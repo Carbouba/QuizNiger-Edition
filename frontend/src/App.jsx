@@ -1,10 +1,11 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import Header from './components/layout/Header.jsx';
 import LandingPage from './components/screens/LandingPage.jsx';
 import BlogPage from './components/screens/BlogPage.jsx';
 import CreateProfileScreen from './components/screens/CreateProfileScreen.jsx';
 import QuizGame from './components/QuizGame.jsx';
 import UserprofilePage from './components/screens/UserProfilPage.jsx';
+import NotFoundPage from './components/screens/NotFoundPage.jsx';
 import ProtectedRoute from './context/ProtectedRoute.jsx';
 import { useQuizGame } from './components/hooks/useQuizGame.jsx';
 
@@ -53,8 +54,8 @@ function App() {
                         <Route path="/profil" element={<UserprofilePage />} />
                     </Route>
 
-                    {/* 5. Fallback pour toute URL inconnue */}
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                    {/* 5. Page 404 pour toute URL inconnue */}
+                    <Route path="*" element={<NotFoundPage />} />
                 </Routes>
             </main>
         </div>

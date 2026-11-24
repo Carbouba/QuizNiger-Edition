@@ -196,5 +196,5 @@ export function shuffleArray(array) {
  */
 export function getTenRandomQuestions() {
     const shuffled = shuffleArray(ALL_QUESTIONS);
-    return shuffled.slice(0, 10);
+    return shuffled.slice(0, 3);
 }

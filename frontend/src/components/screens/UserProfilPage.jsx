@@ -7,6 +7,13 @@ export default function UserprofilePage() {
     const { user, highScore } = useQuizGame();
 
     const avatarSrc = user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null;
+    const memberSince = user?.created_at
+        ? new Intl.DateTimeFormat('fr-FR', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        }).format(new Date(user.created_at))
+        : '';
 
     return (
         <div className="w-full max-w-2xl mx-auto px-4 py-8">
@@ -44,9 +51,10 @@ export default function UserprofilePage() {
                 <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
                     {user?.full_name || "Joueur QuizNiger"}
                 </h1>
-                <p className="text-sm font-bold text-qn-terracotta mb-8">
+                <p className="text-sm font-bold text-qn-terracotta ">
                     @{user?.user_name || "joueur"}
                 </p>
+                <span className="px-1.5 py-0.5 rounded text-[12px] bg-slate-400/50 font-bold font-display text-slate-700 mb-8 mt-2">Membre depuis {memberSince}</span>
 
                 {/* Grille de stats */}
                 <div className="grid grid-cols-2 gap-4 w-full mb-8">
@@ -90,7 +98,7 @@ export default function UserprofilePage() {
                         className="btn-3d-white py-3.5 px-6 rounded-2xl font-display text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
                     >
                         <Edit3 size={16} />
-                        <span>Changer de profil</span>
+                        <span>Modifier le profil</span>
                     </Link>
                 </div>
 

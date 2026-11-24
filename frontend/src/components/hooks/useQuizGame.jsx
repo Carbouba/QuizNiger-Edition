@@ -20,6 +20,7 @@ export function useQuizGame() {
     const [score, setScore] = useState(0);
     // Initialisation du meilleur score persistant
     const [highScore, setHighScore] = useState(0);
+    const [previousHighScore, setPreviousHighScore] = useState(0);
     // const previousScore = getStoredHighScore()
 
 // Gestion des sons complets
@@ -51,7 +52,9 @@ export function useQuizGame() {
 
     // Initialisation du meilleur score persistant
     useEffect(() => {
-        setHighScore(getStoredHighScore());
+        const storedHighScore = getStoredHighScore();
+        setHighScore(storedHighScore);
+        setPreviousHighScore(storedHighScore);
     }, []);
 
     // Fonction qui verifie et ecoute un evenement beforunload()
@@ -186,6 +189,8 @@ export function useQuizGame() {
             finalScore += 2;
         }
 
+        setPreviousHighScore(highScore);
+
         // On compare avec le record stocké (highScore)
         const hasWon = finalScore > highScore || (highScore === 0 && finalScore > 0)
 
@@ -215,6 +220,7 @@ export function useQuizGame() {
         score,
         displayedScore: Math.max(0, score),
         highScore,
+        previousHighScore,
         hintsRemaining,
         showHint,
         disabledOptions,
