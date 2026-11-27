@@ -2,7 +2,7 @@ import {useState, useEffect} from 'react';
 import {motion, AnimatePresence} from 'motion/react';
 import {Check, ArrowRight, ArrowLeft, Loader2, Trophy, Upload} from 'lucide-react';
 import {useNavigate} from 'react-router-dom';
-import {saveUser} from '../../services/api.js';
+import {saveGoAnonymousa, saveUser} from '../../services/api.js';
 
 const AVAILABLE_AVATARS = [
     {slug: "issoufou", name: "Issoufou"},
@@ -25,7 +25,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [showAllAvatars, setShowAllAvatars] = useState(false);
-    const [file, setFile] = useState(null);
+    const [profile, setProfile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null);
 
     const navigate = useNavigate();
@@ -34,8 +34,35 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         if (intro) intro();
     }, [intro]);
 
-    const handleChange = (e) => {
-        setFile(URL.createObjectURL(e.target.files[0]))
+    const handleUploadPicture = (e) => {
+        const file = e.target.files[0] //
+
+        if (!file) return;
+
+        console.log("file", file)
+
+        if (!file.type.startsWith('image/')) {
+            setError('Veuillez sélectionner un fichier image valide (JPG, PNG, WebP).');
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("L'image ne doit pas dépasser 5 Mo.");
+            return;
+        }
+
+        // Fichier brut a envoyer a Django
+        setProfile(file)
+
+        // Pour l'affichage en direct
+        setPreviewUrl(URL.createObjectURL(file))
+
+        const reader = new FileReader()
+        reader.onload = () => {
+            setError('');
+        };
+        reader.readAsDataURL(file)
+
     }
 
     const handleContinue = (e) => {
@@ -69,12 +96,19 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         };
 
         saveUser(newUser);
+        saveGoAnonymousa(false)
 
         setTimeout(() => {
             setLoading(false);
             navigate('/quiz');
         }, 1200);
     };
+
+    const handleGoAnonylous =  () => {
+        if (onBouttonClick) onBouttonClick();
+        saveGoAnonymousa(true)
+        navigate('/quiz');
+    }
 
     const visibleAvatars = showAllAvatars ? AVAILABLE_AVATARS : AVAILABLE_AVATARS.slice(0, 4);
 
@@ -263,12 +297,12 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                                 {showAllAvatars ? "Moins" : "+6"}
                                             </button>
                                         </div>
-                                        <div className="flex items-center gap-3 mt-3">
+                                        <div className="flex  items-center gap-3 mt-3">
                                             <div className="w-24 h-24 rounded-full shrink-0  overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-sm">
-                                                {file ? (
+                                                {previewUrl ? (
                                                     <img
-                                                        src={file}
-                                                        alt="Aperçu de la couverture"
+                                                        src={previewUrl}
+                                                        alt="Aperçu de l'avatar"
                                                         className="w-full h-full object-cover"
                                                     />
                                                 ) : (
@@ -282,23 +316,27 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                             </div>
                                             <div>
                                                 <label
-                                                    className="flex flex-col items-center justify-center p-3 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-lg
-                                                cursor-pointer bg-white transition-colors">
+                                                    className="flex flex-col items-center justify-center p-1 md:p-3 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-lg
+                                                cursor-pointer bg-white transition-colors ">
                                                     <Upload className="w-4 h-4 text-amber-600 mb-1"/>
                                                     <span className="text-xs font-semibold text-slate-700">'Choisir une image sur votre PC'</span>
                                                     <span
                                                         className="text-[10px] text-slate-400">PNG, JPG, WebP jusqu'à 5 Mo</span>
                                                     <input
-                                                        onChange={(e) => handleChange(e)}
+                                                        onChange={(e) => handleUploadPicture(e)}
                                                         type="file"
                                                         accept="image/*"
                                                         className="hidden"
                                                     />
                                                 </label>
-                                                {file && <button
+                                                {profile && <p className="text-[10px] mt-2 text-black">Fichier téléversé : <span className="text-slate-400">{profile?.name}</span></p>}
+                                                {previewUrl && <button
                                                     type="button"
-                                                    onClick={() => setFile('')}
-                                                    className="text-[11px] text-rose-600 hover:underline mt-1 font-medium"
+                                                    onClick={() => {
+                                                        setProfile('')
+                                                        setPreviewUrl('')
+                                                    }}
+                                                    className="text-[11px] text-rose-600 p-1.5  rounded-sm hover:bg-rose-400/25 transition-all mt-1 font-medium cursor-pointer"
                                                 >
                                                     Retirer la photo
                                                 </button>}
@@ -307,15 +345,25 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                     </div>
                                 </div>
 
-                                <div className="pt-6">
+                                <div className="pt-6 flex flex-col items-center justify-center gap-2">
                                     <button
                                         type="button"
                                         onClick={handleContinue}
                                         className="btn-3d-green w-full py-4 rounded-2xl font-display text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md"
                                     >
-                                        <span>Continuer</span>
+                                        <span>Continuer avec ce profil</span>
                                         <ArrowRight size={18}/>
                                     </button>
+                                    <h4>OU</h4>
+                                    <button
+                                        type="button"
+                                        onClick={handleGoAnonylous}
+                                        className="btn-3d-dark w-full py-4 rounded-2xl font-display text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                                    >
+                                        <span>Jouer entant qu'anonyme</span>
+                                        <ArrowRight size={18}/>
+                                    </button>
+                                    <p className="text-center md:text-[11px] text-xs text-slate-500">En mode anonyme, aucun compte n’est créé et le score repart à 0 à chaque partie.</p>
                                 </div>
                             </motion.div>
                         ) : (
@@ -344,7 +392,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                         <div
                                             className="w-24 h-24 rounded-full border-4 border-qn-terracotta bg-white p-1 shadow-md flex items-center justify-center overflow-hidden">
                                             <img
-                                                src={file ? file : `/characters/avatars/${selectedAvatar}.svg`}
+                                                src={previewUrl ? previewUrl : `/characters/avatars/${selectedAvatar}.svg`}
                                                 alt={userName}
                                                 className="w-full h-full object-cover rounded-full"
                                             />
@@ -381,7 +429,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                 </div>
 
                                 {/* Actions */}
-                                <div className="space-y-3 pt-2">
+                                <div className="space-y-3 pt-2 flex flex-col justify-center items-center">
                                     <button
                                         type="button"
                                         onClick={handleFinalSave}
@@ -405,7 +453,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
                                         type="button"
                                         onClick={() => setActiveTab('infos')}
                                         disabled={loading}
-                                        className="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 w-full py-2 cursor-pointer transition-colors"
+                                        className="text-xs font-bold text-slate-500 p-2  rounded-sm hover:bg-slate-400/25 transition-all  hover:text-slate-800 flex items-center justify-center gap-1.5  py-2 cursor-pointer"
                                     >
                                         <ArrowLeft size={14}/>
                                         <span>Modifier mes informations</span>

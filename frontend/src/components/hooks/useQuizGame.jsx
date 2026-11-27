@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {getTenRandomQuestions, shuffleArray} from "../../data/questions.js";
-import { saveScore, getStoredHighScore, getStoredUser, saveUser } from '../../services/api';
+import { saveScore, getStoredHighScore, getStoredUser, saveUser, getGoAnonymous, saveGoAnonymousa } from '../../services/api';
 import {useSoundEffects} from "./useSoundEffects.js";
 
 /**
@@ -49,6 +49,12 @@ export function useQuizGame() {
     const [feedback, setFeedback] = useState(null);
     const [textInput, setTextInput] = useState('');
     const [corectQuestions, setCorectQuestion] = useState(0)
+    const [isGoAnonymous, setIsGoAnonymous] = useState('')
+
+    // Fonction qui verifie si l'utilisateur souhaite jouer anonymement
+    useEffect(() => {
+        setIsGoAnonymous(getGoAnonymous())
+    }, [])
 
     // Initialisation du meilleur score persistant
     useEffect(() => {
@@ -204,11 +210,14 @@ export function useQuizGame() {
         setGameState('FINISHED');
 
         // Sauvegarde persistante (localStorage)
-        saveScore(finalScore, hintsRemaining);
+        if (isGoAnonymous === false) {
+            saveScore(finalScore, hintsRemaining);
 
         if (finalScore > highScore) {
             setHighScore(finalScore);
         }
+        }
+
     };
 
     return {
@@ -234,6 +243,7 @@ export function useQuizGame() {
         triggerHint,
         submitAnswer,
         user, corectQuestions,
-        isMuted, toggleSound, playVictory, playError, playDefeat, playButtonClick, playGameStart, playIntro
+        isMuted, toggleSound, playVictory, playError, playDefeat, playButtonClick, playGameStart, playIntro,
+        isGoAnonymous
     };
 }

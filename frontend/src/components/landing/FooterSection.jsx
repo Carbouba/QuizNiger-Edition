@@ -72,7 +72,7 @@ export default function FooterSection() {
                                 <Link to="/new-profile" className="hover:text-white transition-colors">Créer un profil joueur</Link>
                             </li>
                             <li>
-                                <span className="text-slate-500">Contact : boubacar@quizniger.app</span>
+                                <span className="text-slate-500">Contact : saniboubacar1992@gmail.com</span>
                             </li>
                         </ul>
                     </div>
@@ -82,7 +82,7 @@ export default function FooterSection() {
                 {/* Bas de page Copyright */}
                 <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500">
                     <p>© 2026 QUIZNIGER ÉDITION</p>
-                    <p className="tracking-wider">CONÇU AVEC PASSION & FIERTÉ PAR <a href="" className="text-white underline">Carbouba</a></p>
+                    <p className="tracking-wider">CONÇU AVEC PASSION & FIERTÉ PAR <a href="https://github.com/Carbouba" className="text-white underline">  Carbouba</a></p>
                 </div>
 
             </div>

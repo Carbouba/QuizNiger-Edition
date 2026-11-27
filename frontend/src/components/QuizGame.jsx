@@ -30,7 +30,7 @@ export default function QuizGame() {
         quitGame,
         triggerHint,
         submitAnswer, user, previousScore, corectQuestions,
-        previousHighScore, playVictory, playError, toggleSound, isMuted, playGameStart, playIntro, playButtonClick
+        previousHighScore, playVictory, playError, toggleSound, isMuted, playGameStart, playIntro, playButtonClick, isGoAnonymous
     } = useQuizGame();
 
     // Masquer le Header global pendant la phase active de jeu (QuizScreen)
@@ -59,7 +59,7 @@ export default function QuizGame() {
                         user={user}
                         onBouttonClick={playButtonClick}
                         intro={playIntro}
-
+                        isAnonymous={isGoAnonymous}
                     />
                 )}
 
@@ -88,6 +88,7 @@ export default function QuizGame() {
                         toggleSound={toggleSound}
                         isMuted={isMuted}
                         onBouttonClick={playButtonClick}
+                        isAnonymous={isGoAnonymous}
                     />
                 )}
 
@@ -103,8 +104,8 @@ export default function QuizGame() {
                         previousScore={previousScore}
                         correctQuestions={corectQuestions}
                         totalQuestions={totalQuestions}
-                        previousScore={previousHighScore}
                         onBouttonClick={playButtonClick}
+                        isAnonymous={isGoAnonymous}
                     />
                 )}
 

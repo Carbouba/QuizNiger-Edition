@@ -78,3 +78,10 @@ export function saveUser(user){
     // const userExist = getStoredUser()
     localStorage.setItem('storedUser', JSON.stringify(user))
 }
+
+export function saveGoAnonymousa(state) {
+    localStorage.setItem('goAnonymous', state);
+}
+export function getGoAnonymous() {
+    return localStorage.getItem('goAnonymous') || false;
+}

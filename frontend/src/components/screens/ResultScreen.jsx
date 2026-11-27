@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { RotateCcw, Trophy, CheckCircle, Flame, ListChecks, Sparkles } from 'lucide-react';
+import {RotateCcw, Trophy, CheckCircle, Flame, ListChecks, Sparkles, TriangleAlert, UserPlus} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function ResultScreen({
@@ -11,7 +11,8 @@ export default function ResultScreen({
     correctQuestions,
     totalQuestions,
     onBouttonClick,
-    previousScore
+    previousScore,
+    isAnonymous
 }) {
     const gotBonus = hintsRemaining === 3;
     const hasBeatenRecord = finalScore > (previousScore ?? 0);
@@ -161,7 +162,18 @@ export default function ResultScreen({
                             <span>Voir le récapitulatif</span>
                         </Link>
                     </div>
+                    {isAnonymous &&  <div
+                        className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 animate-shake mt-3">
+                        <div className="flex items-center gap-2">
+                            <TriangleAlert/>
+                            <span>Mode anonyme · Votre score repart à 0 après chaque partie et n'est pas enregistré.</span>
+                        </div>
+                        <Link
+                            to="/new-profil"
+                            className="p-3 rounded-2xl bg-rose-200/50  hover:bg-rose-200/70  border-r-rose-800 text-rose-800 flex items-center gap-1"><UserPlus/> Créer un compte</Link>
+                    </div>}
                 </motion.div>
+
             </div>
         </motion.div>
     );

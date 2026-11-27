@@ -1,8 +1,18 @@
 import { useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Play, Trophy, Target, Lightbulb } from 'lucide-react';
+import {
+    Play,
+    Trophy,
+    Target,
+    Lightbulb,
+    RectangleCircle,
+    RectangleCircleIcon,
+    TriangleAlert,
+    UserPlus
+} from 'lucide-react';
+import {Link} from "react-router-dom";
 
-export default function StartScreen({ highScore, onStart, user, intro, onBouttonClick }) {
+export default function StartScreen({ highScore, onStart, user, intro, onBouttonClick, isAnonymous }) {
     useEffect(() => {
         if (intro) intro();
     }, [intro]);
@@ -77,6 +87,17 @@ export default function StartScreen({ highScore, onStart, user, intro, onBoutton
                     {highScore} <small className="text-xs font-sans text-slate-400">pts</small>
                 </div>
             </div>
+
+            {isAnonymous === false &&  <div
+                className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 animate-shake mb-5">
+                <div className="flex items-center gap-2">
+                    <TriangleAlert/>
+                    <span>Mode anonyme · Votre score repart à 0 après chaque partie et n'est pas enregistré.</span>
+                </div>
+                <Link
+                to="/new-profil"
+                    className="p-3 rounded-2xl bg-rose-200/50  hover:bg-rose-200/70  border-r-rose-800 text-rose-800 flex items-center gap-1"><UserPlus/> Créer un compte</Link>
+            </div>}
 
             {/* 4. Cartes règles rapides (10 questions & 3 indices) */}
             <div className="grid grid-cols-2 gap-3.5 w-full mb-8">

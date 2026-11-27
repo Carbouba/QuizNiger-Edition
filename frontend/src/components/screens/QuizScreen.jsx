@@ -29,7 +29,7 @@ export default function QuizScreen({
     quitSound,
     toggleSound,
     isMuted,
-    onBouttonClick
+    onBouttonClick, isAnonymous
 }) {
     const [isQuitModalOpen, setIsQuitModalOpen] = useState(false);
 
