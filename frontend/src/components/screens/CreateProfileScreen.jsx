@@ -96,7 +96,7 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         };
 
         saveUser(newUser);
-        saveGoAnonymousa(false)
+        saveGoAnonymousa(true)
 
         setTimeout(() => {
             setLoading(false);

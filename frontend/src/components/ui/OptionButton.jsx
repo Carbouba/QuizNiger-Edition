@@ -14,7 +14,8 @@ export default function OptionButton({
     onSelect
 }) {
     const isSelected = selectedOption === option;
-    const isTargetAnswer = option.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
+    const isTargetAnswer = Boolean(correctAnswer)
+        && option.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
     const hasAnswered = selectedOption !== null;
     const letter = LETTERS[index] || `${index + 1}`;
 

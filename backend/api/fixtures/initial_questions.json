@@ -1,0 +1,603 @@
+[
+  {
+    "model": "api.category",
+    "pk": 1,
+    "fields": {
+      "name": "Géographie",
+      "slug": "geographie",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 1,
+    "fields": {
+      "code": "geo-1",
+      "category": 1,
+      "text": "Quelle est la capitale du Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Niamey",
+      "options": [
+        "Niamey",
+        "Agadez",
+        "Zinder",
+        "Maradi"
+      ],
+      "hint": "Située sur les rives du fleuve Niger, c'est le poumon administratif du pays.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 2,
+    "fields": {
+      "name": "Histoire",
+      "slug": "histoire",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 2,
+    "fields": {
+      "code": "hist-1",
+      "category": 2,
+      "text": "En quelle année le Niger a-t-il accédé à son indépendance ?",
+      "question_type": "multiple_choice",
+      "answer": "1960",
+      "options": [
+        "1958",
+        "1960",
+        "1962",
+        "1974"
+      ],
+      "hint": "Cette année est souvent appelée 'l'année de l'Afrique'.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 3,
+    "fields": {
+      "code": "hist-2",
+      "category": 2,
+      "text": "De quel pays le Niger a-t-il obtenu son indépendance ?",
+      "question_type": "multiple_choice",
+      "answer": "France",
+      "options": [
+        "Amerique",
+        "France",
+        "Chine",
+        "Espagne"
+      ],
+      "hint": "Cette année est souvent appelée 'l'année de l'Afrique'.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 4,
+    "fields": {
+      "code": "hist-3",
+      "category": 2,
+      "text": "Qui fut le premier président du Niger indépendant ?",
+      "question_type": "multiple_choice",
+      "answer": "Diori Hamani",
+      "options": [
+        "Seyni Kountché",
+        "Tandja Mahamadou",
+        "Diori Hamani",
+        "Ibrahim Baré"
+      ],
+      "hint": "Cette année est souvent appelée 'l'année de l'Afrique'.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 3,
+    "fields": {
+      "name": "Culture & Gastronomie",
+      "slug": "culture-gastronomie",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 5,
+    "fields": {
+      "code": "cult-1",
+      "category": 3,
+      "text": "Quelle spécialité de viande séchée et épicée est mondialement réputée au Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Kilishi",
+      "options": [
+        "Suya",
+        "Kilishi",
+        "Dambou",
+        "Chawarma"
+      ],
+      "hint": "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 6,
+    "fields": {
+      "code": "cult-8",
+      "category": 3,
+      "text": "Comment appelle-t-on la bouillie de mil bue le matin ?",
+      "question_type": "multiple_choice",
+      "answer": "Koko",
+      "options": [
+        "Boullie",
+        "Tapioka",
+        "Degué",
+        "Koko"
+      ],
+      "hint": "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 7,
+    "fields": {
+      "code": "cult-4",
+      "category": 3,
+      "text": "Comment s'appelle le thé vert très sucré bu tout au long de la journée ?",
+      "question_type": "multiple_choice",
+      "answer": "Ataye",
+      "options": [
+        "Tisane",
+        "Lipton",
+        "Ataye",
+        "Café"
+      ],
+      "hint": "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 8,
+    "fields": {
+      "code": "cult-3",
+      "category": 3,
+      "text": "Comment appelle-t-on le griot au Niger en langue haoussa ?",
+      "question_type": "multiple_choice",
+      "answer": "Maroki",
+      "options": [
+        "Griot",
+        "Maroki",
+        "Talibé",
+        "Almagiri"
+      ],
+      "hint": "De fines lamelles de viande enrobées d'une pâte d'arachide et d'épices séchées au soleil.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 9,
+    "fields": {
+      "code": "geo-2",
+      "category": 1,
+      "text": "Quel grand fleuve d'Afrique de l'Ouest traverse le sud-ouest du Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Le Niger",
+      "options": [
+        "Le Nil",
+        "Le Congo",
+        "Le Niger",
+        "Le Sénégal"
+      ],
+      "hint": "Le pays et ce fleuve partagent exactement le même nom.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 4,
+    "fields": {
+      "name": "Culture",
+      "slug": "culture",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 10,
+    "fields": {
+      "code": "cult-2",
+      "category": 4,
+      "text": "Quelle cité historique est réputée pour sa Grande Mosquée en terre et son minaret de 27m ?",
+      "question_type": "multiple_choice",
+      "answer": "Agadez",
+      "options": [
+        "Tahoua",
+        "Diffa",
+        "Agadez",
+        "Dosso"
+      ],
+      "hint": "Cette ville est classée au patrimoine mondial de l'UNESCO comme porte du désert.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 11,
+    "fields": {
+      "code": "cult-5",
+      "category": 4,
+      "text": "Quel vêtement long et ample est porté par les hommes nigériens ?",
+      "question_type": "multiple_choice",
+      "answer": "Boubou",
+      "options": [
+        "Bazin",
+        "Boubou",
+        "Shadda",
+        "Tissu"
+      ],
+      "hint": "Cette ville est classée au patrimoine mondial de l'UNESCO comme porte du désert.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 12,
+    "fields": {
+      "code": "cult-6",
+      "category": 4,
+      "text": "Quel mot signifie 'bienvenue' en haoussa ?",
+      "question_type": "multiple_choice",
+      "answer": "Barka da zuwa",
+      "options": [
+        "Barka",
+        "Sannu",
+        "Barka da zuwa",
+        "Ina ini"
+      ],
+      "hint": "Cette ville est classée au patrimoine mondial de l'UNESCO comme porte du désert.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 5,
+    "fields": {
+      "name": "Économie",
+      "slug": "economie",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 13,
+    "fields": {
+      "code": "econ-1",
+      "category": 5,
+      "text": "Quelle est la monnaie officielle utilisée au Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Franc CFA",
+      "options": [
+        "Naira",
+        "Franc CFA",
+        "Cedi",
+        "Ouguiya"
+      ],
+      "hint": "C'est la monnaie commune de la zone UEMOA.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 14,
+    "fields": {
+      "code": "geo-3",
+      "category": 1,
+      "text": "Quel pays voisin frontalier se situe directement au sud du Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Nigeria",
+      "options": [
+        "Ghana",
+        "Nigeria",
+        "Mali",
+        "Sénégal"
+      ],
+      "hint": "C'est le géant démographique et économique anglophone voisin.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 6,
+    "fields": {
+      "name": "Société",
+      "slug": "societe",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 15,
+    "fields": {
+      "code": "soci-1",
+      "category": 6,
+      "text": "Comment appelle-t-on les citoyens de la République du Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Nigériens",
+      "options": [
+        "Nigérians",
+        "Nigériens",
+        "Nigérois",
+        "Nigéris"
+      ],
+      "hint": "À ne pas confondre avec les Nigérians qui habitent au Nigeria.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 7,
+    "fields": {
+      "name": "Langues",
+      "slug": "langues",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 16,
+    "fields": {
+      "code": "lang-1",
+      "category": 7,
+      "text": "Quelle est la langue nationale la plus largement parlée au Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Haoussa",
+      "options": [
+        "Haoussa",
+        "Djerma-Songhaï",
+        "Tamasheq",
+        "Kanouri"
+      ],
+      "hint": "C'est aussi une langue commerciale majeure parlée dans plusieurs pays de la sous-région.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 17,
+    "fields": {
+      "code": "geo-4",
+      "category": 1,
+      "text": "Quel est le point culminant du Niger situé dans les monts Bagzane ?",
+      "question_type": "multiple_choice",
+      "answer": "Mont Idoukal-n-Taghès",
+      "options": [
+        "Mont Idoukal-n-Taghès",
+        "Mont Cameroun",
+        "Pic Bongo",
+        "Mont Nimba"
+      ],
+      "hint": "Il culmine à plus de 2 000 mètres d'altitude dans le massif de l'Aïr.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 18,
+    "fields": {
+      "code": "cult-3-2",
+      "category": 4,
+      "text": "Quel festival annuel célèbre la rencontre des éleveurs nomades Peuls et Touaregs à Ingall ?",
+      "question_type": "multiple_choice",
+      "answer": "La Cure Salée",
+      "options": [
+        "La Cure Salée",
+        "Le Guérewol",
+        "Le FESPACO",
+        "Le Bianou"
+      ],
+      "hint": "Ce rassemblement pastoral historique a lieu à la fin de la saison des pluies.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 8,
+    "fields": {
+      "name": "Agriculture",
+      "slug": "agriculture",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 19,
+    "fields": {
+      "code": "agri-1",
+      "category": 8,
+      "text": "Quel est l'aliment céréalier de base traditionnellement cultivé et consommé au Niger ?",
+      "question_type": "multiple_choice",
+      "answer": "Le Mil",
+      "options": [
+        "Le Blé",
+        "Le Mil",
+        "L'Orge",
+        "L'Avoine"
+      ],
+      "hint": "Une céréale très résistante à la sécheresse sahélienne servant à faire la pâte et la bouillie.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 9,
+    "fields": {
+      "name": "Faune & Symboles",
+      "slug": "faune-symboles",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 20,
+    "fields": {
+      "code": "symb-text-1",
+      "category": 9,
+      "text": "Quel est l'oiseau symbole national emblématique du Niger ?",
+      "question_type": "free_text",
+      "answer": "Grue Couronnée",
+      "options": [],
+      "hint": "Un grand oiseau majestueux des zones humides portant une houppe dorée sur la tête.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 21,
+    "fields": {
+      "code": "geo-text-1",
+      "category": 1,
+      "text": "Quel pays limitrophe se situe directement au nord du Niger ?",
+      "question_type": "free_text",
+      "answer": "Algérie",
+      "options": [],
+      "hint": "C'est le plus grand pays du continent africain.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.category",
+    "pk": 10,
+    "fields": {
+      "name": "Artisanat",
+      "slug": "artisanat",
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z"
+    }
+  },
+  {
+    "model": "api.question",
+    "pk": 22,
+    "fields": {
+      "code": "art-text-1",
+      "category": 10,
+      "text": "Quel métal précieux est traditionnellement forgé par les artisans bijoutiers d'Agadez ?",
+      "question_type": "free_text",
+      "answer": "Argent",
+      "options": [],
+      "hint": "Les célèbres croix d'Agadez sont façonnées dans ce métal blanc brillant.",
+      "explanation": "",
+      "source": "",
+      "is_active": true,
+      "created_at": "2026-11-29T13:47:50.047Z",
+      "updated_at": "2026-11-29T13:47:50.047Z"
+    }
+  }
+]

@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { useQuizGame } from './hooks/useQuizGame.jsx';
 import StartScreen from './screens/StartScreen';
 import QuizScreen from './screens/QuizScreen';
 import ResultScreen from './screens/ResultScreen';
+import {getAccessToken} from "../services/auth.js";
 
 /**
  * QuizGame : Composant racine du jeu QuizNiger Édition
@@ -15,7 +16,6 @@ export default function QuizGame() {
         currentQuestion,
         currentIndex,
         totalQuestions,
-        score,
         displayedScore,
         highScore,
         hintsRemaining,
@@ -29,8 +29,9 @@ export default function QuizGame() {
         startGame,
         quitGame,
         triggerHint,
-        submitAnswer, user, previousScore, corectQuestions,
-        previousHighScore, playVictory, playError, toggleSound, isMuted, playGameStart, playIntro, playButtonClick, isGoAnonymous
+        submitAnswer, user,
+        previousHighScore, playError, toggleSound, isMuted, playIntro, playButtonClick, isGoAnonymous,
+        isStarting, startError, correctQuestions
     } = useQuizGame();
 
     // Masquer le Header global pendant la phase active de jeu (QuizScreen)
@@ -60,6 +61,9 @@ export default function QuizGame() {
                         onBouttonClick={playButtonClick}
                         intro={playIntro}
                         isAnonymous={isGoAnonymous}
+                        isLoading={isStarting}
+                        errorMessage={startError}
+                        isAuthenticated={Boolean(getAccessToken())}
                     />
                 )}
 
@@ -101,8 +105,8 @@ export default function QuizGame() {
                         highScore={highScore}
                         onRestart={startGame}
                         user={user}
-                        previousScore={previousScore}
-                        correctQuestions={corectQuestions}
+                        previousScore={previousHighScore}
+                        correctQuestions={correctQuestions}
                         totalQuestions={totalQuestions}
                         onBouttonClick={playButtonClick}
                         isAnonymous={isGoAnonymous}

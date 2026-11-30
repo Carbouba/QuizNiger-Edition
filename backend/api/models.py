@@ -1,6 +1,8 @@
 from django.db import models
 from django.conf import settings
 from django.db.models import Max, Q
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 
 
 class Category(models.Model):
@@ -19,6 +21,10 @@ class Category(models.Model):
 
 
 class Question(models.Model):
+    class Type(models.TextChoices):
+        MULTIPLE_CHOICE = "multiple_choice", "QCM"
+        FREE_TEXT = "free_text", "Réponse libre"
+
     code = models.SlugField(max_length=80, unique=True)
     category = models.ForeignKey(
         Category,
@@ -26,6 +32,11 @@ class Question(models.Model):
         related_name="questions",
     )
     text = models.TextField()
+    question_type = models.CharField(
+        max_length=20,
+        choices=Type.choices,
+        default=Type.MULTIPLE_CHOICE,
+    )
     answer = models.CharField(max_length=500)
     options = models.JSONField(default=list, blank=True)
     hint = models.TextField(blank=True)
@@ -35,6 +46,24 @@ class Question(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def clean(self):
+        """Vérifie que les options correspondent au mode de réponse choisi."""
+        from django.core.exceptions import ValidationError
+
+        if not isinstance(self.options, list):
+            raise ValidationError({"options": "Les options doivent être une liste."})
+        if self.question_type == self.Type.MULTIPLE_CHOICE:
+            if len(self.options) < 2:
+                raise ValidationError({"options": "Un QCM doit contenir au moins deux options."})
+            normalized_options = {
+                str(option).strip().casefold()
+                for option in self.options
+            }
+            if self.answer.strip().casefold() not in normalized_options:
+                raise ValidationError({"answer": "La réponse correcte doit figurer parmi les options."})
+        if self.question_type == self.Type.FREE_TEXT and self.options:
+            raise ValidationError({"options": "Une question à réponse libre ne doit pas avoir d'options."})
+
     class Meta:
         ordering = ("category__name", "code")
 
@@ -43,16 +72,22 @@ class Question(models.Model):
 
 
 class Game(models.Model):
-    """Partie terminée d'un joueur connecté, conservée dans son historique."""
+    """Partie active ou terminée, utilisée comme source de vérité côté serveur."""
 
-    # Les parties anonymes restent temporaires et ne créent pas d'enregistrement ici.
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name="games",
     )
+    # Nullable solely for legacy rows; game creation always supplies a fresh UUID.
+    session_key = models.UUIDField(null=True, unique=True, editable=False)
     score = models.DecimalField(max_digits=7, decimal_places=1, default=0)
     hints_used = models.PositiveSmallIntegerField(default=0)
+    experience_earned = models.PositiveSmallIntegerField(default=0)
+    is_completed = models.BooleanField(default=False)
+    expires_at = models.DateTimeField(null=True, blank=True)
     played_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -69,7 +104,8 @@ class Game(models.Model):
         return self.answers.filter(is_correct=False).count()
 
     def __str__(self):
-        return f"Partie de {self.user.username} du {self.played_at:%Y-%m-%d}"
+        player = self.user.username if self.user_id else "Anonyme"
+        return f"Partie de {player} du {self.played_at:%Y-%m-%d}"
 
 
 class GameAnswer(models.Model):
@@ -87,11 +123,22 @@ class GameAnswer(models.Model):
     )
     position = models.PositiveSmallIntegerField()
     submitted_answer = models.CharField(max_length=500, blank=True)
-    is_correct = models.BooleanField()
+    # Null signifie que la question fait partie de la session mais n'a pas encore été répondue.
+    is_correct = models.BooleanField(null=True, blank=True)
     hint_used = models.BooleanField(default=False)
     # Ces copies conservent le récapitulatif pédagogique si la question est modifiée.
     question_text = models.TextField()
     correct_answer = models.CharField(max_length=500)
+    question_type_snapshot = models.CharField(
+        max_length=20,
+        choices=Question.Type.choices,
+        null=True,
+        blank=True,
+    )
+    options_snapshot = models.JSONField(default=list, blank=True)
+    disabled_options = models.JSONField(default=list, blank=True)
+    hint_snapshot = models.TextField(blank=True)
+    explanation_snapshot = models.TextField(blank=True)
 
     class Meta:
         ordering = ("position",)
@@ -143,7 +190,12 @@ class Team(models.Model):
         best_scores = (
             self.memberships.filter(status=TeamMembership.Status.APPROVED)
             .values("profile__user_id")
-            .annotate(best_score=Max("profile__user__games__score"))
+            .annotate(
+                best_score=Max(
+                    "profile__user__games__score",
+                    filter=Q(profile__user__games__is_completed=True),
+                )
+            )
             .values_list("best_score", flat=True)
         )
         # Le score n'est pas stocké en double : il reste cohérent avec l'historique des parties.
@@ -228,3 +280,123 @@ class Review(models.Model):
 
     def __str__(self):
         return f"Avis de {self.profile.full_name} ({self.rating}/5)"
+
+
+class Notification(models.Model):
+    """Notification persistée pour un joueur, éventuellement liée à un objet métier."""
+
+    class Type(models.TextChoices):
+        FRIEND_REQUEST = "friend_request", "Demande d'ami"
+        TEAM_JOIN_REQUEST = "team_join_request", "Demande d'adhésion à une équipe"
+        TEAM_MEMBERSHIP = "team_membership", "Mise à jour d'adhésion à une équipe"
+
+    # L'émetteur peut disparaître sans effacer la notification reçue.
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sent_notifications",
+    )
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    notification_type = models.CharField(max_length=32, choices=Type.choices)
+    content = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Le lien générique permet d'associer une demande d'ami ou une adhésion,
+    # sans dépendre d'un modèle précis. Cette relation n'est pas une FK SQL directe.
+    content_type = models.ForeignKey(
+        ContentType,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    object_id = models.PositiveBigIntegerField(null=True, blank=True)
+    related_object = GenericForeignKey("content_type", "object_id")
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            # Les deux champs sont absents ensemble, ou présents ensemble.
+            models.CheckConstraint(
+                condition=(
+                    Q(content_type__isnull=True, object_id__isnull=True)
+                    | Q(content_type__isnull=False, object_id__isnull=False)
+                ),
+                name="notification_object_reference_complete",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Notification pour {self.recipient.username}: {self.get_notification_type_display()}"
+
+
+class Friendship(models.Model):
+    """Demande d'amitié et relation entre deux profils, conservées sur une seule ligne."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "En attente"
+        ACCEPTED = "accepted", "Acceptée"
+        REJECTED = "rejected", "Refusée"
+
+    profile_one = models.ForeignKey(
+        "authentication.Profile",
+        on_delete=models.CASCADE,
+        related_name="friendships_as_one",
+    )
+    profile_two = models.ForeignKey(
+        "authentication.Profile",
+        on_delete=models.CASCADE,
+        related_name="friendships_as_two",
+    )
+    requested_by = models.ForeignKey(
+        "authentication.Profile",
+        on_delete=models.CASCADE,
+        related_name="friendship_requests_sent",
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            # L'ordre canonique profile_one < profile_two évite deux lignes A-B et B-A.
+            models.CheckConstraint(
+                condition=Q(profile_one__lt=models.F("profile_two")),
+                name="friendship_profiles_in_canonical_order",
+            ),
+            models.UniqueConstraint(
+                fields=("profile_one", "profile_two"),
+                name="unique_friendship_pair",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(requested_by=models.F("profile_one"))
+                    | Q(requested_by=models.F("profile_two"))
+                ),
+                name="friendship_requester_is_participant",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        """Range les profils par identifiant pour garder une paire unique et stable."""
+        if self.profile_one_id and self.profile_two_id:
+            if self.profile_one_id > self.profile_two_id:
+                self.profile_one_id, self.profile_two_id = (
+                    self.profile_two_id,
+                    self.profile_one_id,
+                )
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.profile_one.full_name} - {self.profile_two.full_name} ({self.status})"

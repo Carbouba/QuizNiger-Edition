@@ -1,29 +1,40 @@
-import { useState, useEffect } from 'react';
-import {getTenRandomQuestions, shuffleArray} from "../../data/questions.js";
-import { saveScore, getStoredHighScore, getStoredUser, saveUser, getGoAnonymous, saveGoAnonymousa } from '../../services/api';
-import {useSoundEffects} from "./useSoundEffects.js";
+import { useEffect, useState } from 'react';
+import {
+    getGoAnonymous,
+    getStoredHighScore,
+    getStoredUser,
+    requestServerHint,
+    saveStoredHighScore,
+    startServerGame,
+    submitServerAnswer,
+} from '../../services/api';
+import { useSoundEffects } from './useSoundEffects.js';
 
 /**
- * Hook personnalisé useQuizGame
- * Centralise l'état et toutes les règles métier du jeu "QuizNiger Édition"
+ * Gère l'interface d'une partie, tandis que le backend reste la source de vérité.
+ * Les questions et réponses arrivent une par une ; aucune solution n'est préchargée.
  */
 export function useQuizGame() {
-    // 'START' | 'PLAYING' | 'FINISHED'
     const [gameState, setGameState] = useState('START');
     const [questions, setQuestions] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
-
-    // Recuperation des données de l'utilisateur
-    const [user, setUser] = useState(() => getStoredUser())
-
-    // Score réel (peut être négatif en cours de partie, mais affiché >= 0)
+    const [gameId, setGameId] = useState(null);
+    const [user, setUser] = useState(() => getStoredUser());
     const [score, setScore] = useState(0);
-    // Initialisation du meilleur score persistant
-    const [highScore, setHighScore] = useState(0);
-    const [previousHighScore, setPreviousHighScore] = useState(0);
-    // const previousScore = getStoredHighScore()
+    const [highScore, setHighScore] = useState(getStoredHighScore);
+    const [previousHighScore, setPreviousHighScore] = useState(getStoredHighScore);
+    const [hintsRemaining, setHintsRemaining] = useState(3);
+    const [showHint, setShowHint] = useState(false);
+    const [disabledOptions, setDisabledOptions] = useState([]);
+    const [selectedOption, setSelectedOption] = useState(null);
+    const [isCorrect, setIsCorrect] = useState(null);
+    const [feedback, setFeedback] = useState(null);
+    const [textInput, setTextInput] = useState('');
+    const [correctQuestions, setCorrectQuestions] = useState(0);
+    const [isAnonymous, setIsAnonymous] = useState(getGoAnonymous());
+    const [isStarting, setIsStarting] = useState(false);
+    const [startError, setStartError] = useState('');
 
-// Gestion des sons complets
     const {
         isMuted,
         toggleSound,
@@ -34,198 +45,168 @@ export function useQuizGame() {
         playCorrect,
         playError,
         playHint,
-        playVictory
-    } = useSoundEffects()
+        playVictory,
+    } = useSoundEffects();
 
+    const currentQuestion = questions[currentIndex];
 
-    // Gestion des indices
-    const [hintsRemaining, setHintsRemaining] = useState(3);
-    const [showHint, setShowHint] = useState(false);
-    const [disabledOptions, setDisabledOptions] = useState([]);
-
-    // Gestion de la réponse en cours
-    const [selectedOption, setSelectedOption] = useState(null);
-    const [isCorrect, setIsCorrect] = useState(null);
-    const [feedback, setFeedback] = useState(null);
-    const [textInput, setTextInput] = useState('');
-    const [corectQuestions, setCorectQuestion] = useState(0)
-    const [isGoAnonymous, setIsGoAnonymous] = useState('')
-
-    // Fonction qui verifie si l'utilisateur souhaite jouer anonymement
     useEffect(() => {
-        setIsGoAnonymous(getGoAnonymous())
-    }, [])
-
-    // Initialisation du meilleur score persistant
-    useEffect(() => {
-        const storedHighScore = getStoredHighScore();
-        setHighScore(storedHighScore);
-        setPreviousHighScore(storedHighScore);
+        const syncUser = () => setUser(getStoredUser());
+        window.addEventListener('quiz-user-updated', syncUser);
+        return () => window.removeEventListener('quiz-user-updated', syncUser);
     }, []);
 
-    // Fonction qui verifie et ecoute un evenement beforunload()
     useEffect(() => {
-        // Si gameState n'est pas 'PLAYING' return immediatement
-        if (gameState !== 'PLAYING'){
-            return
-        }
+        const syncAnonymous = () => setIsAnonymous(getGoAnonymous());
+        window.addEventListener('quiz-anonymous-updated', syncAnonymous);
+        return () => window.removeEventListener('quiz-anonymous-updated', syncAnonymous);
+    }, []);
 
-        // Fonction declanché quand l'utilisateur tente de quitté ou de rafraichir la page
-        const handleBeforUnload = (event) => {
-            event.preventDefault()
-            event.returnValue = ''
-            return ''
-        }
+    useEffect(() => {
+        if (gameState !== 'PLAYING') return undefined;
 
-        window.addEventListener('beforeunload', handleBeforUnload)
+        const handleBeforeUnload = (event) => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }, [gameState]);
 
-        // Netoyage quand le composant se demonte ou que gameState change
-        return () => window.removeEventListener('beforeunload', handleBeforUnload)
-    }, [gameState])
-
-
-    /**
-     * Lance une nouvelle partie avec 10 questions uniques aléatoires
-     */
-    const startGame = () => {
-        playGameStart()
-        const selectedTen = getTenRandomQuestions();
-        setQuestions(selectedTen);
-        setCurrentIndex(0);
-        setScore(0);
-        setHintsRemaining(3);
+    const resetQuestionState = () => {
         setShowHint(false);
         setDisabledOptions([]);
         setSelectedOption(null);
         setIsCorrect(null);
         setFeedback(null);
         setTextInput('');
-        setGameState('PLAYING');
-        setCorectQuestion(0)
     };
 
-    /**
-     * Quitte ou abandonne la partie en cours pour revenir à l'écran d'accueil
-     */
+    /** Demande au serveur une nouvelle session ; il n'y a pas de fallback non vérifié. */
+    const startGame = async () => {
+        if (isStarting) return;
+        setIsStarting(true);
+        setStartError('');
+        try {
+            const game = await startServerGame();
+            playGameStart();
+            setGameId(game.game_id);
+            setQuestions([game.question]);
+            setCurrentIndex(0);
+            setScore(Number(game.score));
+            setHintsRemaining(3);
+            setCorrectQuestions(0);
+            setPreviousHighScore(highScore);
+            setIsAnonymous(!localStorage.getItem('access_token'));
+            resetQuestionState();
+            setGameState('PLAYING');
+        } catch (error) {
+            setStartError(error.message || 'Impossible de démarrer la partie. Vérifie ta connexion.');
+        } finally {
+            setIsStarting(false);
+        }
+    };
+
+    /** Abandonne la session en cours ; son score incomplet ne sera pas enregistré. */
     const quitGame = () => {
-        playButtonClick()
+        playButtonClick();
         setGameState('START');
         setSelectedOption(null);
         setFeedback(null);
+        setGameId(null);
     };
 
-    /**
-     * Déclenche un indice (-0.5 point, 3 max par partie)
-     */
-    const triggerHint = () => {
-        if (showHint || hintsRemaining <= 0 || selectedOption !== null) return;
-
-        // Son au declanchement d'un indice
-        playHint()
-        setHintsRemaining((prev) => prev - 1);
-        setScore((prev) => prev - 0.5);
-        setShowHint(true);
-
-        const currentQ = questions[currentIndex];
-
-        // Pour un QCM : masque 2 mauvaises options aléatoires
-        if (currentQ?.options && currentQ.options.length > 0) {
-            const wrongIndices = currentQ.options
-            .map((opt, idx) => (opt.trim().toLowerCase() !== currentQ.answer.trim().toLowerCase() ? idx : -1))
-            .filter((idx) => idx !== -1);
-
-            const toHide = shuffleArray(wrongIndices).slice(0, 2);
-            setDisabledOptions(toHide);
+    /** Demande un indice au serveur, qui applique aussi la pénalité et retire des choix. */
+    const triggerHint = async () => {
+        if (showHint || hintsRemaining <= 0 || selectedOption !== null || !currentQuestion) return;
+        try {
+            const result = await requestServerHint(gameId, currentQuestion.question_code);
+            playHint();
+            setHintsRemaining((remaining) => remaining - 1);
+            setScore(Number(result.score));
+            setDisabledOptions(result.disabled_options || []);
+            setQuestions((previous) => previous.map((question, index) => (
+                index === currentIndex
+                    ? { ...question, hint: result.hint }
+                    : question
+            )));
+            setShowHint(true);
+        } catch (error) {
+            setFeedback({
+                type: 'ERROR',
+                message: error.message || 'Impossible de récupérer l’indice. Réessaie.',
+            });
         }
     };
 
-    /**
-     * Vérifie la réponse du joueur
-     */
-    const submitAnswer = (userAnswer) => {
-        if (selectedOption !== null || !userAnswer) return;
-
-        const currentQ = questions[currentIndex];
+    /** Soumet une seule réponse ; le serveur calcule le résultat et le score final. */
+    const submitAnswer = async (userAnswer) => {
+        if (selectedOption !== null || !userAnswer?.trim() || !currentQuestion) return;
         setSelectedOption(userAnswer);
+        setFeedback(null);
 
-        const isAnswerCorrect = userAnswer.trim().toLowerCase() === currentQ.answer.trim().toLowerCase();
-        setIsCorrect(isAnswerCorrect);
-
-        let nextScore = score;
-        if (isAnswerCorrect) {
-            nextScore += 1.5;
-            // Son pour une bonne reponse
-            playCorrect()
-            setCorectQuestion(corectQuestions + 1)
-            setFeedback({ type: 'SUCCESS', message: '✅ +1.5 point ! Bien joué !' });
-        } else {
-            nextScore -= 1;
-            // son pour une mauvaise reponse
-            playError()
-            setFeedback({ type: 'ERROR', message: `❌ Raté ! La réponse était : ${currentQ.answer}` });
-        }
-        setScore(nextScore);
-
-        // Transition après 1.8 seconde
-        setTimeout(() => {
-            if (currentIndex < questions.length - 1) {
-                setCurrentIndex((prev) => prev + 1);
-                setSelectedOption(null);
-                setIsCorrect(null);
-                setFeedback(null);
-                setShowHint(false);
-                setDisabledOptions([]);
-                setTextInput('');
+        try {
+            const result = await submitServerAnswer(
+                gameId,
+                currentQuestion.question_code,
+                userAnswer,
+            );
+            const answeredQuestion = {
+                ...currentQuestion,
+                answer: result.correct_answer,
+            };
+            setQuestions((previous) => previous.map((question, index) => (
+                index === currentIndex ? answeredQuestion : question
+            )));
+            setIsCorrect(result.is_correct);
+            setScore(Number(result.score));
+            if (result.is_correct) {
+                playCorrect();
+                setCorrectQuestions((count) => count + 1);
+                setFeedback({ type: 'SUCCESS', message: '✅ +1.5 point ! Bien joué !' });
             } else {
-                finishGame(nextScore);
+                playError();
+                setFeedback({
+                    type: 'ERROR',
+                    message: `❌ Raté ! La réponse était : ${result.correct_answer}`,
+                });
             }
-        }, 1800);
-    };
 
-    /**
-     * Clôture de la partie : calcul du bonus +2 si zéro indice utilisé
-     */
-    const finishGame = (finalCalculatedScore) => {
+            window.setTimeout(() => {
+                if (result.game_completed) {
+                    const finalScore = Number(result.score);
+                    setScore(finalScore);
+                    setPreviousHighScore(highScore);
+                    if (result.score_saved) {
+                        saveStoredHighScore(finalScore);
+                        setHighScore((record) => Math.max(record, finalScore));
+                    }
+                    if (finalScore > highScore) playVictory();
+                    else playDefeat();
+                    setGameState('FINISHED');
+                    setGameId(null);
+                    return;
+                }
 
-        let finalScore = Math.max(0, finalCalculatedScore);
-
-        // Bonus "Zéro Indice" : +2 points si les 3 indices sont intacts
-        const gotBonus = hintsRemaining === 3;
-        if (gotBonus) {
-            finalScore += 2;
+                setQuestions((previous) => [...previous, result.next_question]);
+                setCurrentIndex((index) => index + 1);
+                resetQuestionState();
+            }, 1800);
+        } catch (error) {
+            setSelectedOption(null);
+            setFeedback({
+                type: 'ERROR',
+                message: error.message || 'Réponse non vérifiée. Vérifie la connexion et réessaie.',
+            });
         }
-
-        setPreviousHighScore(highScore);
-
-        // On compare avec le record stocké (highScore)
-        const hasWon = finalScore > highScore || (highScore === 0 && finalScore > 0)
-
-        if (hasWon){
-            playVictory()
-        }else {
-            playDefeat()
-        }
-
-        setScore(finalScore);
-        setGameState('FINISHED');
-
-        // Sauvegarde persistante (localStorage)
-        if (isGoAnonymous === false) {
-            saveScore(finalScore, hintsRemaining);
-
-        if (finalScore > highScore) {
-            setHighScore(finalScore);
-        }
-        }
-
     };
 
     return {
         gameState,
         questions,
-        currentQuestion: questions[currentIndex],
+        currentQuestion,
         currentIndex,
-        totalQuestions: questions.length,
+        totalQuestions: gameState === 'START' ? 10 : Math.max(questions.length, 10),
         score,
         displayedScore: Math.max(0, score),
         highScore,
@@ -242,8 +223,19 @@ export function useQuizGame() {
         quitGame,
         triggerHint,
         submitAnswer,
-        user, corectQuestions,
-        isMuted, toggleSound, playVictory, playError, playDefeat, playButtonClick, playGameStart, playIntro,
-        isGoAnonymous
+        user,
+        correctQuestions,
+        corectQuestions: correctQuestions,
+        isMuted,
+        toggleSound,
+        playVictory,
+        playError,
+        playDefeat,
+        playButtonClick,
+        playGameStart,
+        playIntro,
+        isGoAnonymous: isAnonymous,
+        isStarting,
+        startError,
     };
 }

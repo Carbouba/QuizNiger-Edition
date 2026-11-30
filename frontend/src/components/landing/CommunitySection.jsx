@@ -1,4 +1,5 @@
-import { Sparkles, Star } from 'lucide-react';
+import {Play, Sparkles, Star, Users} from 'lucide-react';
+import {Link} from "react-router-dom";
 
 export default function CommunitySection() {
     const testimonials = [
@@ -39,7 +40,7 @@ export default function CommunitySection() {
     ];
 
     return (
-        <section id="communaute" className="py-24 bg-white border-t border-slate-200/80">
+        <section id="communaute" className="py-20 bg-white border-t border-slate-200/80">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
                 {/* En-tête de section */}
@@ -119,6 +120,18 @@ export default function CommunitySection() {
                             </span>
                         </div>
                     ))}
+                </div>
+
+                <div className="flex items-center justify-center mx-auto text-center mt-8">
+                    {/*<Link to="/communaute" className="inline-flex items-center gap-2 rounded-xl text-white px-4 py-2.5 text-sm font-bold bg-qn-terracotta">*/}
+                    {/*    <Users size={16}/> Explorer la communauté*/}
+                    {/*</Link>*/}
+                    <Link
+                        to="/communaute"
+                        className="btn-3d-gold px-4 py-2.5 rounded-2xl font-display text-base font-bold uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer shadow-md group"
+                    >
+                        <Users  fill="currentColor" size={18} className="group-hover:scale-110 transition-transform"/> Explorer la communauté
+                    </Link>
                 </div>
 
             </div>

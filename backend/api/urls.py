@@ -1,16 +1,53 @@
-from rest_framework.routers import DefaultRouter
-from django.urls import path, include
+from django.urls import path
 
-from authentication.views import CurrentUserView
+from authentication.views import CurrentUserView, EmailVerificationView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from authentication.views import RegistrationView
-
-router = DefaultRouter()
-# router.register(r'users', UserViewSet)
+from .views import GameAnswerView, GameHintView, GameStartView
+from .social_views import (
+    FriendshipDecisionView,
+    FriendshipListView,
+    FriendshipRequestCreateView,
+    FriendshipRequestListView,
+    GameHistoryDetailView,
+    GameHistoryListView,
+    LeaderboardView,
+    NotificationListView,
+    NotificationReadView,
+    OwnProfileView,
+    PublicProfileView,
+    ReviewListCreateView,
+    TeamDetailView,
+    TeamJoinRequestView,
+    TeamLeaveView,
+    TeamListCreateView,
+    TeamMembershipDecisionView,
+)
 
 urlpatterns = [
+    path('games/start/', GameStartView.as_view(), name='game-start'),
+    path('games/answer/', GameAnswerView.as_view(), name='game-answer'),
+    path('games/hint/', GameHintView.as_view(), name='game-hint'),
     path('me/', CurrentUserView.as_view()),
+    path('profile/me/', OwnProfileView.as_view(), name='my-profile'),
+    path('profiles/<int:pk>/', PublicProfileView.as_view(), name='public-profile'),
+    path('leaderboard/', LeaderboardView.as_view(), name='leaderboard'),
+    path('games/history/', GameHistoryListView.as_view(), name='game-history'),
+    path('games/history/<int:pk>/', GameHistoryDetailView.as_view(), name='game-history-detail'),
+    path('teams/', TeamListCreateView.as_view(), name='team-list'),
+    path('teams/<int:pk>/', TeamDetailView.as_view(), name='team-detail'),
+    path('teams/<int:team_id>/join/', TeamJoinRequestView.as_view(), name='team-join'),
+    path('teams/memberships/<int:membership_id>/decision/', TeamMembershipDecisionView.as_view(), name='team-membership-decision'),
+    path('teams/leave/', TeamLeaveView.as_view(), name='team-leave'),
+    path('friends/', FriendshipListView.as_view(), name='friend-list'),
+    path('friends/requests/', FriendshipRequestListView.as_view(), name='friend-request-list'),
+    path('friends/requests/create/', FriendshipRequestCreateView.as_view(), name='friend-request-create'),
+    path('friends/requests/<int:friendship_id>/decision/', FriendshipDecisionView.as_view(), name='friend-request-decision'),
+    path('notifications/', NotificationListView.as_view(), name='notification-list'),
+    path('notifications/<int:notification_id>/read/', NotificationReadView.as_view(), name='notification-read'),
+    path('reviews/', ReviewListCreateView.as_view(), name='review-list'),
     path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('register/', RegistrationView.as_view(), name='register'),
+    path('verify-email/', EmailVerificationView.as_view(), name='verify-email'),
 ]

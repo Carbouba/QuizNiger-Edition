@@ -1,87 +1,95 @@
-/**
- * Service API pour la communication avec le backend Django.
- *
- * Si votre serveur Django est actif (ex: http://127.0.0.1:8000), ce module
- * peut récupérer les questions et enregistrer les scores.
- * En l'absence de serveur Django, il bascule automatiquement sur les données locales.
- */
-import { ALL_QUESTIONS } from '../data/questions';
-
-// URL de base de votre API Django (modifiable via le fichier .env : VITE_API_BASE_URL)
+/** Service du jeu : les réponses et le score restent autoritaires côté serveur. */
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+const API_PREFIX = '/api/v1';
 
-/**
- * Récupère les questions depuis l'API Django (GET /api/questions/)
- * Si l'API Django n'est pas encore lancée, renvoie les questions locales.
- */
-export async function fetchQuestions() {
-    try {
-        const response = await fetch(`${API_BASE_URL}/api/questions/`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-            signal: AbortSignal.timeout(2000) // Timeout rapide de 2s si le backend Django est éteint
-        });
+async function gameRequest(path, payload) {
+    const token = localStorage.getItem('access_token');
+    const response = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000),
+    });
 
-        if (response.ok) {
-            const data = await response.json();
-            if (Array.isArray(data) && data.length > 0) {
-                return data;
-            }
-        }
-    } catch (error) {
-        // Si Django n'est pas lancé, on utilise les questions locales
-        console.info('Backend Django non détecté, utilisation des questions locales.');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const detail = data.detail
+            || Object.values(data).flat().find((value) => typeof value === 'string')
+            || 'La requête au serveur a échoué.';
+        throw new Error(detail);
     }
-
-    return ALL_QUESTIONS;
+    return data;
 }
 
-/**
- * Envoie le score d'une partie terminée vers Django (POST /api/scores/)
- * Sauvegarde également dans le localStorage du navigateur.
- */
-export async function saveScore(score, hintsRemaining) {
-    // Sauvegarde locale dans le navigateur
-    const savedHighScore = parseFloat(localStorage.getItem('quiz_high_score') || '0');
-    if (score > savedHighScore) {
-        localStorage.setItem('quiz_high_score', score.toString());
-    }
-
-    // Envoi optionnel vers Django si disponible
-    try {
-        await fetch(`${API_BASE_URL}/api/scores/`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                score: score,
-                hints_remaining: hintsRemaining,
-                created_at: new Date().toISOString()
-            }),
-            signal: AbortSignal.timeout(2000)
-        });
-    } catch (err) {
-        // Échec silencieux si Django n'est pas encore configuré
-    }
+function normalizeQuestion(question) {
+    return { ...question, id: question.question_code };
 }
 
-/**
- * Récupère le meilleur score enregistré
- */
+/** Démarre une session de jeu côté serveur et charge la première question. */
+export async function startServerGame() {
+    const data = await gameRequest('/games/start/', {});
+    return {
+        ...data,
+        question: normalizeQuestion(data.question),
+    };
+}
+
+/** Soumet une réponse ; le backend renvoie le résultat, la correction et la suite. */
+export async function submitServerAnswer(gameId, questionCode, answer) {
+    const data = await gameRequest('/games/answer/', {
+        game_id: gameId,
+        question_code: questionCode,
+        answer,
+    });
+    return {
+        ...data,
+        next_question: data.next_question
+            ? normalizeQuestion(data.next_question)
+            : null,
+    };
+}
+
+/** Demande l'indice de la question courante au serveur. */
+export function requestServerHint(gameId, questionCode) {
+    return gameRequest('/games/hint/', {
+        game_id: gameId,
+        question_code: questionCode,
+    });
+}
+
+/** Retourne le record d'affichage local, non utilisé comme score officiel. */
 export function getStoredHighScore() {
     return parseFloat(localStorage.getItem('quiz_high_score') || '0');
 }
-export function getStoredUser(){
-    const data = localStorage.getItem('storedUser')
-    return JSON.parse(data)
+
+export function saveStoredHighScore(score) {
+    if (score > getStoredHighScore()) {
+        localStorage.setItem('quiz_high_score', score.toString());
+    }
 }
-export function saveUser(user){
-    // const userExist = getStoredUser()
-    localStorage.setItem('storedUser', JSON.stringify(user))
+
+export function getStoredUser() {
+    const data = localStorage.getItem('storedUser');
+    return data ? JSON.parse(data) : null;
+}
+
+export function saveUser(user) {
+    if (user) {
+        localStorage.setItem('storedUser', JSON.stringify(user));
+    } else {
+        localStorage.removeItem('storedUser');
+    }
+    window.dispatchEvent(new Event('quiz-user-updated'));
 }
 
 export function saveGoAnonymousa(state) {
-    localStorage.setItem('goAnonymous', state);
+    localStorage.setItem('goAnonymous', String(state));
+    window.dispatchEvent(new Event('quiz-anonymous-updated'));
 }
+
 export function getGoAnonymous() {
-    return localStorage.getItem('goAnonymous') || false;
+    return localStorage.getItem('goAnonymous') === 'true';
 }

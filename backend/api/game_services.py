@@ -1,0 +1,283 @@
+import random
+import uuid
+from datetime import timedelta
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
+from rest_framework.exceptions import APIException, NotFound, ValidationError
+
+from authentication.models import Profile
+from .models import Game, GameAnswer, Question
+
+
+GAME_QUESTION_COUNT = 10
+GAME_SESSION_LIFETIME = timedelta(hours=24)
+MAX_HINTS_PER_GAME = 3
+
+
+class GameConflict(APIException):
+    """Erreur 409 pour les actions incompatibles avec l'état courant d'une partie."""
+
+    status_code = 409
+    default_detail = "Cette action n'est pas valide pour l'état actuel de la partie."
+    default_code = "game_conflict"
+
+
+def public_question_data(game_answer):
+    """Construit les données d'affichage sans inclure la réponse correcte."""
+    question = game_answer.question
+    return {
+        "question_code": question.code,
+        "category": question.category.name,
+        "text": game_answer.question_text,
+        "question_type": game_answer.question_type_snapshot,
+        "options": game_answer.options_snapshot,
+    }
+
+
+def current_game_answer(game):
+    """Retourne la première question de la session qui attend une réponse."""
+    return game.answers.filter(is_correct__isnull=True).select_related(
+        "question",
+        "question__category",
+    ).order_by("position").first()
+
+
+@transaction.atomic
+def start_game(user=None):
+    """Crée une session avec dix questions aléatoires et leurs instantanés pédagogiques."""
+    now = timezone.now()
+    # Les sessions anonymes expirées sont nettoyées lorsqu'une nouvelle partie démarre.
+    Game.objects.filter(
+        Q(user__isnull=True) | Q(is_completed=False),
+        expires_at__lte=now,
+    ).delete()
+
+    if user and not Profile.objects.filter(user=user).exists():
+        raise ValidationError({"profile": "Un profil joueur est requis pour enregistrer la progression."})
+
+    questions = list(
+        Question.objects.filter(
+            is_active=True,
+            category__is_active=True,
+        ).select_related("category")
+    )
+    if len(questions) < GAME_QUESTION_COUNT:
+        raise ValidationError(
+            f"La banque doit contenir au moins {GAME_QUESTION_COUNT} questions actives."
+        )
+
+    selected_questions = random.sample(questions, GAME_QUESTION_COUNT)
+    game = Game.objects.create(
+        user=user,
+        session_key=uuid.uuid4(),
+        expires_at=now + GAME_SESSION_LIFETIME,
+    )
+    GameAnswer.objects.bulk_create(
+        [
+            GameAnswer(
+                game=game,
+                question=question,
+                position=position,
+                question_text=question.text,
+                correct_answer=question.answer,
+                question_type_snapshot=question.question_type,
+                options_snapshot=question.options,
+                hint_snapshot=question.hint,
+                explanation_snapshot=question.explanation,
+            )
+            for position, question in enumerate(selected_questions, start=1)
+        ]
+    )
+
+    first_answer = current_game_answer(game)
+    return {
+        "game_id": str(game.session_key),
+        "total_questions": GAME_QUESTION_COUNT,
+        "score": float(game.score),
+        "question": public_question_data(first_answer),
+    }
+
+
+def get_game_for_request(game_id, request_user):
+    """Charge une session et empêche un compte d'accéder à celle d'un autre."""
+    try:
+        game = Game.objects.get(session_key=game_id)
+    except Game.DoesNotExist as error:
+        raise NotFound("Cette partie n'existe plus ou a expiré.") from error
+
+    if game.user_id and (
+        not request_user.is_authenticated or game.user_id != request_user.id
+    ):
+        raise NotFound("Cette partie n'existe pas.")
+    if (
+        game.expires_at
+        and game.expires_at <= timezone.now()
+        and (game.user_id is None or not game.is_completed)
+    ):
+        game.delete()
+        raise NotFound("Cette partie a expiré.")
+    return game
+
+
+def _award_experience(game):
+    """Calcule les bonus d'EXP confirmés et applique les montées de niveau."""
+    answers = list(game.answers.order_by("position"))
+    correct_count = sum(answer.is_correct is True for answer in answers)
+    perfect_game = correct_count == len(answers) and game.hints_used == 0
+
+    experience = 5  # Bonus de participation pour une partie entièrement terminée.
+    if perfect_game:
+        experience += 35
+    else:
+        if game.hints_used == 0:
+            experience += 20
+        if correct_count > 5:
+            experience += 15
+
+    # Le bonus de série est accordé une fois, même si plusieurs séries de trois existent.
+    consecutive_correct = 0
+    has_streak_bonus = False
+    for answer in answers:
+        consecutive_correct = consecutive_correct + 1 if answer.is_correct else 0
+        if consecutive_correct >= 3:
+            has_streak_bonus = True
+            break
+    if has_streak_bonus:
+        experience += 5
+
+    game.experience_earned = experience
+    if not game.user_id:
+        return
+
+    profile = Profile.objects.select_for_update().get(user=game.user)
+    profile.current_exp += experience
+    while profile.current_exp >= profile.target_exp:
+        profile.current_exp -= profile.target_exp
+        profile.level += 1
+    profile.save(update_fields=("current_exp", "level"))
+
+
+def _finalize_game(game):
+    """Clôture le score côté serveur et crédite l'EXP du compte, s'il existe."""
+    game.score = max(Decimal("0"), game.score)
+    if game.hints_used == 0:
+        game.score += Decimal("2")
+    game.is_completed = True
+    _award_experience(game)
+    game.save(
+        update_fields=("score", "is_completed", "experience_earned")
+    )
+
+
+def _answer_response(game, game_answer, *, retry=False):
+    result = {
+        "is_correct": game_answer.is_correct,
+        "correct_answer": game_answer.correct_answer,
+        "explanation": game_answer.explanation_snapshot,
+        "score": float(game.score),
+        "game_completed": game.is_completed,
+        "retry": retry,
+    }
+    if game.is_completed:
+        result["experience_earned"] = game.experience_earned
+        result["score_saved"] = bool(game.user_id)
+    else:
+        next_answer = current_game_answer(game)
+        result["next_question"] = public_question_data(next_answer)
+    return result
+
+
+@transaction.atomic
+def submit_game_answer(game, question_code, submitted_answer):
+    """Enregistre au plus une réponse à la fois et termine la partie côté serveur."""
+    game = Game.objects.select_for_update().get(pk=game.pk)
+    game_answer = (
+        game.answers.filter(question__code=question_code)
+        .select_related("question")
+        .first()
+    )
+    if game_answer is None:
+        raise ValidationError({"question_code": "Cette question ne fait pas partie de cette partie."})
+
+    normalized_answer = submitted_answer.strip().casefold()
+    if game_answer.is_correct is not None:
+        # Une répétition identique (par ex. après une coupure réseau) ne crédite rien deux fois.
+        if game_answer.submitted_answer.strip().casefold() == normalized_answer:
+            return _answer_response(game, game_answer, retry=True)
+        raise GameConflict("Une réponse différente a déjà été enregistrée pour cette question.")
+
+    if game.is_completed:
+        raise ValidationError({"game_id": "Cette partie est déjà terminée."})
+
+    current_answer = current_game_answer(game)
+    if current_answer is None or current_answer.pk != game_answer.pk:
+        raise GameConflict("Réponds d'abord à la question courante.")
+
+    options = game_answer.options_snapshot
+    if (
+        game_answer.question_type_snapshot == Question.Type.MULTIPLE_CHOICE
+        and normalized_answer not in {
+        str(option).strip().casefold() for option in options
+        }
+    ):
+        raise ValidationError({"answer": "Choisis une option proposée."})
+
+    is_correct = normalized_answer == game_answer.correct_answer.strip().casefold()
+    game_answer.submitted_answer = submitted_answer.strip()
+    game_answer.is_correct = is_correct
+    game_answer.save(update_fields=("submitted_answer", "is_correct"))
+    game.score += Decimal("1.5") if is_correct else Decimal("-1")
+    game.save(update_fields=("score",))
+
+    if current_game_answer(game) is None:
+        _finalize_game(game)
+
+    return _answer_response(game, game_answer)
+
+
+@transaction.atomic
+def request_game_hint(game, question_code):
+    """Débite un demi-point une seule fois avant de révéler l'indice courant."""
+    game = Game.objects.select_for_update().get(pk=game.pk)
+    if game.is_completed:
+        raise ValidationError({"game_id": "Cette partie est déjà terminée."})
+
+    current_answer = current_game_answer(game)
+    if current_answer is None or current_answer.question.code != question_code:
+        raise GameConflict("Un indice est disponible uniquement pour la question courante.")
+
+    if not current_answer.hint_used:
+        if game.hints_used >= MAX_HINTS_PER_GAME:
+            raise ValidationError({"game_id": "Les trois indices de cette partie ont déjà été utilisés."})
+        if not current_answer.hint_snapshot:
+            raise ValidationError({"question_code": "Aucun indice n'est disponible pour cette question."})
+        current_answer.hint_used = True
+        current_answer.save(update_fields=("hint_used",))
+        game.hints_used += 1
+        game.score -= Decimal("0.5")
+        game.save(update_fields=("hints_used", "score"))
+
+    if not current_answer.disabled_options and (
+        current_answer.question_type_snapshot == Question.Type.MULTIPLE_CHOICE
+    ):
+        wrong_option_indices = [
+            index
+            for index, option in enumerate(current_answer.options_snapshot)
+            if str(option).strip().casefold()
+            != current_answer.correct_answer.strip().casefold()
+        ]
+        current_answer.disabled_options = random.sample(
+            wrong_option_indices,
+            min(2, len(wrong_option_indices)),
+        )
+        current_answer.save(update_fields=("disabled_options",))
+
+    return {
+        "hint": current_answer.hint_snapshot,
+        "score": float(game.score),
+        "hint_used": True,
+        "disabled_options": current_answer.disabled_options,
+    }

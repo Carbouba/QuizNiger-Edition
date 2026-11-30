@@ -1,21 +1,47 @@
-import { useState } from 'react';
+import {useEffect, useState} from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Play, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users } from 'lucide-react';
+import { Play, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
+import {getOwnProfile, listGameHistory} from "../../services/social.js";
 
-export default function Header({ user, isMuted, toggleSound, onButtonClick, isPlaying = false }) {
+export default function Header({ user, isMuted, toggleSound, onButtonClick, onLogout, isAuthenticated = false, isPlaying = false }) {
     const location = useLocation();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [profile, setProfile] = useState(null);
+
+    useEffect(() => {
+        if (!isAuthenticated) return undefined;
+        let active = true;
+        Promise.all([getOwnProfile()])
+        .then(([ownProfile]) => {
+            if (!active) return;
+            setProfile(ownProfile);
+        })
+        .catch((requestError) => {
+          console.log(requestError)
+        })
+        return () => {
+            active = false;
+        };
+    }, [isAuthenticated]);
 
     // Si le joueur est en pleine partie (QuizScreen), masquer le header
     if (isPlaying) return null;
 
     const isLanding = location.pathname === '/';
     const isBlog = location.pathname === '/blog';
+    console.log("user", user)
+    console.log("profil", profile)
 
     const handleNavClick = () => {
         if (onButtonClick) onButtonClick();
         setMobileMenuOpen(false);
     };
+    const avatarSrc = profile?.profile_picture || (profile?.avatar
+        ? `/characters/avatars/${profile?.avatar}.svg`
+        : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
+    console.log(avatarSrc)
+
+
 
     return (
         <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
@@ -129,6 +155,14 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, isPl
                             </Link>
                         </>
                     )}
+                    {!isLanding && <Link
+                        to="/communaute"
+                        onClick={handleNavClick}
+                        className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
+                    >
+                        <Users size={14} className="text-qn-sungold" />
+                        <span>Communauté</span>
+                    </Link>}
                 </nav>
 
                 {/* 3. Actions Droite */}
@@ -164,18 +198,21 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, isPl
                                     className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors"
                                 >
                                     <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
-                                        {user?.avatar ? (
-                                            <img
-                                                src={`/characters/avatars/${user.avatar}.svg`}
-                                                alt={user.user_name}
-                                                className="w-full h-full object-cover"
-                                                onError={(e) => {
-                                                    e.currentTarget.style.display = 'none';
-                                                }}
-                                            />
-                                        ) : (
-                                            user?.user_name?.substring(0, 2).toUpperCase() || 'QN'
-                                        )}
+                                        {avatarSrc
+                                            ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
+                                            : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                        {/*{user?.avatar ? (*/}
+                                        {/*    <img*/}
+                                        {/*        src={`/characters/avatars/${user.avatar}.svg`}*/}
+                                        {/*        alt={user.user_name}*/}
+                                        {/*        className="w-full h-full object-cover"*/}
+                                        {/*        onError={(e) => {*/}
+                                        {/*            e.currentTarget.style.display = 'none';*/}
+                                        {/*        }}*/}
+                                        {/*    />*/}
+                                        {/*) : (*/}
+                                        {/*    user?.user_name?.substring(0, 2).toUpperCase() || 'QN'*/}
+                                        {/*)}*/}
                                     </div>
                                     <span className="text-xs font-bold text-slate-800 hidden sm:inline">
                                 @{user?.user_name}
@@ -183,37 +220,39 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, isPl
                                 </Link>
                             )}
                         </>
-                    ) : user ? (
+                    ) : user && (
                         <Link
                             to="/moi"
                             onClick={handleNavClick}
                             className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors"
                         >
                             <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
-                                {user.avatar ? (
-                                    <img 
-                                        src={`/characters/avatars/${user.avatar}.svg`} 
-                                        alt={user.user_name}
-                                        className="w-full h-full object-cover"
-                                        onError={(e) => {
-                                            e.currentTarget.style.display = 'none';
-                                        }}
-                                    />
-                                ) : (
-                                    user.user_name?.substring(0, 2).toUpperCase() || 'QN'
-                                )}
+                                {avatarSrc
+                                    ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
+                                    : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
                             </div>
                             <span className="text-xs font-bold text-slate-800 hidden sm:inline">
                                 @{user.user_name}
                             </span>
                         </Link>
+                    )}
+                    {isAuthenticated ? (
+                        <button
+                            type="button"
+                            onClick={onLogout}
+                            className="hidden sm:flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                        >
+                            <LogOut size={14} />
+                            Déconnexion
+                        </button>
                     ) : (
                         <Link
-                            to="/new-profile"
+                            to="/connexion"
                             onClick={handleNavClick}
-                            className="btn-3d-green px-4 py-2 rounded-xl font-display text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                            className="hidden sm:flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100"
                         >
-                            <span>Créer profil</span>
+                            <LogIn size={14} />
+                            Connexion
                         </Link>
                     )}
 
@@ -297,6 +336,34 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, isPl
                                 <span>Blog</span>
                             </Link>
                         </>
+                    )}
+
+                    <Link
+                        to="/communaute"
+                        onClick={handleNavClick}
+                        className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
+                    >
+                        Communauté
+                    </Link>
+                    {isAuthenticated ? (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                handleNavClick();
+                                onLogout?.();
+                            }}
+                            className="px-3 py-2.5 rounded-xl text-left font-bold text-sm text-slate-700 hover:bg-slate-100"
+                        >
+                            Déconnexion
+                        </button>
+                    ) : (
+                        <Link
+                            to="/connexion"
+                            onClick={handleNavClick}
+                            className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
+                        >
+                            Connexion / Inscription
+                        </Link>
                     )}
 
                     <div className="pt-2 border-t border-slate-100 mt-1">

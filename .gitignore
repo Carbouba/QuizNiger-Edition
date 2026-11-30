@@ -28,6 +28,7 @@ dist-ssr
 venv
 *.db
 *sqlite
+*sqlite3
 *.svg
 QuizNiger Édition.svg
 

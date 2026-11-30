@@ -50,9 +50,9 @@ export default function QuestionCard({ question, currentIndex, showHint }) {
                     >
                         <Lightbulb size={16} className="text-qn-sungold shrink-0" />
                         <span>
-                            {question.options
-                                ? "Indice : 2 mauvaises options ont été écartées !"
-                                : `Indice : Commence par « ${question.answer.trim()[0].toUpperCase()} » (contient ${question.answer.trim().length} lettres)`}
+                            {question.hint
+                                ? `Indice : ${question.hint}`
+                                : 'Indice demandé au serveur.'}
                         </span>
                     </motion.div>
                 )}

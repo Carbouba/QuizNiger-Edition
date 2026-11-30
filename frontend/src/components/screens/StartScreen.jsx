@@ -1,18 +1,27 @@
-import { useEffect } from 'react';
+import {useEffect, useState} from 'react';
 import { motion } from 'motion/react';
 import {
     Play,
     Trophy,
     Target,
     Lightbulb,
-    RectangleCircle,
-    RectangleCircleIcon,
     TriangleAlert,
     UserPlus
 } from 'lucide-react';
 import {Link} from "react-router-dom";
+import {getOwnProfile} from "../../services/social.js";
 
-export default function StartScreen({ highScore, onStart, user, intro, onBouttonClick, isAnonymous }) {
+export default function StartScreen({
+    highScore,
+    onStart,
+    user,
+    intro,
+    onBouttonClick,
+    isAnonymous,
+    isLoading = false,
+    errorMessage = '',
+    isAuthenticated
+}) {
     useEffect(() => {
         if (intro) intro();
     }, [intro]);
@@ -22,7 +31,28 @@ export default function StartScreen({ highScore, onStart, user, intro, onBoutton
         if (onStart) onStart();
     };
 
-    const avatarSrc = user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null;
+    const [profile, setProfile] = useState(null);
+
+    useEffect(() => {
+        if (!isAuthenticated) return undefined;
+        let active = true;
+        Promise.all([getOwnProfile()])
+        .then(([ownProfile]) => {
+            if (!active) return;
+            setProfile(ownProfile);
+        })
+        .catch((requestError) => {
+            console.log(requestError)
+        })
+        return () => {
+            active = false;
+        };
+    }, [isAuthenticated]);
+
+    const avatarSrc = profile?.profile_picture || (profile?.avatar
+        ? `/characters/avatars/${profile?.avatar}.svg`
+        : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
+    console.log(avatarSrc)
 
     return (
         <motion.div
@@ -36,20 +66,10 @@ export default function StartScreen({ highScore, onStart, user, intro, onBoutton
             {/* 1. Avatar du Joueur au centre */}
             <div className="relative mb-4 mt-2">
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-qn-terracotta bg-white p-1 shadow-lg flex items-center justify-center overflow-hidden">
-                    {avatarSrc ? (
-                        <img
-                            src={avatarSrc}
-                            alt={user?.user_name || "Joueur"}
-                            className="w-full h-full object-cover rounded-full"
-                            onError={(e) => {
-                                e.currentTarget.style.display = 'none';
-                            }}
-                        />
-                    ) : (
-                        <div className="w-full h-full rounded-full bg-orange-100 text-qn-terracotta font-display font-bold text-2xl flex items-center justify-center">
-                            {user?.user_name?.substring(0, 2).toUpperCase() || 'QN'}
-                        </div>
-                    )}
+                        {avatarSrc
+                            ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
+                            : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+
                 </div>
             </div>
 
@@ -84,20 +104,26 @@ export default function StartScreen({ highScore, onStart, user, intro, onBoutton
                 </div>
 
                 <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                    {highScore} <small className="text-xs font-sans text-slate-400">pts</small>
+                    {profile?.best_score} <small className="text-xs font-sans text-slate-400">pts</small>
                 </div>
             </div>
 
-            {isAnonymous === false &&  <div
+            {isAnonymous === true &&  <div
                 className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 animate-shake mb-5">
                 <div className="flex items-center gap-2">
                     <TriangleAlert/>
                     <span>Mode anonyme · Votre score repart à 0 après chaque partie et n'est pas enregistré.</span>
                 </div>
                 <Link
-                to="/new-profil"
+                to="/connexion"
                     className="p-3 rounded-2xl bg-rose-200/50  hover:bg-rose-200/70  border-r-rose-800 text-rose-800 flex items-center gap-1"><UserPlus/> Créer un compte</Link>
             </div>}
+
+            {errorMessage && (
+                <p role="alert" className="w-full mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+                    {errorMessage}
+                </p>
+            )}
 
             {/* 4. Cartes règles rapides (10 questions & 3 indices) */}
             <div className="grid grid-cols-2 gap-3.5 w-full mb-8">
@@ -129,10 +155,11 @@ export default function StartScreen({ highScore, onStart, user, intro, onBoutton
             {/* 5. Bouton Principal "Commencer la partie" */}
             <button
                 onClick={handleClick}
-                className="btn-3d-green w-full py-4.5 rounded-2xl font-display text-base font-bold uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer shadow-md group"
+                disabled={isLoading}
+                className="btn-3d-green w-full py-4.5 rounded-2xl font-display text-base font-bold uppercase tracking-wider flex items-center justify-center gap-3 cursor-pointer shadow-md group disabled:cursor-wait disabled:opacity-60"
             >
                 <Play fill="currentColor" size={18} className="group-hover:scale-110 transition-transform" />
-                <span>Commencer la partie</span>
+                <span>{isLoading ? 'Chargement des questions…' : 'Commencer la partie'}</span>
             </button>
         </motion.div>
     );

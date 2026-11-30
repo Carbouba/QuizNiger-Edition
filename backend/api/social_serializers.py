@@ -1,0 +1,353 @@
+from django.db.models import Count, Max, Q
+from rest_framework import serializers
+
+from authentication.models import Profile
+from .models import (
+    Friendship,
+    Game,
+    GameAnswer,
+    Notification,
+    Review,
+    Team,
+    TeamMembership,
+)
+
+
+class PublicProfileSerializer(serializers.ModelSerializer):
+    """Expose uniquement les informations de profil prévues pour les écrans publics."""
+
+    username = serializers.CharField(source="user.username", read_only=True)
+    target_exp = serializers.IntegerField(read_only=True)
+    best_score = serializers.SerializerMethodField()
+    total_play = serializers.SerializerMethodField()
+    completed_without_hint = serializers.SerializerMethodField()
+    first_try_win = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Profile
+        fields = (
+            "id",
+            "username",
+            "full_name",
+            "avatar",
+            "profile_picture",
+            "level",
+            "target_exp",
+            "country",
+            "bio",
+            "best_score",
+            "total_play",
+            "completed_without_hint",
+            "first_try_win",
+            "current_exp"
+        )
+
+    def get_best_score(self, profile):
+        if hasattr(profile, "best_score"):
+            return profile.best_score or 0
+        return profile.user.games.filter(is_completed=True).aggregate(
+            best_score=Max("score")
+        )["best_score"] or 0
+
+    def get_total_play(self, profile):
+        if hasattr(profile, "total_play_count"):
+            return profile.total_play_count
+        return profile.user.games.filter(is_completed=True).count()
+
+    def get_completed_without_hint(self, profile):
+        if hasattr(profile, "completed_without_hint_count"):
+            return profile.completed_without_hint_count
+        return profile.user.games.filter(
+            is_completed=True,
+            hints_used=0,
+        ).count()
+
+    def get_first_try_win(self, profile):
+        return profile.user.games.filter(
+            is_completed=True,
+            hints_used=0,
+        ).annotate(
+            answer_count=Count("answers"),
+            wrong_count=Count("answers", filter=Q(answers__is_correct=False)),
+        ).filter(
+            answer_count=10,
+            wrong_count=0,
+        ).count()
+
+
+class OwnProfileSerializer(serializers.ModelSerializer):
+    """Permet au joueur de modifier uniquement ses informations de profil."""
+
+    username = serializers.CharField(source="user.username", read_only=True)
+    email = serializers.EmailField(source="user.email", read_only=True)
+    target_exp = serializers.IntegerField(read_only=True)
+    email_verified = serializers.BooleanField(read_only=True)
+    best_score = serializers.SerializerMethodField()
+    total_play = serializers.SerializerMethodField()
+    completed_without_hint = serializers.SerializerMethodField()
+    first_try_win = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Profile
+        fields = (
+            "username",
+            "email",
+            "full_name",
+            "avatar",
+            "profile_picture",
+            "level",
+            "current_exp",
+            "target_exp",
+            "country",
+            "bio",
+            "email_verified",
+            "best_score",
+            "total_play",
+            "completed_without_hint",
+            "first_try_win",
+        )
+        read_only_fields = ("level", "current_exp", "email_verified")
+
+    def validate(self, attrs):
+        avatar = attrs.get("avatar", self.instance.avatar if self.instance else "")
+        picture = attrs.get(
+            "profile_picture",
+            self.instance.profile_picture if self.instance else None,
+        )
+        if avatar and picture:
+            raise serializers.ValidationError(
+                "Choisis un avatar ou une photo de profil, pas les deux."
+            )
+        return attrs
+
+    def validate_country(self, value):
+        country = value.strip().upper()
+        if country and (len(country) != 2 or not country.isalpha()):
+            raise serializers.ValidationError(
+                "Utilise un code pays à deux lettres, par exemple NE."
+            )
+        return country
+
+    def validate_profile_picture(self, image):
+        max_size = 5 * 1024 * 1024
+        if image and image.size > max_size:
+            raise serializers.ValidationError("La photo ne peut pas dépasser 5 Mo.")
+        return image
+
+    def get_best_score(self, profile):
+        return profile.user.games.filter(is_completed=True).aggregate(
+            best_score=Max("score")
+        )["best_score"] or 0
+
+    def get_total_play(self, profile):
+        return profile.user.games.filter(is_completed=True).count()
+
+    def get_completed_without_hint(self, profile):
+        return profile.user.games.filter(
+            is_completed=True,
+            hints_used=0,
+        ).count()
+
+    def get_first_try_win(self, profile):
+        return profile.user.games.filter(
+            is_completed=True,
+            hints_used=0,
+        ).annotate(
+            answer_count=Count("answers"),
+            wrong_count=Count("answers", filter=Q(answers__is_correct=False)),
+        ).filter(
+            answer_count=10,
+            wrong_count=0,
+        ).count()
+
+
+class TeamListSerializer(serializers.ModelSerializer):
+    """Résumé d'équipe pour le répertoire public."""
+
+    member_count = serializers.IntegerField(read_only=True)
+    team_score = serializers.DecimalField(max_digits=10, decimal_places=1, read_only=True)
+
+    class Meta:
+        model = Team
+        fields = ("id", "team_name", "slogan", "team_picture", "capacity", "member_count", "team_score")
+
+
+class TeamDetailSerializer(TeamListSerializer):
+    """Détail d'équipe avec les profils de ses membres approuvés."""
+
+    members = serializers.SerializerMethodField()
+
+    class Meta(TeamListSerializer.Meta):
+        fields = TeamListSerializer.Meta.fields + ("created_at", "members")
+
+    def get_members(self, team):
+        memberships = team.memberships.filter(
+            status=TeamMembership.Status.APPROVED
+        ).select_related("profile", "profile__user")
+        return [
+            {
+                **PublicProfileSerializer(membership.profile, context=self.context).data,
+                "role": membership.role,
+            }
+            for membership in memberships
+        ]
+
+
+class TeamCreateSerializer(serializers.ModelSerializer):
+    """Valide les champs de création d'une équipe."""
+
+    class Meta:
+        model = Team
+        fields = ("team_name", "slogan", "team_picture", "capacity")
+
+    def validate_team_name(self, value):
+        if Team.objects.filter(team_name__iexact=value.strip()).exists():
+            raise serializers.ValidationError("Une équipe porte déjà ce nom.")
+        return value.strip()
+
+    def validate_capacity(self, value):
+        if not 1 <= value <= 50:
+            raise serializers.ValidationError("La capacité doit être comprise entre 1 et 50.")
+        return value
+
+
+class TeamMembershipSerializer(serializers.ModelSerializer):
+    """Résume une demande ou une adhésion pour son gestionnaire."""
+
+    username = serializers.CharField(source="profile.user.username", read_only=True)
+    full_name = serializers.CharField(source="profile.full_name", read_only=True)
+
+    class Meta:
+        model = TeamMembership
+        fields = ("id", "team", "username", "full_name", "role", "status", "created_at")
+        read_only_fields = fields
+
+
+class FriendshipSerializer(serializers.ModelSerializer):
+    """Renvoie le profil opposé à l'utilisateur connecté."""
+
+    friend = serializers.SerializerMethodField()
+    requested_by = serializers.CharField(source="requested_by.user.username", read_only=True)
+
+    class Meta:
+        model = Friendship
+        fields = ("id", "friend", "requested_by", "status", "created_at", "updated_at")
+
+    def get_friend(self, friendship):
+        request = self.context["request"]
+        own_profile = request.user.profile
+        other = (
+            friendship.profile_two
+            if friendship.profile_one_id == own_profile.id
+            else friendship.profile_one
+        )
+        return PublicProfileSerializer(other, context=self.context).data
+
+
+class FriendshipRequestSerializer(serializers.Serializer):
+    """Identifie le joueur à qui envoyer une demande d'amitié."""
+
+    username = serializers.CharField(max_length=255)
+
+
+class GameAnswerHistorySerializer(serializers.ModelSerializer):
+    """Expose la correction et la réponse donnée dans l'historique du joueur."""
+
+    class Meta:
+        model = GameAnswer
+        fields = (
+            "position",
+            "question_text",
+            "question_type_snapshot",
+            "options_snapshot",
+            "hint_snapshot",
+            "explanation_snapshot",
+            "submitted_answer",
+            "correct_answer",
+            "is_correct",
+            "hint_used",
+        )
+
+
+class GameHistorySerializer(serializers.ModelSerializer):
+    """Résumé d'une partie terminée et son récapitulatif pédagogique."""
+
+    correct_answers = serializers.IntegerField(read_only=True)
+    wrong_answers = serializers.IntegerField(read_only=True)
+    answers = GameAnswerHistorySerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Game
+        fields = (
+            "id",
+            "score",
+            "hints_used",
+            "experience_earned",
+            "correct_answers",
+            "wrong_answers",
+            "played_at",
+            "answers",
+        )
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    """Crée un avis pour le profil connecté et expose son auteur en lecture."""
+
+    username = serializers.CharField(source="profile.user.username", read_only=True)
+
+    class Meta:
+        model = Review
+        fields = ("id", "username", "content", "rating", "created_at")
+        read_only_fields = ("id", "username", "created_at")
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    """Expose les notifications du seul destinataire connecté."""
+
+    sender_username = serializers.CharField(
+        source="sender.username",
+        read_only=True,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = Notification
+        fields = (
+            "id",
+            "sender_username",
+            "notification_type",
+            "content",
+            "is_read",
+            "created_at",
+            "content_type",
+            "object_id",
+        )
+        read_only_fields = fields
+
+
+def leaderboard_queryset(*, country=None, profile_ids=None):
+    """Classe les profils par meilleur score complété, avec identifiant comme départage."""
+    profiles = Profile.objects.select_related("user").annotate(
+        best_score=Max(
+            "user__games__score",
+            filter=Q(user__games__is_completed=True),
+        ),
+        total_play_count=Count(
+            "user__games",
+            filter=Q(user__games__is_completed=True),
+            distinct=True,
+        ),
+        completed_without_hint_count=Count(
+            "user__games",
+            filter=Q(
+                user__games__is_completed=True,
+                user__games__hints_used=0,
+            ),
+            distinct=True,
+        ),
+    )
+    if country:
+        profiles = profiles.filter(country__iexact=country)
+    if profile_ids is not None:
+        profiles = profiles.filter(id__in=profile_ids)
+    return profiles.order_by("-best_score", "user__username", "id")

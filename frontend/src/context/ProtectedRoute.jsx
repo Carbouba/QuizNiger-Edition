@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
 
     // Si le joueur n'a pas encore créé de profil, redirection vers la page de création
     if (!user) {
-       if (isGoAnonymous === false) return <Navigate to="/new-profile" replace />;
+       if (isGoAnonymous === false) return <Navigate to="/inscription" replace />;
     }
 
     return <Outlet />;

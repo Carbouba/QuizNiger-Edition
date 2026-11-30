@@ -169,7 +169,7 @@ export default function ResultScreen({
                             <span>Mode anonyme · Votre score repart à 0 après chaque partie et n'est pas enregistré.</span>
                         </div>
                         <Link
-                            to="/new-profil"
+                            to="/register"
                             className="p-3 rounded-2xl bg-rose-200/50  hover:bg-rose-200/70  border-r-rose-800 text-rose-800 flex items-center gap-1"><UserPlus/> Créer un compte</Link>
                     </div>}
                 </motion.div>

@@ -11,14 +11,25 @@ export const setTokens = (access, refresh) => {
 export const getAccessToken = () => localStorage.getItem(ACCESS_KEY);
 export const getRefreshToken = () => localStorage.getItem(REFRESH_KEY);
 
-export async function register(username, full_name){
-    const {data} = await api.post('register/', username, full_name);
+export async function register({username, email, full_name, password}) {
+    const {data} = await api.post('register/', {
+        username,
+        email,
+        full_name,
+        password,
+    });
     return data;
 }
 
-export async function login(username, password) {
-    const {data} = await api.post("token/", {username, password});
+export async function login(email, password) {
+    const {data} = await api.post("token/", {email, password});
     setTokens(data.access, data.refresh);
+    try {
+        return await getCurrentUser();
+    } catch (error) {
+        await logout();
+        throw error;
+    }
 }
 
 export async function logout() {
@@ -28,5 +39,10 @@ export async function logout() {
 
 export async function getCurrentUser() {
     const {data} = await api.get("me/");
+    return data;
+}
+
+export async function verifyEmail(email, token) {
+    const {data} = await api.post("verify-email/", {email, token});
     return data;
 }

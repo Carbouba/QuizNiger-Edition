@@ -10,6 +10,18 @@ export default function ProgressBar({
     isMuted
 }) {
     const progressPercent = ((currentIndex + 1) / totalQuestions) * 100;
+    // Timer simulation d'enregistrement
+    // useEffect(() => {
+    //     let interval;
+    //     if (isRecording) {
+    //         interval = setInterval(() => {
+    //             setRecordSeconds(prev => prev + 1);
+    //         }, 1000);
+    //     } else {
+    //         setRecordSeconds(0);
+    //     }
+    //     return () => clearInterval(interval);
+    // }, [isRecording]);
 
     return (
         <div className="w-full mb-6">
@@ -39,6 +51,15 @@ export default function ProgressBar({
                         />
                     </div>
                 </div>
+
+                {/*<div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-300/40">*/}
+                {/*    <motion.div*/}
+                {/*        className="h-full bg-qn-oasis rounded-full"*/}
+                {/*        initial={{ width: 0 }}*/}
+                {/*        animate={{ width: `${progressPercent}%` }}*/}
+                {/*        transition={{ type: "spring", bounce: 0, duration: 0.4 }}*/}
+                {/*    />*/}
+                {/*</div>*/}
 
                 {/* 3. Badge Score Doré & Toggle Son */}
                 <div className="flex items-center gap-2 shrink-0">
