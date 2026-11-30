@@ -122,3 +122,14 @@ Voila, c'etais mon programme pour ce jeu, je me suis inspiré de ce que font les
 Avant de commencer quoique ça soit, pose moi d'abord des questions concernant ce plan, je dois aussi mettre en claire mes propres idées, ensuite découpons tous ces problèmes en morceaux pur mieux les attaqués, bien evidement que l'on va pas tous généré d'un coup, ce jeux n'est pas juste pour le but d'amusement, mais c'est surtout a but educatif et pédagogique.
 Le but ici n'est pas que tu remplace entierement mon code, mais que l'ameliore.
 
+
+
+
+
+
+
+
+
+
+Trés bien, j'ai tester l'app, mais je suis intrigé, j'aimerais comprendre exactement comment fonction ton systeme d'authentification, tu a meme intergré de la validation d'email, comment cela ce passe t-il, l'utilisateur créer un compte, on ui demande de consulter son adresse email afin de valider son email, mais est ce qu'il  y  a vraiment d'email envoyé, tu a peutre cofigure des API Google, est ce que Google intervientdans tous cela, explique moi tout le cheminement. En passant avant de repondre termine deja d'implementer la nouvelle refonte de l'ecran StartScreen, c'est dans la capture
+

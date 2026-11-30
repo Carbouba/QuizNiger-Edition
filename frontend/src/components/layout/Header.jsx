@@ -1,23 +1,26 @@
 import {useEffect, useState} from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Play, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
-import {getOwnProfile, listGameHistory} from "../../services/social.js";
+import {getOwnProfile} from "../../services/social.js";
 
 export default function Header({ user, isMuted, toggleSound, onButtonClick, onLogout, isAuthenticated = false, isPlaying = false }) {
     const location = useLocation();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [profile, setProfile] = useState(null);
+    const [profileError, setProfileError] = useState('');
 
     useEffect(() => {
         if (!isAuthenticated) return undefined;
         let active = true;
-        Promise.all([getOwnProfile()])
-        .then(([ownProfile]) => {
+        getOwnProfile()
+        .then((ownProfile) => {
             if (!active) return;
             setProfile(ownProfile);
         })
         .catch((requestError) => {
-          console.log(requestError)
+            if (active) {
+                setProfileError(requestError.message || 'Impossible de charger le profil.');
+            }
         })
         return () => {
             active = false;
@@ -29,18 +32,13 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
 
     const isLanding = location.pathname === '/';
     const isBlog = location.pathname === '/blog';
-    console.log("user", user)
-    console.log("profil", profile)
-
     const handleNavClick = () => {
         if (onButtonClick) onButtonClick();
         setMobileMenuOpen(false);
     };
     const avatarSrc = profile?.profile_picture || (profile?.avatar
-        ? `/characters/avatars/${profile?.avatar}.svg`
+        ? `/characters/avatars/${profile.avatar}.svg`
         : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
-    console.log(avatarSrc)
-
 
 
     return (
@@ -195,6 +193,7 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                                 <Link
                                     to="/moi"
                                     onClick={handleNavClick}
+                                    title={profileError}
                                     className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors"
                                 >
                                     <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
@@ -215,8 +214,13 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                                         {/*)}*/}
                                     </div>
                                     <span className="text-xs font-bold text-slate-800 hidden sm:inline">
-                                @{user?.user_name}
-                            </span>
+                                        @{user?.user_name}
+                                    </span>
+                                    {profile?.level && (
+                                        <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-black uppercase text-qn-terracotta">
+                                            Niv. {profile.level}
+                                        </span>
+                                    )}
                                 </Link>
                             )}
                         </>
@@ -224,6 +228,7 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                         <Link
                             to="/moi"
                             onClick={handleNavClick}
+                            title={profileError}
                             className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors"
                         >
                             <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
@@ -234,6 +239,11 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                             <span className="text-xs font-bold text-slate-800 hidden sm:inline">
                                 @{user.user_name}
                             </span>
+                            {profile?.level && (
+                                <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-black uppercase text-qn-terracotta">
+                                    Niv. {profile.level}
+                                </span>
+                            )}
                         </Link>
                     )}
                     {isAuthenticated ? (

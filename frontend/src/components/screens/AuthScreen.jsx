@@ -44,7 +44,7 @@ export default function AuthScreen({mode}) {
         try {
             if (isRegister) {
                 await register(form);
-                setMessage('Compte créé. Consulte ta boîte e-mail et clique sur le lien de vérification avant de te connecter.');
+                setMessage('Compte créé. En développement, le lien de vérification apparaît dans le terminal où tourne Django. En production, il est envoyé par e-mail si le serveur SMTP est configuré.');
             } else {
                 const account = await login(form.email, form.password);
                 saveUser({
