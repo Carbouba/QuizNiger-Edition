@@ -1,10 +1,28 @@
 import axios from 'axios';
-import {getAccessToken, setTokens, logout} from "./auth.js";
+import {getAccessToken, getRefreshToken, setTokens, logout} from "./auth.js";
 
 const api = axios.create({
     baseURL: `${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/v1/`,
     headers: {'Content-Type': 'application/json'}
 })
+
+let refreshPromise;
+
+function refreshSession(refresh) {
+    if (!refreshPromise) {
+        refreshPromise = axios.post(
+            `${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/v1/refresh/`,
+            {refresh}
+        ).then(({data}) => {
+            setTokens(data.access, data.refresh || refresh);
+            return data;
+        }).finally(() => {
+            refreshPromise = null;
+        });
+    }
+
+    return refreshPromise;
+}
 
 // Attacher le Token a chaque requette
 api.interceptors.request.use(config => {
@@ -22,26 +40,22 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config;
 
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
             originalRequest._retry = true;
 
-            const refresh = localStorage.getItem('refresh_token')
+            const refresh = getRefreshToken();
             if (!refresh) {
-                logout();
+                await logout();
                 return Promise.reject(error);
             }
 
             try {
-                const { data } = await axios.post(
-                    `${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/v1/refresh/`,
-                    { refresh }
-                );
-
-                setTokens(data.access, refresh);
+                const data = await refreshSession(refresh);
+                originalRequest.headers = originalRequest.headers || {};
                 originalRequest.headers.Authorization = `Bearer ${data.access}`;
                 return api(originalRequest);
             } catch (refreshError) {
-                logout()
+                await logout();
                 return Promise.reject(refreshError);
             }
         }
