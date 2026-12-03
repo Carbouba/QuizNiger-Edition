@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import {
     getGoAnonymous,
     getStoredHighScore,
-    getStoredUser,
     requestServerHint,
     saveStoredHighScore,
     startServerGame,
     submitServerAnswer,
 } from '../../services/api';
 import { useSoundEffects } from './useSoundEffects.js';
+import {useAuth} from "../../context/AuthContext.jsx";
 
 /**
  * Gère l'interface d'une partie, tandis que le backend reste la source de vérité.
@@ -19,7 +19,7 @@ export function useQuizGame() {
     const [questions, setQuestions] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [gameId, setGameId] = useState(null);
-    const [user, setUser] = useState(() => getStoredUser());
+    const {user} = useAuth()
     const [score, setScore] = useState(0);
     const [highScore, setHighScore] = useState(getStoredHighScore);
     const [previousHighScore, setPreviousHighScore] = useState(getStoredHighScore);
@@ -49,13 +49,13 @@ export function useQuizGame() {
     } = useSoundEffects();
 
     const currentQuestion = questions[currentIndex];
-
-    useEffect(() => {
-        const syncUser = () => setUser(getStoredUser());
-        window.addEventListener('quiz-user-updated', syncUser);
-        return () => window.removeEventListener('quiz-user-updated', syncUser);
-    }, []);
-
+    //
+    // useEffect(() => {
+    //     const syncUser = () => setUser(getStoredUser());
+    //     window.addEventListener('quiz-user-updated', syncUser);
+    //     return () => window.removeEventListener('quiz-user-updated', syncUser);
+    // }, []);
+    //
     useEffect(() => {
         const syncAnonymous = () => setIsAnonymous(getGoAnonymous());
         window.addEventListener('quiz-anonymous-updated', syncAnonymous);
@@ -178,10 +178,10 @@ export function useQuizGame() {
                     setScore(finalScore);
                     setPreviousHighScore(highScore);
                     if (result.score_saved) {
-                        saveStoredHighScore(finalScore);
+                        // saveStoredHighScore(finalScore);
                         setHighScore((record) => Math.max(record, finalScore));
                     }
-                    if (finalScore > highScore) playVictory();
+                    if (finalScore > user?.best_score) playVictory();
                     else playDefeat();
                     setGameState('FINISHED');
                     setGameId(null);

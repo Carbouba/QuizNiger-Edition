@@ -71,20 +71,6 @@ export function saveStoredHighScore(score) {
     }
 }
 
-export function getStoredUser() {
-    const data = localStorage.getItem('storedUser');
-    return data ? JSON.parse(data) : null;
-}
-
-export function saveUser(user) {
-    if (user) {
-        localStorage.setItem('storedUser', JSON.stringify(user));
-    } else {
-        localStorage.removeItem('storedUser');
-    }
-    window.dispatchEvent(new Event('quiz-user-updated'));
-}
-
 export function saveGoAnonymousa(state) {
     localStorage.setItem('goAnonymous', String(state));
     window.dispatchEvent(new Event('quiz-anonymous-updated'));

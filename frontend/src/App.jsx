@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import Header from './components/layout/Header.jsx';
 import LandingPage from './components/screens/LandingPage.jsx';
 import BlogPage from './components/screens/BlogPage.jsx';
@@ -9,7 +9,8 @@ import NotFoundPage from './components/screens/NotFoundPage.jsx';
 import ProtectedRoute from './context/ProtectedRoute.jsx';
 import { useQuizGame } from './components/hooks/useQuizGame.jsx';
 import { getAccessToken, logout } from './services/auth.js';
-import { saveGoAnonymousa, saveUser } from './services/api.js';
+import { saveGoAnonymousa } from './services/api.js';
+import {useAuth} from "./context/AuthContext.jsx";
 
 const AuthScreen = lazy(() => import('./components/screens/AuthScreen.jsx'));
 const VerifyEmailScreen = lazy(() => import('./components/screens/VerifyEmailScreen.jsx'));
@@ -17,12 +18,15 @@ const CommunityScreen = lazy(() => import('./components/screens/CommunityScreen.
 const AccountProfileScreen = lazy(() => import('./components/screens/AccountProfileScreen.jsx'));
 
 function App() {
-    const { user, isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
+    const { isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
+    const {user, signOut} = useAuth();
+    const navigate = useNavigate();
+    console.log((user))
 
     const handleLogout = async () => {
-        await logout();
-        saveUser(null);
+        await signOut();
         saveGoAnonymousa(true);
+        navigate('/');
     };
 
     return (
@@ -67,9 +71,11 @@ function App() {
                         element={<CreateProfileScreen onBouttonClick={playButtonClick} intro={playIntro} />}
                     />
 
+                    {/* Ecran de jeu, pas besoin d'un compte pour acceder*/}
+                    <Route path="/quiz" element={<QuizGame />} />
+
                     {/* 4. Routes protégées nécessitant un profil */}
                     <Route element={<ProtectedRoute />}>
-                        <Route path="/quiz" element={<QuizGame />} />
                         <Route path="/moi" element={<AccountProfileScreen />} />
                         <Route path="/profil" element={<AccountProfileScreen />} />
                     </Route>

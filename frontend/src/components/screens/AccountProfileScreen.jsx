@@ -3,15 +3,16 @@ import {Link} from 'react-router-dom';
 import {CheckCircle, Trophy, User, Users} from 'lucide-react';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {getAccessToken} from '../../services/auth.js';
-import {saveUser} from '../../services/api.js';
-import {getOwnProfile, listGameHistory, updateOwnProfile} from '../../services/social.js';
+import {getOwnProfile, listGameHistory} from '../../services/social.js';
 import {motion} from "motion/react";
+import {useAuth} from "../../context/AuthContext.jsx";
+import {easeIn} from "motion";
 
 const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissalat', 'fati', 'boubacar', 'khadija', 'ali'];
 
 export default function AccountProfileScreen() {
-    const {user, highScore} = useQuizGame();
-    const isAuthenticated = Boolean(getAccessToken());
+    const {highScore} = useQuizGame();
+    const {user, isAuthenticated, updateUser} = useAuth()
     const [profile, setProfile] = useState(null);
     const [history, setHistory] = useState([]);
     const [form, setForm] = useState({full_name: '', avatar: '', country: '', bio: ''});
@@ -58,22 +59,14 @@ export default function AccountProfileScreen() {
         setNotice('');
         setSaving(true);
         try {
-            const updated = await updateOwnProfile(form);
+            const updated = await updateUser(form);
             setProfile(updated);
             setForm({
                 full_name: updated.full_name || '',
                 avatar: updated.avatar || '',
                 country: updated.country || '',
                 bio: updated.bio || '',
-            });
-            saveUser({
-                ...user,
-                user_name: updated.username,
-                full_name: updated.full_name,
-                avatar: updated.avatar,
-                email: updated.email,
-                email_verified: updated.email_verified,
-            });
+            })
             setNotice('Ton profil a été mis à jour.');
         } catch (requestError) {
             const data = requestError.response?.data;
@@ -86,7 +79,7 @@ export default function AccountProfileScreen() {
     const avatarSrc = profile?.profile_picture || (profile?.avatar
         ? `/characters/avatars/${profile.avatar}.svg`
         : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
-    const displayedScore = isAuthenticated ? profile?.best_score || 0 : highScore;
+    const displayedScore = isAuthenticated ? profile?.best_score || 0 : 0;
 
     return (
         <section className="w-full max-w-4xl mx-auto px-4 py-8">
@@ -116,10 +109,13 @@ export default function AccountProfileScreen() {
                                     <h2 className="truncate font-display text-2xl font-bold text-slate-900">{profile?.full_name || user?.full_name || 'Joueur QuizNiger'}</h2>
                                     <p className="text-sm font-bold text-qn-terracotta">@{profile?.username || user?.user_name || 'joueur'}</p>
                                     {isAuthenticated && profile && (
-                                        <p className={`mt-1 text-xs font-semibold flex gap-2 items-center ${profile?.email_verified ? 'text-emerald-700' : 'text-amber-700'}`}>
+                                        <div className={`rounded-full  flex gap-2 items-center mt-1  px-3 py-2`}>
                                             <CheckCircle size={12}/>
-                                            {profile?.email_verified ? 'Adresse e-mail vérifiée' : 'Adresse e-mail à vérifier'}
-                                        </p>
+                                            <p className={`text-xs font-semibold ${profile?.email_verified ? 'text-emerald-700 ' : 'text-amber-700'}`}>
+                                                {profile?.email_verified ? 'Adresse e-mail vérifiée' : 'Adresse e-mail à vérifier'}
+                                            </p>
+                                        </div>
+
                                     )}
                                 </div>
                             </div>
@@ -141,7 +137,11 @@ export default function AccountProfileScreen() {
                                         <span>Expérience</span><span>{profile?.current_exp} / {profile?.target_exp} EXP</span>
                                     </div>
                                     <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                                        <div className="h-full rounded-full bg-qn-oasis" style={{width: `${Math.min(100, (profile?.current_exp / profile?.target_exp) * 100)}%`}}/>
+                                        <motion.div
+                                            initial={{width: 0}}
+                                            animate={{width: `${Math.min(100, (profile?.current_exp / profile?.target_exp) * 100)}%`}}
+                                            transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+                                            className="h-full rounded-full bg-qn-oasis"/>
                                     </div>
                                     <p className="mt-2 text-xs text-slate-500">{profile?.total_play} parties terminées · {profile?.first_try_win} partie(s) parfaite(s)</p>
                                 </div>

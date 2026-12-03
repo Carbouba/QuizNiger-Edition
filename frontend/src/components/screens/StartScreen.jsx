@@ -81,9 +81,9 @@ export default function StartScreen({
                     </p>
 
                     <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.08] tracking-tight text-qn-sahelnight sm:text-5xl lg:text-6xl xl:text-7xl">
-                        Sannu <span className="text-qn-oasis">@{username}</span> !
+                        Sannu <span className="text-qn-oasis">@{profile?.username || "Joueur"} </span> !
                         <br />
-                        Prête pour le défi ?
+                        Prêt(e) pour le défi ?
                     </h1>
 
                     <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base sm:leading-8 lg:text-lg">
@@ -122,7 +122,7 @@ export default function StartScreen({
                         </div>
                     </div>
 
-                    {isAnonymous && (
+                    {!user && (
                         <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
                             <TriangleAlert size={16} className="text-amber-600"/>
                             <span>Mode invité : ta progression n’est pas synchronisée.</span>
@@ -162,26 +162,32 @@ export default function StartScreen({
                             className="absolute left-[12%] top-[27%] h-7 w-7 text-amber-700"
                         />
 
-                        <div className="absolute left-[7%] top-[20%] z-20 flex items-center gap-3 rounded-3xl border border-amber-300 bg-[#FFFDF4] px-3 py-3 shadow-[0_6px_0_rgba(180,120,0,0.16)] sm:left-[8%] sm:px-4 sm:py-4">
-                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white sm:h-14 sm:w-14">
-                                <Trophy size={26}/>
-                            </span>
-                            <span>
-                                <span className="block text-[9px] font-semibold uppercase text-amber-800 sm:text-[10px]">Record actuel</span>
-                                <span className="block font-display text-xl font-bold leading-tight text-amber-800 sm:text-2xl">
-                                    {bestScore} pts
-                                </span>
-                            </span>
-                        </div>
+                        {/*<motion.div*/}
+                        {/*animate={{y: [0, 6, 0]}}*/}
+                        {/*transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut", delay: 1 }}*/}
+                        {/*    className="absolute left-[7%] top-[10%] z-20 flex items-center gap-3 rounded-3xl border border-amber-300 bg-[#FFFDF4] px-3 py-3 shadow-[0_6px_0_rgba(180,120,0,0.16)] sm:left-[8%] sm:px-4 sm:py-4">*/}
+                        {/*    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white sm:h-14 sm:w-14">*/}
+                        {/*        <Trophy size={26}/>*/}
+                        {/*    </span>*/}
+                        {/*    <span>*/}
+                        {/*        <span className="block text-[9px] font-semibold uppercase text-amber-800 sm:text-[10px]">Record actuel</span>*/}
+                        {/*        <span className="block font-display text-xl font-bold leading-tight text-amber-800 sm:text-2xl">*/}
+                        {/*            {bestScore} pts*/}
+                        {/*        </span>*/}
+                        {/*    </span>*/}
+                        {/*</motion.div>*/}
 
                         {avatarSrc ? (
-                            <img
-                                src={avatarSrc}
-                                alt={`Personnage du profil ${username}`}
-                                className="absolute inset-x-0 bottom-[7%] z-10 mx-auto h-[77%] w-[84%] object-contain object-bottom drop-shadow-[0_16px_18px_rgba(90,55,20,0.18)]"
-                            />
+                            <div className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-50">
+                                <img
+                                    src={avatarSrc}
+                                    alt={`Personnage du profil ${username}`}
+                                    className="absolute inset-x-0 bottom-[7%] z-10 mx-auto h-[77%] w-[84%] border-10 border-amber-100  rounded-full object-cover object-bottom drop-shadow-[0_16px_18px_rgba(90,55,20,0.18)]"
+                                />
+                            </div>
+
                         ) : (
-                            <div className="absolute inset-x-0 bottom-[14%] z-10 mx-auto flex h-48 w-48 items-center justify-center rounded-full border-[10px] border-white bg-[#9A562E] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_12px_30px_rgba(90,55,20,0.2)] sm:h-56 sm:w-56">
+                            <div className="absolute inset-x-0 bottom-[14%] z-10 mx-auto flex h-48 w-48 items-center justify-center rounded-full border-10 border-white bg-[#9A562E] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_12px_30px_rgba(90,55,20,0.2)] sm:h-56 sm:w-56">
                                 <span className="text-6xl font-bold text-white">{username.slice(0, 1).toUpperCase()}</span>
                             </div>
                         )}

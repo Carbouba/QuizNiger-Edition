@@ -1,4 +1,5 @@
 import api from "./axios.js";
+import {saveGoAnonymousa} from "./api.js";
 
 const ACCESS_KEY = "access_token";
 const REFRESH_KEY = "refresh_token";
@@ -35,6 +36,7 @@ export async function login(email, password) {
 export async function logout() {
     localStorage.removeItem(ACCESS_KEY);
     localStorage.removeItem(REFRESH_KEY);
+    saveGoAnonymousa(false)
 }
 
 export async function getCurrentUser() {

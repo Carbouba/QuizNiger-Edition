@@ -2,9 +2,10 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Trophy, Play, User, Edit3, ArrowLeft } from 'lucide-react';
 import { useQuizGame } from '../hooks/useQuizGame.jsx';
+import {useAuth} from "../../context/AuthContext.jsx";
 
 export default function UserprofilePage() {
-    const { user, highScore } = useQuizGame();
+    const { user } = useAuth();
 
     const avatarSrc = user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null;
     const memberSince = user?.created_at

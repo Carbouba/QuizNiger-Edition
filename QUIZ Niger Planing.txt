@@ -131,5 +131,47 @@ Le but ici n'est pas que tu remplace entierement mon code, mais que l'ameliore.
 
 
 
-Trés bien, j'ai tester l'app, mais je suis intrigé, j'aimerais comprendre exactement comment fonction ton systeme d'authentification, tu a meme intergré de la validation d'email, comment cela ce passe t-il, l'utilisateur créer un compte, on ui demande de consulter son adresse email afin de valider son email, mais est ce qu'il  y  a vraiment d'email envoyé, tu a peutre cofigure des API Google, est ce que Google intervientdans tous cela, explique moi tout le cheminement. En passant avant de repondre termine deja d'implementer la nouvelle refonte de l'ecran StartScreen, c'est dans la capture
+## Authentification
+Je viens de mettre en place un nouveau systeme s'authentification, verifie pour voir, celui ci est basé sur un fournisseur "AuthProvider", tu trouvera un nouveau fichier "AuthContext.jsx", c'est le cervau, celui qui fourni l'utilisateur a toute l'application, l'idée, c'est d'utiliser les meme données par tout dans l'applicaion, si cet utilisateur change, tous les autres composants l'utilisant recevrons ces changement, mais actuellement, je rencontre quelques bugs, l'authentification fonction, j'arrive a me connecter, mais il suiffit que j'ouvre une autre application ou que je reduis juste le navigateur quelques minutes, et je revien, je ne suis plus connecté, je dois encore resaisir mes informations afin de me connecter.
+
+
+
+
+Voici les nouvelle ecrans et fonctionnalitées a ajouter : 
+
+## Specs : 
+	- toutes les page affichant une liste de jouers, ou un liste des teams, dois ausi afficher l'image de profil de chaque element de la liste, le nom ainsi que les infos necessaire en fonction de l'endroit oû la liste apparait.
+	- chaque  page qui listent les joueurs, et la team, chaque element doit avoir un boutton qui permet de consulter sa page de detail, (Exp: 'voir le profil' ou 'voir l'equipe').
+
+# Classement:
+dans le classement, les trois premier joueurs seront disingués :
+	- 1er : son profil protera un tophé, et aura comme mention du rang "Sarki" en haoussa Roi
+	- 2e Rang "Grand maître du Niger"
+	- 3e Rang "Savant du Sahel"
+	- Et pour le reste, il possederont le meme rang "Explorateur du Sahel"
+
+Les mentions du rang dépendront du classement, et seront afficher dans la page du profil de l'utilisateur et dans les classements.
+
+# profile : page de prfil de l'utilisateur connecté, elle est privée et n'est accessible depuis le chemin "/me" qu'a l'utlisateur connecté, le joueur aura accés a deux onglets, un onglet 
+	- mes informations : ou il pourra consulter tous les details de son compte
+	- Parametre du compte : cet onglet va lui peretre de faire des actions sur son comte et son profil (Supprimer le compte, remettre mon score a zero...)
+
+# PublicProfilPage : page de profil public accessible a tous les autres jouers, cette page permet aux joueurs de consulter le profil d'un autre joueur, uniquement les infos public seront afficher. Accessible depuis le chemin "/u/username"
+
+
+
+# TeamDetailPage : page de detail d'une team, elle affiche tous les infos de la team, les memebres, image de profil de la team, nom de la team...
+
+
+# BlogDetailPage : ce la page de detail d'un article, accessible depuis un boutton "lire plus" sur un article depus la page Blog qui liste tous les articles.
+
+# ResultScreen (Mis a jour):
+Apres une partie terminée, dans le recapitulatif le joueur dois voir les avantages et bonus qu'il a obtenu.
+EXEMPLE : 
+	- Partie terminé +5 Exp
+	- Aucun indice utilisé +35 Exp
+
+
+
+
 

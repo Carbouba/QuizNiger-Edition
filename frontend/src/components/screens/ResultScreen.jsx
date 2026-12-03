@@ -1,13 +1,15 @@
 import { motion } from 'motion/react';
 import {RotateCcw, Trophy, CheckCircle, Flame, ListChecks, Sparkles, TriangleAlert, UserPlus} from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {useEffect, useState} from "react";
+import {getOwnProfile, listGameHistory} from "../../services/social.js";
+import {useAuth} from "../../context/AuthContext.jsx";
 
 export default function ResultScreen({
     finalScore,
     hintsRemaining,
     highScore,
     onRestart,
-    user,
     correctQuestions,
     totalQuestions,
     onBouttonClick,
@@ -16,6 +18,24 @@ export default function ResultScreen({
 }) {
     const gotBonus = hintsRemaining === 3;
     const hasBeatenRecord = finalScore > (previousScore ?? 0);
+    const {user, isAuthenticated} = useAuth()
+    const [profile, setProfile] = useState(null);
+
+    useEffect(() => {
+        if (!isAuthenticated) return undefined;
+        let active = true;
+        Promise.all([getOwnProfile(), listGameHistory()])
+        .then((ownProfile) => {
+            if (!active) return;
+            setProfile(ownProfile);
+        })
+        .catch((requestError) => {
+            console.error(requestError)
+        })
+        return () => {
+            active = false;
+        };
+    }, [isAuthenticated]);
 
     const handleRestart = () => {
         if (typeof onBouttonClick === 'function') onBouttonClick();
@@ -52,7 +72,7 @@ export default function ResultScreen({
                     className="text-center md:text-left"
                 >
                     <p className="text-[11px] font-black uppercase tracking-[0.16em] text-qn-terracotta mb-3">
-                        Bravo, @{user?.user_name || 'Joueur'} !
+                        Bravo, @{user?.username || 'Joueur'} !
                     </p>
                     <h2 className="font-display text-4xl sm:text-5xl md:text-[52px] leading-[1.08] font-black text-qn-sahelnight tracking-tight">
                         Partie
@@ -117,7 +137,7 @@ export default function ResultScreen({
                                 Record
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-sahelnight">
-                                {Math.max(highScore, finalScore)} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                                {profile?.best_score || 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
                             </span>
                         </div>
                     </div>

@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-import {login, register} from '../../services/auth.js';
-import {saveGoAnonymousa, saveUser} from '../../services/api.js';
+import {saveGoAnonymousa} from '../../services/api.js';
+import {useAuth} from "../../context/AuthContext.jsx";
+import {motion} from "motion/react";
 
 function getErrorMessage(error) {
     const data = error.response?.data;
@@ -14,6 +15,10 @@ function getErrorMessage(error) {
 }
 
 export default function AuthScreen({mode}) {
+    // AuthProvider function
+    const {register, signIn} = useAuth()
+
+
     const isRegister = mode === 'register';
     const navigate = useNavigate();
     const [form, setForm] = useState({
@@ -22,6 +27,7 @@ export default function AuthScreen({mode}) {
         email: '',
         password: '',
     });
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
@@ -43,29 +49,44 @@ export default function AuthScreen({mode}) {
         setLoading(true);
         try {
             if (isRegister) {
+                if (form.password.length < 6) {
+                      setError('Le mot de passe doit comporter au moins 6 caractères pour sécuriser votre compte.');
+                    setTimeout(() => {
+                        setError(null)
+                    }, 2000)
+                      return;
+                    }
+                if (form.password !== confirmPassword) {
+                    setError('Les deux mots de passe saisis ne correspondent pas.');
+                    setTimeout(() => {
+                        setError(null)
+                    }, 2000)
+                    return;
+                }
                 await register(form);
-                setMessage('Compte créé. En développement, le lien de vérification apparaît dans le terminal où tourne Django. En production, il est envoyé par e-mail si le serveur SMTP est configuré.');
+                navigate('/connexion')
+                setMessage('Compte créé. un lien de vérification est envoyé par e-mail, vérifier votre boite email pour activer votre compte.');
             } else {
-                const account = await login(form.email, form.password);
-                saveUser({
-                    user_name: account.username,
-                    full_name: account.full_name || account.username,
-                    email: account.email,
-                    email_verified: account.email_verified,
-                    created_at: new Date().toISOString(),
-                });
+                await signIn(form.email, form.password);
                 saveGoAnonymousa(false);
                 navigate('/quiz', {replace: true});
             }
         } catch (requestError) {
             setError(getErrorMessage(requestError));
+            setTimeout(() => {
+                setError(null)
+            }, 2000)
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <section className="w-full max-w-xl mx-auto px-4 py-10">
+        <motion.section
+            initial={{opacity: 0, y: 10}}
+            animate={{opacity: 1, y: 0}}
+            transition={{delay: .95}}
+            className="w-full max-w-xl mx-auto px-4 py-10">
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-lg sm:p-10">
                 <p className="mb-2 text-xs font-black uppercase tracking-widest text-qn-terracotta">
                     QuizNiger Édition
@@ -121,8 +142,9 @@ export default function AuthScreen({mode}) {
                             className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
                         />
                     </label>
+
                     <label className="block text-sm font-bold text-slate-700">
-                        Mot de passe
+                        Mot de passe (6 caractères minimum)
                         <input
                             name="password"
                             type="password"
@@ -134,6 +156,19 @@ export default function AuthScreen({mode}) {
                             className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
                         />
                     </label>
+                    {isRegister && <label className="block text-sm font-bold text-slate-700">
+                        Confirmer le mot de pass
+                        <input
+                            name="password"
+                            type="password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
+                            autoComplete={isRegister ? 'new-password' : 'current-password'}
+                            minLength={isRegister ? 8 : undefined}
+                            className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
+                        />
+                    </label>}
                     <button
                         type="submit"
                         disabled={loading}
@@ -157,6 +192,6 @@ export default function AuthScreen({mode}) {
                 </p>
                 <p className="text-center md:text-[11px] text-xs text-slate-500">En mode anonyme, aucun compte n’est créé et le score repart à 0 à chaque partie.</p>
             </div>
-        </section>
+        </motion.section>
     );
 }

@@ -214,7 +214,7 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                                         {/*)}*/}
                                     </div>
                                     <span className="text-xs font-bold text-slate-800 hidden sm:inline">
-                                        @{user?.user_name}
+                                        @{user?.username}
                                     </span>
                                     {profile?.level && (
                                         <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-black uppercase text-qn-terracotta">
@@ -237,7 +237,7 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                                     : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
                             </div>
                             <span className="text-xs font-bold text-slate-800 hidden sm:inline">
-                                @{user.user_name}
+                                @{user.username}
                             </span>
                             {profile?.level && (
                                 <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-black uppercase text-qn-terracotta">

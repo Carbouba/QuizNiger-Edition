@@ -2,7 +2,7 @@ import {useState, useEffect} from 'react';
 import {motion, AnimatePresence} from 'motion/react';
 import {Check, ArrowRight, ArrowLeft, Loader2, Trophy, Upload} from 'lucide-react';
 import {useNavigate} from 'react-router-dom';
-import {saveGoAnonymousa, saveUser} from '../../services/api.js';
+import {saveGoAnonymousa} from '../../services/api.js';
 
 const AVAILABLE_AVATARS = [
     {slug: "issoufou", name: "Issoufou"},
@@ -88,14 +88,6 @@ export default function CreateProfileScreen({onBouttonClick, intro}) {
         if (onBouttonClick) onBouttonClick();
         setLoading(true);
 
-        const newUser = {
-            full_name: fullName.trim(),
-            user_name: userName.trim().toLowerCase(),
-            avatar: selectedAvatar,
-            created_at: new Date().toISOString()
-        };
-
-        saveUser(newUser);
         saveGoAnonymousa(true)
 
         setTimeout(() => {

@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { X, Volume2, VolumeX, Trophy } from 'lucide-react';
+import { X, Volume2, VolumeX, Trophy,MicOff, Mic } from 'lucide-react';
+import {useEffect, useState} from "react";
 
 export default function ProgressBar({
     currentIndex,
@@ -10,18 +11,29 @@ export default function ProgressBar({
     isMuted
 }) {
     const progressPercent = ((currentIndex + 1) / totalQuestions) * 100;
+    const [isRecording, setIsRecording] = useState(false);
+    const [recordSeconds, setRecordSeconds] = useState(0);
     // Timer simulation d'enregistrement
-    // useEffect(() => {
-    //     let interval;
-    //     if (isRecording) {
-    //         interval = setInterval(() => {
-    //             setRecordSeconds(prev => prev + 1);
-    //         }, 1000);
-    //     } else {
-    //         setRecordSeconds(0);
-    //     }
-    //     return () => clearInterval(interval);
-    // }, [isRecording]);
+    useEffect(() => {
+        let interval;
+        if (isRecording) {
+            interval = setInterval(() => {
+                setRecordSeconds(prev => prev + 1);
+            }, 1000);
+        } else {
+            setRecordSeconds(0);
+        }
+        return () => clearInterval(interval);
+    }, [isRecording]);
+
+    const toggleRecording = () => {
+        if (!isRecording) {
+            setIsRecording(true);
+        } else {
+            // Fin d'enregistrement -> Déclenche l'extraction IA
+            setIsRecording(false);
+        }
+    };
 
     return (
         <div className="w-full mb-6">
@@ -63,6 +75,24 @@ export default function ProgressBar({
 
                 {/* 3. Badge Score Doré & Toggle Son */}
                 <div className="flex items-center gap-2 shrink-0">
+                    {/*{isRecording ? (*/}
+                    {/*    <>*/}
+                    {/*        <span className="text-xs font-bold">{recordSeconds}s • Arrêter</span>*/}
+                    {/*    </>*/}
+                    {/*) : (*/}
+                    {/*    <>*/}
+                    {/*        <span className="text-xs font-bold uppercase tracking-wider">Parler</span>*/}
+                    {/*    </>*/}
+                    {/*)}*/}
+                    {/*<button*/}
+                    {/*    onClick={toggleRecording}*/}
+                    {/*    className={`relative z-10 w-5 h-5 rounded-full flex flex-col items-center justify-center transition-all shadow-xl transform active:scale-95 ${*/}
+                    {/*        isRecording*/}
+                    {/*            ? 'bg-red-600 text-white ring-8 ring-red-100'*/}
+                    {/*            : 'bg-emerald-600 hover:bg-emerald-700 text-white ring-8 ring-emerald-100 hover:ring-emerald-200'*/}
+                    {/*    }`}*/}
+                    {/*>*/}
+                    {/*</button>*/}
                     <div className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs">
                         <Trophy size={14} className="text-qn-sungold" />
                         <span>{score} PTS</span>
