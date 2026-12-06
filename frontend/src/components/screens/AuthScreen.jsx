@@ -145,7 +145,7 @@ export default function AuthScreen({mode}) {
                             </div>
 
                             {/* Nom d'utilisateur */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 space-x-1">
+                  <div className=" space-x-1">
                       <div className="space-y-1.5">
                     <label className="block text-xs font-bold text-slate-700">
                       Nom de joueur <span className="text-rose-500">*</span>
@@ -165,27 +165,27 @@ export default function AuthScreen({mode}) {
                     </div>
                   </div>
                             {/* Quartier Niamey */}
-                  <div className="space-y-1.5 pt-4 md:pt-0">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Pays de résidence <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                      <select
-                          name="district"
-                        value={district}
-                        onChange={(e) => setDistrict(e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"
-                        disabled={loading}
-                      >
-                        {DISTRICTS.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
+                  {/*<div className="space-y-1.5 pt-4 md:pt-0">*/}
+                  {/*  <label className="block text-xs font-bold text-slate-700">*/}
+                  {/*    Pays de résidence <span className="text-rose-500">*</span>*/}
+                  {/*  </label>*/}
+                  {/*  <div className="relative">*/}
+                  {/*    <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />*/}
+                  {/*    <select*/}
+                  {/*        name="district"*/}
+                  {/*      value={district}*/}
+                  {/*      onChange={(e) => setDistrict(e.target.value)}*/}
+                  {/*      className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"*/}
+                  {/*      disabled={loading}*/}
+                  {/*    >*/}
+                  {/*      {DISTRICTS.map((d) => (*/}
+                  {/*        <option key={d} value={d}>*/}
+                  {/*          {d}*/}
+                  {/*        </option>*/}
+                  {/*      ))}*/}
+                  {/*    </select>*/}
+                  {/*  </div>*/}
+                  {/*</div>*/}
                   </div>
                         </>
                     )}
