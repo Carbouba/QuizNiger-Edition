@@ -53,7 +53,7 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                 >
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 shadow-sm flex items-center justify-center p-1.5 border border-amber-300">
                         <img
-                            src="/brand-assets/logo/Icon.svg"
+                            src="/brand-assets/logo/Icon.png"
                             alt="QuizNiger"
                             className="w-full h-full object-contain drop-shadow-xs"
                             onError={(e) => {
