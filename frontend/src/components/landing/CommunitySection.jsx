@@ -1,5 +1,7 @@
 import {Play, Sparkles, Star, Users} from 'lucide-react';
 import {Link} from "react-router-dom";
+import {useEffect, useState} from "react";
+import {listLeaderboard} from "../../services/social.js";
 
 export default function CommunitySection() {
     const testimonials = [

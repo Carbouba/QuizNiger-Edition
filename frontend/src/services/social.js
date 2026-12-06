@@ -73,6 +73,7 @@ export async function createReview(payload) {
 
 export async function listLeaderboard(scope = 'world') {
     const {data} = await api.get('leaderboard/', {params: {scope}});
+    console.log(data)
     return data.results || data;
 }
 

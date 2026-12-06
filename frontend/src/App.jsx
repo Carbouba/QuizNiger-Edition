@@ -8,14 +8,18 @@ import QuizGame from './components/QuizGame.jsx';
 import NotFoundPage from './components/screens/NotFoundPage.jsx';
 import ProtectedRoute from './context/ProtectedRoute.jsx';
 import { useQuizGame } from './components/hooks/useQuizGame.jsx';
-import { getAccessToken, logout } from './services/auth.js';
+import { getAccessToken } from './services/auth.js';
 import { saveGoAnonymousa } from './services/api.js';
 import {useAuth} from "./context/AuthContext.jsx";
+import BottomNavigation from "./components/layout/BottomNavigation.jsx";
 
 const AuthScreen = lazy(() => import('./components/screens/AuthScreen.jsx'));
 const VerifyEmailScreen = lazy(() => import('./components/screens/VerifyEmailScreen.jsx'));
 const CommunityScreen = lazy(() => import('./components/screens/CommunityScreen.jsx'));
 const AccountProfileScreen = lazy(() => import('./components/screens/AccountProfileScreen.jsx'));
+const TeamDetailPage = lazy(() => import('./components/screens/TeamDetailPage.jsx'));
+const PublicProfilePage = lazy(() => import('./components/screens/PublicProfilePage.jsx'));
+const BlogDetailPage = lazy(() => import('./components/screens/BlogDetailPage.jsx'));
 
 function App() {
     const { isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
@@ -41,8 +45,9 @@ function App() {
                 isAuthenticated={Boolean(getAccessToken())}
             />
 
+
             {/* Corps principal avec routage */}
-            <main className="flex-1 w-full flex flex-col">
+            <main className="flex-1 w-full flex flex-col pb-20">
                 <Suspense fallback={<div className="mx-auto w-full max-w-6xl px-4 py-10 text-sm text-slate-500">Chargement…</div>}>
                 <Routes>
                     {/* 1. Landing Page principale */}
@@ -56,6 +61,13 @@ function App() {
                         path="/blog"
                         element={<BlogPage />}
                     />
+                    <Route path="/blog/:slug" element={<BlogDetailPage />} />
+                    <Route path="/classement" element={<CommunityScreen initialTab="leaderboard" />} />
+                    <Route path="/teams" element={<CommunityScreen initialTab="teams" />} />
+                    <Route path="/teams/:slug" element={<TeamDetailPage />} />
+                    <Route path="/teams/:slug/:id" element={<TeamDetailPage />} />
+                    <Route path="/teams/:id" element={<TeamDetailPage />} />
+                    <Route path="/u/:username" element={<PublicProfilePage />} />
                     <Route path="/connexion" element={<AuthScreen mode="login" />} />
                     <Route path="/inscription" element={<AuthScreen mode="register" />} />
                     <Route path="/verify-email" element={<VerifyEmailScreen />} />
@@ -77,6 +89,7 @@ function App() {
                     {/* 4. Routes protégées nécessitant un profil */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="/moi" element={<AccountProfileScreen />} />
+                        <Route path="/me" element={<AccountProfileScreen />} />
                         <Route path="/profil" element={<AccountProfileScreen />} />
                     </Route>
 
@@ -84,7 +97,9 @@ function App() {
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 </Suspense>
+
             </main>
+            <BottomNavigation onButtonClick={playButtonClick}/>
         </div>
     );
 }

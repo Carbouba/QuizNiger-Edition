@@ -20,6 +20,7 @@ class CurrentUserView(APIView):
             "full_name": profile.full_name if profile else None,
             "email": request.user.email,
             "email_verified": profile.email_verified if profile else False,
+            "member_since": request.user.date_joined if profile else None,
         })
 
 class RegistrationView(CreateAPIView):

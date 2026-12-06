@@ -123,7 +123,7 @@ export default function StartScreen({
                     </div>
 
                     {!user && (
-                        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600 bg-qn-terracotta/10 p-4 rounded-xl">
                             <TriangleAlert size={16} className="text-amber-600"/>
                             <span>Mode invité : ta progression n’est pas synchronisée.</span>
                             <Link to="/inscription" className="inline-flex items-center gap-1 font-bold text-qn-terracotta hover:underline">

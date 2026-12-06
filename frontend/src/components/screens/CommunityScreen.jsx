@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {Bell, Check, Star, Trophy, Users} from 'lucide-react';
+import {Bell, Check, Star, Trophy, UserRound, Users} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {getAccessToken} from '../../services/auth.js';
@@ -17,7 +17,7 @@ import {
     leaveTeam,
     markNotificationRead,
     requestFriend,
-    requestTeamJoin,
+    requestTeamJoin, getOwnProfile, listGameHistory,
 } from '../../services/social.js';
 
 import {motion} from "motion/react";
@@ -44,11 +44,11 @@ function formatDate(value) {
     return new Intl.DateTimeFormat('fr-FR', {dateStyle: 'medium'}).format(new Date(value));
 }
 
-export default function CommunityScreen() {
+export default function CommunityScreen({initialTab = 'leaderboard'}) {
     const {user} = useQuizGame();
     const isAuthenticated = Boolean(getAccessToken());
     const canInteract = isAuthenticated && Boolean(user?.email_verified);
-    const [activeTab, setActiveTab] = useState('leaderboard');
+    const [activeTab, setActiveTab] = useState(initialTab);
     const [refreshKey, setRefreshKey] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -64,6 +64,7 @@ export default function CommunityScreen() {
     const [friendUsername, setFriendUsername] = useState('');
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
 
+
     const reload = useCallback(() => {
         setLoading(true);
         setRefreshKey((value) => value + 1);
@@ -77,13 +78,15 @@ export default function CommunityScreen() {
                     const data = await listLeaderboard();
                     if (active) {
                         setLeaderboard(data)
-                        console.log(data)
+                        console.log('leaderboard',data)
                     }
                 } else if (activeTab === 'teams') {
                     const data = await listTeams();
+                    console.log('teams', data);
                     if (active) setTeams(data);
                 } else if (activeTab === 'friends' && canInteract) {
                     const data = await listFriends();
+                    console.log('freands', data);
                     if (active) {
                         setFriends(data.friends);
                         setFriendRequests(data.requests);
@@ -220,22 +223,53 @@ export default function CommunityScreen() {
                 <motion.div
                 initial={{opacity: 0, y: 10}}
                 animate={{opacity: 1, y: 0}}
-                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    className="overflow-hidden   space-y-2">
                     {leaderboard.map((player, index) => (
                         <motion.div
                             initial={{opacity: 0, y: 10}}
                             animate={{opacity: 1, y: 0}}
-                            transition={{delay: `${index}` - .95}}
-                            key={player.id} className="flex items-center gap-3 border-b border-slate-100 p-4 last:border-0">
-                            <span className="w-8 font-display text-lg font-black text-qn-sungold">#{index + 1}</span>
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate font-bold text-slate-900">{player.full_name}</p>
-                                <p className="text-xs text-slate-500">@{player.username} · Niveau {player.level} · EXP: {player?.current_exp} pts</p>
+                            key={player.id} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                            {index + 1 === 1 ? <>
+                                <span className="p-3 rounded-xl bg-qn-terracotta text-white flex items-center justify-center">
+                                <Trophy size={22} />
+                            </span>
+                            </> :  <span className={`font-display  font-black p-3 rounded-xl  ${index + 1 === 2 && "bg-qn-sungold text-white"} ${index + 1 === 3 && "bg-qn-sun-highlight text-white"}  text-slate-500`}>#{index + 1}</span>}
+
+                            <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
+                                 <div className="relative mb-4">
+                                     <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
+                                    {player?.profile_picture
+                                        ? <img src={player?.profile_picture} alt="" className="h-full w-full object-cover"/>
+                                        : <span className="font-display text-2xl font-bold text-qn-terracotta">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                </div>
+                                     {index + 1 === 1 &&  <span
+                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-terracotta text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
+                                            Sarki
+                                        </span>}
+                                     {index + 1 === 2 && <span
+                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-sungold text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
+                                            Grand maître
+                                        </span>}
+                                     { index + 1 === 3 && <span
+                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-sun-highlight text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
+                                            Savant du sahel
+                                        </span>}
+                                 </div>
+                               <div>
+                                    <p className="truncate font-bold text-slate-900">{player.full_name}</p>
+                                <p className="text-xs text-slate-500">@{player.username} · Niveau {player.level} · EXP: {player?.current_exp} pts</p> <span className="font-display font-bold text-slate-800  md:hidden ml-3">{player.best_score} pts</span>
+                               </div>
                             </div>
-                            <span className="font-display font-bold text-slate-800">{player.best_score} pts</span>
+                            <div className="flex items-center gap-3">
+                                <span className="font-display font-bold text-slate-800 hidden md:flex">{player.best_score} pts</span>
+                                <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir profil </Link>
+                                <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
+                            </div>
+
                         </motion.div>
                     ))}
                     {!loading && leaderboard.length === 0 && <p className="p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+                    {loading && <p className="p-6 text-sm text-slate-500">Chargement des joueurs...</p>}
                 </motion.div>
             )}
 
@@ -255,6 +289,7 @@ export default function CommunityScreen() {
                                     </p>
                                 </button>
                                 <div className="mt-4 flex flex-wrap gap-2">
+                                    <Link to={`/teams/${team.slug || team.id}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir équipe</Link>
                                     <button
                                         type="button"
                                         onClick={() => runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée.')}

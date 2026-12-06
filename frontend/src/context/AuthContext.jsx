@@ -59,6 +59,7 @@ export function AuthProvider({ children }) {
             email: profile.email || currentUser.email,
         };
         setUser(authenticatedUser);
+        console.log(authenticatedUser);
         return authenticatedUser;
     }
 

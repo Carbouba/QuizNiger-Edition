@@ -169,7 +169,7 @@ class TeamListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Team
-        fields = ("id", "team_name", "slogan", "team_picture", "capacity", "member_count", "team_score")
+        fields = ("id", "slug", "team_name", "slogan", "team_picture", "capacity", "member_count", "team_score")
 
 
 class TeamDetailSerializer(TeamListSerializer):

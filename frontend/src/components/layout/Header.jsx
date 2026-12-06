@@ -42,19 +42,19 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
 
 
     return (
-        <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
+            <header className="sticky top-0 z-40 w-full bg-white/75 backdrop-blur-xs border-b border-slate-200/80 transition-all">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-                
+
                 {/* 1. Logo */}
-                <Link 
-                    to="/" 
+                <Link
+                    to="/"
                     onClick={handleNavClick}
                     className="flex items-center gap-2.5 group shrink-0"
                 >
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 shadow-sm flex items-center justify-center p-1.5 border border-amber-300">
-                        <img 
-                            src="/brand-assets/logo/Icon.svg" 
-                            alt="QuizNiger" 
+                        <img
+                            src="/brand-assets/logo/Icon.svg"
+                            alt="QuizNiger"
                             className="w-full h-full object-contain drop-shadow-xs"
                             onError={(e) => {
                                 e.currentTarget.style.display = 'none';
@@ -180,14 +180,6 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                     {/* Capsule Utilisateur ou Bouton Jouer */}
                     {isLanding ? (
                         <>
-                            <Link
-                                to="/quiz"
-                                onClick={handleNavClick}
-                                className="btn-3d-green px-5 py-2.5 rounded-xl font-display text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm"
-                            >
-                                <Play fill="currentColor" size={13} />
-                                <span>Jouer</span>
-                            </Link>
 
                             {user && (
                                 <Link
@@ -200,18 +192,6 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                                         {avatarSrc
                                             ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
                                             : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
-                                        {/*{user?.avatar ? (*/}
-                                        {/*    <img*/}
-                                        {/*        src={`/characters/avatars/${user.avatar}.svg`}*/}
-                                        {/*        alt={user.user_name}*/}
-                                        {/*        className="w-full h-full object-cover"*/}
-                                        {/*        onError={(e) => {*/}
-                                        {/*            e.currentTarget.style.display = 'none';*/}
-                                        {/*        }}*/}
-                                        {/*    />*/}
-                                        {/*) : (*/}
-                                        {/*    user?.user_name?.substring(0, 2).toUpperCase() || 'QN'*/}
-                                        {/*)}*/}
                                     </div>
                                     <span className="text-xs font-bold text-slate-800 hidden sm:inline">
                                         @{user?.username}
@@ -318,27 +298,6 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                     ) : (
                         <>
                             <Link
-                                to="/"
-                                onClick={handleNavClick}
-                                className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
-                            >
-                                <span>Accueil</span>
-                            </Link>
-                            <Link
-                                to="/quiz"
-                                onClick={handleNavClick}
-                                className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
-                            >
-                                <span>Lancer le Quiz</span>
-                            </Link>
-                            <Link
-                                to="/moi"
-                                onClick={handleNavClick}
-                                className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
-                            >
-                                <span>Mon Profil (@{user?.user_name || 'joueur'})</span>
-                            </Link>
-                            <Link
                                 to="/blog"
                                 onClick={handleNavClick}
                                 className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
@@ -347,14 +306,6 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                             </Link>
                         </>
                     )}
-
-                    <Link
-                        to="/communaute"
-                        onClick={handleNavClick}
-                        className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
-                    >
-                        Communauté
-                    </Link>
                     {isAuthenticated ? (
                         <button
                             type="button"
@@ -375,17 +326,6 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
                             Connexion / Inscription
                         </Link>
                     )}
-
-                    <div className="pt-2 border-t border-slate-100 mt-1">
-                        <Link
-                            to="/quiz"
-                            onClick={handleNavClick}
-                            className="btn-3d-green w-full py-3 rounded-xl font-display text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2"
-                        >
-                            <Play fill="currentColor" size={14} />
-                            <span>Lancer une partie</span>
-                        </Link>
-                    </div>
                 </div>
             )}
         </header>

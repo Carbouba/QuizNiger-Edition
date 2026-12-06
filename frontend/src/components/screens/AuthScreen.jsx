@@ -3,6 +3,7 @@ import {Link, useNavigate} from 'react-router-dom';
 import {saveGoAnonymousa} from '../../services/api.js';
 import {useAuth} from "../../context/AuthContext.jsx";
 import {motion} from "motion/react";
+import {UserIcon, Mail, MapPin, Lock} from "lucide-react";
 
 function getErrorMessage(error) {
     const data = error.response?.data;
@@ -13,6 +14,22 @@ function getErrorMessage(error) {
     }
     return error.message || 'Une erreur est survenue. Réessaie.';
 }
+
+const DISTRICTS = [
+  'Koira Kano',
+  'Plateau',
+  'Ryad',
+  'Recasement',
+  'Saga',
+  'Katako',
+  'Talladjé',
+  'Yantala',
+  'Goudel',
+  'Harobanda',
+  'Dar-es-Salam',
+  'Lazaret',
+  'Autre quartier',
+];
 
 export default function AuthScreen({mode}) {
     // AuthProvider function
@@ -31,6 +48,7 @@ export default function AuthScreen({mode}) {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [district, setDistrict] = useState('');
 
     const updateField = (event) => {
         setForm((current) => ({...current, [event.target.name]: event.target.value}));
@@ -106,69 +124,137 @@ export default function AuthScreen({mode}) {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {isRegister && (
                         <>
-                            <label className="block text-sm font-bold text-slate-700">
-                                Nom complet
-                                <input
-                                    name="full_name"
-                                    value={form.full_name}
-                                    onChange={updateField}
-                                    required
-                                    autoComplete="name"
-                                    className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
-                                />
-                            </label>
-                            <label className="block text-sm font-bold text-slate-700">
-                                Nom de joueur
-                                <input
-                                    name="username"
-                                    value={form.username}
-                                    onChange={updateField}
-                                    required
-                                    autoComplete="username"
-                                    className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
-                                />
-                            </label>
+                            {/* Nom complet */}
+                            <div className="space-y-1.5 sm:col-span-2">
+                                <label className="block text-xs font-bold text-slate-700">
+                                    Nom complet <span className="text-rose-500">*</span>
+                                </label>
+                                <div className="relative">
+                                    <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-3"/>
+                                    <input
+                                        name="full_name"
+                                        type="text"
+                                        required
+                                        value={form.full_name}
+                                        onChange={updateField}
+                                        placeholder="ex: Aïchatou Oumarou"
+                                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"
+                                        disabled={loading}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Nom d'utilisateur */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 space-x-1">
+                      <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Nom de joueur <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-2.5 text-slate-400 font-mono text-sm">@</span>
+                      <input
+                          name="username"
+                        type="text"
+                        required
+                        value={form.username}
+                        onChange={updateField}
+                        placeholder="aichatou"
+                        className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-mono bg-white shadow-2xs"
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+                            {/* Quartier Niamey */}
+                  <div className="space-y-1.5 pt-4 md:pt-0">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Pays de résidence <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <select
+                          name="district"
+                        value={district}
+                        onChange={(e) => setDistrict(e.target.value)}
+                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"
+                        disabled={loading}
+                      >
+                        {DISTRICTS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  </div>
                         </>
                     )}
-                    <label className="block text-sm font-bold text-slate-700">
-                        Adresse e-mail
-                        <input
-                            name="email"
-                            type="email"
-                            value={form.email}
-                            onChange={updateField}
-                            required
-                            autoComplete="email"
-                            className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
-                        />
+                    {/* Email */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Adresse Email <span className="text-rose-500">*</span>
                     </label>
-
-                    <label className="block text-sm font-bold text-slate-700">
-                        Mot de passe (6 caractères minimum)
-                        <input
-                            name="password"
-                            type="password"
-                            value={form.password}
-                            onChange={updateField}
-                            required
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                          name="email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={updateField}
+                        placeholder="aichatou@example.ne"
+                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+                  {/* Mot de passe */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Mot de passe {isRegister && '(6 caractères minimum)'} <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                          name="password"
+                        type={"password"}
+                        required
+                        value={form.password}
+                        onChange={updateField}
+                        placeholder={isRegister ? "Au moins 6 caractères" : "Entrez votre mot de passe"}
+                        className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"
+                        disabled={loading}
                             autoComplete={isRegister ? 'new-password' : 'current-password'}
-                            minLength={isRegister ? 8 : undefined}
-                            className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
-                        />
+                            minLength={isRegister ? 6 : undefined}
+                      />
+                    </div>
+                      {!isRegister && (
+                           <label className="flex justify-end cursor-pointer text-xs font-bold text-slate-700 underline">
+                      J'ai oublié mon mot de passe
                     </label>
-                    {isRegister && <label className="block text-sm font-bold text-slate-700">
-                        Confirmer le mot de pass
-                        <input
-                            name="password"
+                      )}
+                  </div>
+                    {/* Confirmer le mot de passe */}
+                    {isRegister &&
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Confirmer le mot de passe <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        name="confirm_password"
                             type="password"
-                            value={confirmPassword}
+                        required
+                        value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            required
-                            autoComplete={isRegister ? 'new-password' : 'current-password'}
-                            minLength={isRegister ? 8 : undefined}
-                            className="mt-1 w-full rounded-xl border-2 border-slate-200 px-4 py-3 outline-none focus:border-qn-oasis"
-                        />
-                    </label>}
+                        placeholder="Répétez le mot de passe"
+                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"
+                        disabled={loading}
+                      />
+                    </div>
+                  </div>
+                    }
                     <button
                         type="submit"
                         disabled={loading}
@@ -184,7 +270,7 @@ export default function AuthScreen({mode}) {
                         to={isRegister ? '/connexion' : '/inscription'}
                         className="font-bold text-qn-terracotta underline"
                     >
-                        {isRegister ? 'Se connecter' : 'Créer un compte'}
+                        {isRegister ? 'Se connecter' : 'S\'inscrire gratuitement'}
                     </Link>
                 </p>
                 <p className="mt-4 text-center text-xs text-slate-500 ">

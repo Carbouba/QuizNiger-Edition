@@ -75,6 +75,13 @@ class PublicProfileView(generics.RetrieveAPIView):
     serializer_class = PublicProfileSerializer
     permission_classes = (AllowAny,)
     queryset = Profile.objects.select_related("user")
+    lookup_field = "pk"
+
+
+class PublicProfileByUsernameView(PublicProfileView):
+    lookup_field = "user__username"
+    lookup_url_kwarg = "username"
+
 
 
 class LeaderboardPagination(PageNumberPagination):
@@ -204,12 +211,35 @@ class TeamDetailView(generics.RetrieveAPIView):
 
     serializer_class = TeamDetailSerializer
     permission_classes = (AllowAny,)
+    # lookup_field = "slug"
+    # lookup_url_kwarg = "slug"
     queryset = Team.objects.annotate(
         member_count=Count(
             "memberships",
             filter=Q(memberships__status=TeamMembership.Status.APPROVED),
         )
     )
+
+
+class AccountResetView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        profile = get_object_or_404(Profile, user=request.user)
+        Game.objects.filter(user=request.user).delete()
+        profile.level = 1
+        profile.current_exp = 0
+        profile.save(update_fields=("level", "current_exp"))
+        return Response({"detail": "Progression réinitialisée.", "level": 1, "current_exp": 0})
+
+
+class AccountDeleteView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        user = request.user
+        user.delete()
+        return Response({"detail": "Compte supprimé."}, status=status.HTTP_200_OK)
 
 
 class TeamJoinRequestView(APIView):

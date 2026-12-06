@@ -44,7 +44,7 @@ class Profile(models.Model):
     )
     level = models.PositiveIntegerField(default=1)
     current_exp = models.PositiveIntegerField(default=0)
-    country = models.CharField(max_length=2, blank=True)
+    country = models.CharField(max_length=255, blank=True)
     bio = models.TextField(blank=True)
     email_verified = models.BooleanField(default=False)
 

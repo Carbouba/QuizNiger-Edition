@@ -1,8 +1,25 @@
 import { Link } from 'react-router-dom';
 import { Play, ArrowRight, Sparkles, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
+import {listLeaderboard} from "../../services/social.js";
+import {useEffect, useState} from "react";
 
 export default function HeroSection({ onPlayClick }) {
+     const [topPlayers, setTopPlayer] = useState([]);
+
+    useEffect(() => {
+     const loadGamers = async () => {
+         try {
+             const data = await listLeaderboard()
+             setTopPlayer(data)
+             console.log(data)
+         }catch (requestError) {
+                console.log(requestError);
+            }
+     }
+     loadGamers()
+    }, []);
+
     return (
         <section className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FFF8EC] to-[#F1FAF6] pt-12 pb-20 md:py-24 border-b border-amber-100">
             {/* Décorations solaires d'arrière-plan */}
@@ -75,9 +92,18 @@ export default function HeroSection({ onPlayClick }) {
                             className="flex items-center gap-4 pt-4 border-t border-amber-200/60 w-full justify-center lg:justify-start"
                         >
                             <div className="flex -space-x-2.5">
-                                <img src="/characters/avatars/issoufou.svg" alt="Joueur" className="w-10 h-10 rounded-full border-2 border-white bg-amber-100 object-cover shadow-2xs" />
+                                {topPlayers
+                                ?
+                                    topPlayers.slice(0, 4).map((player, i) => (
+                                        player?.profile_picture
+                                        ? <img src={player?.profile_picture} alt="" className="w-10 h-10 rounded-full border-2 border-qn-terracotta  bg-amber-100 object-cover shadow-2xs"/>
+                                        : <span className="flex items-center justify-center w-10 h-10 rounded-full border-2 border-qn-terracotta  shadow-2xs font-display text-xl font-bold text-qn-terracotta bg-white">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>
+                                    ))
+                                : <>
+                                        <img src="/characters/avatars/issoufou.svg" alt="Joueur" className="w-10 h-10 rounded-full border-2 border-white bg-amber-100 object-cover shadow-2xs" />
                                 <img src="/characters/avatars/hadiza.svg" alt="Joueur" className="w-10 h-10 rounded-full border-2 border-white bg-emerald-100 object-cover shadow-2xs" />
                                 <img src="/characters/avatars/amastan.svg" alt="Joueur" className="w-10 h-10 rounded-full border-2 border-white bg-blue-100 object-cover shadow-2xs" />
+                                    </>}
                                 <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-900 text-white font-bold text-xs flex items-center justify-center shadow-2xs">
                                     +2k
                                 </div>

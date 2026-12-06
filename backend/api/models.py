@@ -165,6 +165,7 @@ class Team(models.Model):
     """Équipe de joueurs ; score et membres sont calculés depuis l'historique."""
 
     team_name = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
     slogan = models.CharField(max_length=255, blank=True)
     team_picture = models.ImageField(
         upload_to="team-pictures/",
@@ -200,6 +201,18 @@ class Team(models.Model):
         )
         # Le score n'est pas stocké en double : il reste cohérent avec l'historique des parties.
         return sum((score or 0 for score in best_scores), 0)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+            base = slugify(self.team_name) or f"team-{self.pk or 'new'}"
+            slug = base
+            index = 2
+            while Team.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base}-{index}"
+                index += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.team_name

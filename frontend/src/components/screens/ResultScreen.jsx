@@ -17,6 +17,12 @@ export default function ResultScreen({
     isAnonymous
 }) {
     const gotBonus = hintsRemaining === 3;
+    const participationBonus = 5;
+    const noHintBonus = gotBonus ? 20 : 0;
+    const streakBonus = 5;
+    const moreThanFiveBonus = correctQuestions > 5 ? 15 : 0;
+    const perfectBonus = gotBonus && correctQuestions === totalQuestions ? 35 : 0;
+    const totalExperience = participationBonus + noHintBonus + moreThanFiveBonus + streakBonus + perfectBonus;
     const hasBeatenRecord = finalScore > (previousScore ?? 0);
     const {user, isAuthenticated} = useAuth()
     const [profile, setProfile] = useState(null);
@@ -50,10 +56,10 @@ export default function ResultScreen({
         rankTitle = "Grand Maître du Niger";
         rankSubtitle = "Performance légendaire digne des plus grands sages !";
     } else if (ratio >= 0.7) {
-        rankTitle = "Savant du Fleuve";
+        rankTitle = "Savant du Sahel";
         rankSubtitle = "Une maîtrise impressionnante de la culture nigérienne !";
     } else if (ratio >= 0.5) {
-        rankTitle = "Explorateur Aguerri";
+        rankTitle = "Explorateur du Sahel";
         rankSubtitle = "Très bon score ! Encore un effort pour le sans-faute.";
     }
 
@@ -137,32 +143,24 @@ export default function ResultScreen({
                                 Record
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-sahelnight">
-                                {profile?.best_score || 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                                {highScore || 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
                             </span>
                         </div>
                     </div>
 
-                    {gotBonus ? (
-                        <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.25 }}
-                            className="mb-4 min-h-16 px-4 rounded-2xl bg-qn-oasis-dark text-white flex items-center gap-3 shadow-[0_5px_0_#065F46]"
-                        >
-                            <div className="w-9 h-9 shrink-0 rounded-xl bg-qn-sungold text-qn-sahelnight flex items-center justify-center">
-                                <Sparkles size={20} fill="currentColor" />
-                            </div>
-                            <div className="text-left">
-                                <p className="text-[10px] sm:text-xs font-black uppercase">Bonus +2 points</p>
-                                <p className="text-[9px] sm:text-[10px] text-emerald-100">Aucun indice utilisé</p>
-                            </div>
-                        </motion.div>
-                    ) : (
-                        <div className="mb-4 min-h-16 px-4 rounded-2xl bg-slate-100 text-slate-500 flex items-center gap-3">
-                            <CheckCircle size={20} />
-                            <p className="text-[10px] sm:text-xs font-black uppercase">Partie terminée</p>
-                        </div>
-                    )}
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-4 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Tes bonus EXP</p>
+                        {[
+                            ['Participation', 5],
+                            ['Aucun indice utilisé', noHintBonus],
+                            ['Série de bonnes réponses', streakBonus],
+                            ['Plus de 5 bonnes réponses', moreThanFiveBonus],
+                            ['Parfait sans indice', perfectBonus],
+                        ].map(([label, value]) => (
+                            <div key={label} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"><span>{label}</span><b className="text-qn-oasis">+{value} EXP</b></div>
+                        ))}
+                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+{totalExperience} EXP</b></div>
+                    </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[1.15fr_1fr] gap-3">
                         <button
