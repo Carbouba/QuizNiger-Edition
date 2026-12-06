@@ -13,8 +13,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 from datetime import timedelta
 import os
-from django.core.exceptions import ImproperlyConfigured
+
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,7 +29,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 
 DEBUG = os.environ.get('DJANGO_DEBUG', 'true').lower() == 'true'
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+FRONTEND_URL = os.environ.get('FRONTEND_URL', '').rstrip('/')
+if not FRONTEND_URL:
+    if not DEBUG:
+        raise ImproperlyConfigured('FRONTEND_URL is required when DEBUG is disabled.')
+    FRONTEND_URL = 'http://localhost:5173'
+
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY is required when DEBUG is disabled.')
@@ -87,24 +94,34 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True
 }
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://192.168.56.1:5173",
-] + [
+cors_origins = [
     origin.strip()
     for origin in os.environ.get('DJANGO_CORS_ALLOWED_ORIGINS', '').split(',')
     if origin.strip()
 ]
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://192.168.56.1:5173",
-] + [
+csrf_origins = [
     origin.strip()
     for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+
+if not DEBUG:
+    if not cors_origins:
+        cors_origins = [FRONTEND_URL]
+    if not csrf_origins:
+        csrf_origins = [FRONTEND_URL]
+
+CORS_ALLOWED_ORIGINS = (
+    ["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.56.1:5173"]
+    if DEBUG
+    else []
+) + cors_origins
+
+CSRF_TRUSTED_ORIGINS = (
+    ["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.56.1:5173"]
+    if DEBUG
+    else []
+) + csrf_origins
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -140,24 +157,28 @@ WSGI_APPLICATION = 'backend_api.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.environ.get('DB_ENGINE', 'sqlite').lower() == 'postgresql':
+database_url = os.environ.get('DATABASE_URL', '').strip()
+
+if database_url:
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', ''),
-            'USER': os.environ.get('DB_USER', ''),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ.get('DB_HOST', 'localhost'),
-            'PORT': os.environ.get('DB_PORT', '5432'),
-        }
+        'default': dj_database_url.parse(
+            database_url,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=not DEBUG,
+        )
     }
-else:
+elif DEBUG:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+else:
+    raise ImproperlyConfigured(
+        'DATABASE_URL is required when DEBUG is disabled.'
+    )
 
 
 # Password validation
@@ -201,14 +222,29 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Console mail is the safe local default; production SMTP credentials come from env.
+# Local development uses the console; production must use a real SMTP provider.
 EMAIL_BACKEND = os.environ.get(
     'EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend',
+    'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
 )
-EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip()
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@quizniger.local')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@quizniger.local').strip()
+
+if not DEBUG:
+    missing_email_settings = [
+        name
+        for name, value in (
+            ('EMAIL_HOST', EMAIL_HOST),
+            ('EMAIL_HOST_USER', EMAIL_HOST_USER),
+            ('EMAIL_HOST_PASSWORD', EMAIL_HOST_PASSWORD),
+        )
+        if not value
+    ]
+    if missing_email_settings:
+        raise ImproperlyConfigured(
+            'Missing production email settings: ' + ', '.join(missing_email_settings)
+        )

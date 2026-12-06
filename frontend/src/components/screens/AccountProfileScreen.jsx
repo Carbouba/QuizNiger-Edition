@@ -1,13 +1,15 @@
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CheckCircle, DeleteIcon, Recycle, RecycleIcon, Trophy, User, Users} from 'lucide-react';
+import {CheckCircle, Trophy, User, Users} from 'lucide-react';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
-import {getAccessToken} from '../../services/auth.js';
-import {getOwnProfile, listGameHistory} from '../../services/social.js';
+import {
+    deleteAccount as deleteAccountRequest,
+    getOwnProfile,
+    listGameHistory,
+    resetAccountProgress,
+} from '../../services/social.js';
 import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
-import {easeIn} from "motion";
-import QuitGameModal from "../ui/QuitGameModal.jsx";
 import AccountActionModal from "../ui/AccountActionModal.jsx";
 
 
@@ -16,8 +18,7 @@ const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissala
 
 export default function AccountProfileScreen() {
     const {playError, playButtonClick} = useQuizGame();
-    const {highScore} = useQuizGame();
-    const {user, isAuthenticated, updateUser, signOut} = useAuth()
+    const {user, isAuthenticated, updateUser, signOut, refreshUser} = useAuth()
     const [profile, setProfile] = useState(null);
     const [history, setHistory] = useState([]);
     const [form, setForm] = useState({full_name: '', avatar: '', country: '', bio: ''});
@@ -89,32 +90,25 @@ export default function AccountProfileScreen() {
     }
 
     const resetScore = async () => {
-        // if (!window.confirm('Réinitialiser définitivement ton score, ton niveau et ton expérience ?')) return;
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/v1/me/reset/`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}`}
-            });
-            if (!response.ok) throw new Error('Réinitialisation impossible.');
-            setNotice('Progression réinitialisée.');
-            setProfile((current) => current ? {...current, level: 1, current_exp: 0, best_score: 0} : current);
+            const result = await resetAccountProgress();
+            setNotice(result.detail || 'Progression réinitialisée.');
+            setProfile((current) => current ? {
+                ...current, level: result.level, current_exp: result.current_exp, target_exp: 100, best_score: 0,
+            } : current);
+            await refreshUser();
         } catch (requestError) {
-            setError(requestError.message);
+            setError(requestError.response?.data?.detail || requestError.message || 'Réinitialisation impossible.');
         }
     };
 
     const deleteAccount = async () => {
-        // if (!window.confirm('Supprimer définitivement ton compte QuizNiger ? Cette action est irréversible.')) return;
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/v1/me/delete/`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}`}
-            });
-            if (!response.ok) throw new Error('Suppression impossible.');
+            await deleteAccountRequest();
             signOut();
             window.location.assign('/');
         } catch (requestError) {
-            setError(requestError.message);
+            setError(requestError.response?.data?.detail || requestError.message || 'Suppression impossible.');
         }
     };
 

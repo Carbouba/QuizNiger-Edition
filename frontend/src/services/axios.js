@@ -34,7 +34,7 @@ api.interceptors.response.use(
                     ).finally(() => { refreshPromise = null; });
                 }
                 const {data} = await refreshPromise;
-                setTokens(data.access, refresh);
+                setTokens(data.access, data.refresh || refresh);
                 originalRequest.headers.Authorization = `Bearer ${data.access}`;
                 return api(originalRequest);
             } catch (refreshError) {

@@ -91,3 +91,13 @@ export async function listGameHistory() {
     const {data} = await api.get('games/history/');
     return data.results || data;
 }
+
+export async function resetAccountProgress() {
+    const {data} = await api.post('me/reset/');
+    return data;
+}
+
+export async function deleteAccount() {
+    const {data} = await api.post('me/delete/');
+    return data;
+}

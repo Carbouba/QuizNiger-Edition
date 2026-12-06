@@ -31,15 +31,11 @@ export function AuthProvider({ children }) {
             try {
                 await refreshUser();
             } catch (error) {
-                const status = error.response?.status;
-                if (status === 401) {
-                    // L'intercepteur tente déjà le refresh. S'il échoue réellement,
-                    // il supprime les jetons via logoutRequest().
+                if (error.response?.status === 401 && !localStorage.getItem("refresh_token")) {
                     setUser(null);
-                } else {
-                    // Une coupure réseau ou une indisponibilité temporaire ne
-                    // doit pas effacer une session valide.
-                    setUser(null);
+                } else if (!error.response) {
+                    // Le navigateur peut revenir sans réseau : conserve les jetons
+                    // et le contexte, sans prétendre que la session a expiré.
                 }
             } finally {
                 setLoading(false);
@@ -47,6 +43,37 @@ export function AuthProvider({ children }) {
         }
 
         initializeAuth();
+
+        const handleLoggedOut = () => {
+            setUser(null);
+            setLoading(false);
+        };
+
+        const handleStorage = (event) => {
+            if (event.key === "access_token" || event.key === "refresh_token") {
+                if (!event.newValue) {
+                    setUser(null);
+                } else {
+                    initializeAuth();
+                }
+            }
+        };
+
+        const handleVisibility = () => {
+            if (document.visibilityState === "visible" && localStorage.getItem("access_token") && !user) {
+                initializeAuth();
+            }
+        };
+
+        window.addEventListener("quiz-auth-logged-out", handleLoggedOut);
+        window.addEventListener("storage", handleStorage);
+        document.addEventListener("visibilitychange", handleVisibility);
+
+        return () => {
+            window.removeEventListener("quiz-auth-logged-out", handleLoggedOut);
+            window.removeEventListener("storage", handleStorage);
+            document.removeEventListener("visibilitychange", handleVisibility);
+        };
     }, []);
 
     async function signIn(email, password) {
