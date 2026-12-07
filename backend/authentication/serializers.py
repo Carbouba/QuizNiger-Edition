@@ -46,30 +46,36 @@ class RegistrationSerializer(serializers.Serializer):
             token = signing.dumps(user.pk, salt="authentication.email-verification")
             query = urlencode({"email": user.email, "token": token})
             verification_url = f"{settings.FRONTEND_URL}/verify-email?{query}"
-            message = (
-                "Bienvenue sur QuizNiger !\n\n"
-                "Clique sur le lien suivant pour vérifier ton adresse e-mail :\n"
-                "Ce lien expire dans 24 heures.\n"
-                f"{verification_url}"
-            )
-            html_message = (
-                "<div style='font-family:Arial,sans-serif;color:#0f172a'>"
-                "<h2>Bienvenue sur QuizNiger !</h2>"
-                "<p>Confirme ton adresse e-mail pour accéder à toutes les fonctions sociales.</p>"
-                f"<p><a href='{verification_url}' style='display:inline-block;padding:12px 18px;"
-                "background:#047857;color:#ffffff;text-decoration:none;border-radius:10px'>"
-                "Vérifier mon adresse e-mail</a></p>"
-                "<p style='font-size:12px;color:#64748b'>Ce lien expire dans 24 heures.</p>"
-                "</div>"
-            )
-            send_mail(
-                subject="Vérifie ton adresse e-mail - QuizNiger",
-                message=message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
-                html_message=html_message,
-            )
+            # message = (
+            #     "Bienvenue sur QuizNiger !\n\n"
+            #     "Clique sur le lien suivant pour vérifier ton adresse e-mail :\n"
+            #     "Ce lien expire dans 24 heures.\n"
+            #     f"{verification_url}"
+            # )
+            # html_message = (
+            #     "<div style='font-family:Arial,sans-serif;color:#0f172a'>"
+            #     "<h2>Bienvenue sur QuizNiger !</h2>"
+            #     "<p>Confirme ton adresse e-mail pour accéder à toutes les fonctions sociales.</p>"
+            #     f"<p><a href='{verification_url}' style='display:inline-block;padding:12px 18px;"
+            #     "background:#047857;color:#ffffff;text-decoration:none;border-radius:10px'>"
+            #     "Vérifier mon adresse e-mail</a></p>"
+            #     "<p style='font-size:12px;color:#64748b'>Ce lien expire dans 24 heures.</p>"
+            #     "</div>"
+            # )
+        #     send_mail(
+        #         subject="Vérifie ton adresse e-mail - QuizNiger",
+        #         message=message,
+        #         from_email=settings.DEFAULT_FROM_EMAIL,
+        #         recipient_list=[user.email],
+        #         fail_silently=False,
+        #         html_message=html_message,
+        #     )
+        # return user
+        send_verification_email(
+            recipient_email=user.email,
+            recipient_name=full_name,
+            verification_url=verification_url
+        )
         return user
 
 
