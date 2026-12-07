@@ -131,6 +131,13 @@ export default function AccountProfileScreen() {
         }
     };
 
+    useEffect(() => {
+        setTimeout(() => {
+            setNotice('')
+            setError('')
+        }, 3000);
+    }, [notice, error])
+
     const handleSave = async (event) => {
         event.preventDefault();
         setError('');
@@ -293,8 +300,20 @@ export default function AccountProfileScreen() {
                             </div>
                         </article>
 
+                          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+                                <div className="mb-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+                                    <button type="button" onClick={() => setActiveTab('informations')}
+                                            className={`rounded-lg px-3 py-2 text-xs font-bold transition-all ${activeTab === 'informations' ? 'bg-white shadow' : ''}`}>Informations
+                                    </button>
+                                    <button type="button" onClick={() => setActiveTab('parametres')}
+                                            className={`rounded-lg px-3 py-2 text-xs font-bold  transition-all ${activeTab === 'parametres' ? 'bg-emerald-600 text-white shadow' : ''}`}>Paramètres du compte
+                                    </button>
+                                </div>
+                            </div>
+
                         {activeTab === 'informations' ? <>
                             {isAuthenticated && profile ? (
+                                <>
                                 <form onSubmit={handleSave}
                                       className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                                     <h2 className="font-display text-xl font-bold">Modifier mes informations</h2>
@@ -381,6 +400,7 @@ export default function AccountProfileScreen() {
                                         {/*</div>*/}
                                     </div>
                                     <div className="flex  items-center gap-3 mt-3">
+
                                         <div
                                             className="w-24 h-24 rounded-full shrink-0  overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-sm">
                                             {previewUrl ? (
@@ -434,6 +454,7 @@ export default function AccountProfileScreen() {
                                         {saving ? 'Enregistrement…' : 'Enregistrer'}
                                     </button>
                                 </form>
+                                </>
                             ) : (
                                 <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                                     <p className="text-sm text-slate-600">Ton profil invité est enregistré sur cet
@@ -444,7 +465,9 @@ export default function AccountProfileScreen() {
                                 </div>
                             )}
                         </> : <>
+
                             <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-s">
+
                                 <p className="text-xs font-black uppercase tracking-widest text-qn-coral">ZONE
                                     SENSIBLE</p>
                                 <div
@@ -483,16 +506,7 @@ export default function AccountProfileScreen() {
 
                     {isAuthenticated && profile && (
                         <aside className="h-fit space-y-4">
-                            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                                <div className="mb-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-                                    <button type="button" onClick={() => setActiveTab('informations')}
-                                            className={`rounded-lg px-3 py-2 text-xs font-bold ${activeTab === 'informations' ? 'bg-white shadow' : ''}`}>Informations
-                                    </button>
-                                    <button type="button" onClick={() => setActiveTab('parametres')}
-                                            className={`rounded-lg px-3 py-2 text-xs font-bold ${activeTab === 'parametres' ? 'bg-emerald-600 text-white shadow' : ''}`}>Paramètres
-                                    </button>
-                                </div>
-                            </div>
+
                             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
                                 <h2 className="mb-4 font-display text-lg font-bold">Parties récentes</h2>
                                 <div className="space-y-3">
