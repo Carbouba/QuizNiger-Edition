@@ -21,7 +21,7 @@ def send_verification_email(recipient_email, recipient_name, verification_url):
     from_email = (
         getattr(settings, "DEFAULT_FROM_EMAIL", "")
         or os.environ.get("DEFAULT_FROM_EMAIL", "")
-        or "noreply@quizniger.local"
+        or "saniboubacar1992@gmail.com"
     ).strip()
 
     # Si nous sommes en local et qu'aucune clé Brevo n'est fournie, affichage dans le terminal
