@@ -11,11 +11,12 @@ def send_verification_email(recipient_email, recipient_name, verification_url):
     Envoie un e-mail de confirmation d'adresse via l'API REST HTTPS de Brevo (Port 443).
     Ce port n'est jamais bloqué par Render, contrairement au port SMTP 587.
     """
-    api_key = (
-        getattr(settings, "BREVO_API_KEY", "")
-        or os.environ.get("BREVO_API_KEY", "")
-        or os.environ.get("EMAIL_HOST_PASSWORD", "")
-    ).strip()
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    # api_key = (
+    #     getattr(settings, "BREVO_API_KEY", "")
+    #     or os.environ.get("BREVO_API_KEY", "")
+    #     or os.environ.get("BREVO_API_KEY", "")
+    # ).strip()
 
     from_email = (
         getattr(settings, "DEFAULT_FROM_EMAIL", "")
