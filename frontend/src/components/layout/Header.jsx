@@ -44,7 +44,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
 
 
     return (
-            <header className="sticky top-0 z-40 w-full bg-white/75 backdrop-blur-xs border-b border-slate-200/80 transition-all">
+            <header className="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-xs border-b border-slate-200/80 transition-all">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
 
                 {/* 1. Logo */}
