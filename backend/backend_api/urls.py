@@ -19,9 +19,11 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import path, include
 
+from api.views import accueil
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', accueil, name='accueil'),
     path('api/v1/', include('api.urls')),
 ]
 

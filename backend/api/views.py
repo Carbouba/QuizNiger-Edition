@@ -1,6 +1,7 @@
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.http import JsonResponse
 
 from .game_services import (
     get_game_for_request,
@@ -10,6 +11,9 @@ from .game_services import (
 )
 from .serializers import GameActionSerializer, GameAnswerSerializer
 
+
+def accueil(request):
+    return JsonResponse({"status": "ok", "message": "QuizNiger Backend is running"})
 
 class GameStartView(APIView):
     """Démarre une partie et renvoie la première question sans sa réponse."""
