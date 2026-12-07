@@ -17,6 +17,8 @@ import os
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
+from jazzmin.settings import Settings
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -62,6 +64,7 @@ if not DEBUG:
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -96,6 +99,9 @@ SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True
 }
+
+# JAZZMIN
+JAZZMIN_SETTINGS = Settings(site_title="Library Admin", site_logo="books/img/logo.png", show_ui_builder=True)
 
 cors_origins = [
     origin.strip()
