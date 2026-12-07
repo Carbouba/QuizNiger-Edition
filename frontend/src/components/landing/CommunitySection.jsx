@@ -67,58 +67,57 @@ export default function CommunitySection() {
                 </div>
 
                 {/* Grille des témoignages */}
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch mb-20">
-                    {testimonials.map((t, idx) => (
-                        <div
+                    {reviews.slice(0, 3).map((t, idx) => {
+                        const isFeatured = idx + 1 === 2
+                        return (
+                            <div
                             key={idx}
                             className={`p-8 rounded-3xl flex flex-col justify-between transition-all duration-300 relative ${
-                                t.isFeatured
+                                isFeatured
                                     ? "bg-qn-sahelnight text-white shadow-2xl md:-translate-y-3 border-2 border-slate-700"
                                     : "bg-slate-50 border border-slate-200/80 text-slate-800 hover:shadow-lg"
                             }`}
                         >
                             <div>
                                 <div className="flex items-center gap-1 text-amber-400 mb-6">
-                                    {[...Array(t.stars)].map((_, i) => (
+                                    {[...Array(t.rating)].map((_, i) => (
                                         <Star key={i} size={16} fill="currentColor" />
                                     ))}
-                                    {t.isFeatured && (
-                                        <span className="ml-auto flex items-center gap-1 text-qn-sungold text-xs font-bold uppercase tracking-wider">
-                                            <Sparkles size={14} /> Coup de cœur
-                                        </span>
-                                    )}
+                                    {/*{t.isFeatured && (*/}
+                                    {/*    <span className="ml-auto flex items-center gap-1 text-qn-sungold text-xs font-bold uppercase tracking-wider">*/}
+                                    {/*        <Sparkles size={14} /> Coup de cœur*/}
+                                    {/*    </span>*/}
+                                    {/*)}*/}
                                 </div>
 
-                                <p className={`text-sm sm:text-base leading-relaxed mb-8 ${t.isFeatured ? 'text-slate-200' : 'text-slate-700'}`}>
-                                    {t.text}
+                                <p className={`text-sm sm:text-base leading-relaxed mb-8 ${isFeatured ? 'text-slate-200' : 'text-slate-700'}`}>
+                                    {t.content}
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-3 pt-4 border-t border-slate-200/20">
-                                <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm border-2 ${
-                                    t.isFeatured ? 'border-qn-oasis bg-slate-800 text-white' : 'border-qn-terracotta bg-orange-100 text-qn-terracotta'
-                                }`}>
-                                    <img
-                                        src={`/characters/avatars/${t.avatar}.svg`}
-                                        alt={t.author}
-                                        className="w-full h-full rounded-full object-cover"
-                                        onError={(e) => {
+                                <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm border-2`}>
+                                       {t?.profil_picture
+                                        ? <img src={t?.profil_picture} alt="" className="h-full w-full rounded-full object-cover"   onError={(e) => {
                                             e.currentTarget.style.display = 'none';
-                                        }}
-                                    />
-                                    <span>{t.initials}</span>
+                                        }}/>
+                                        : <span className="font-display text-2xl font-bold text-qn-terracotta">{(t?.username || t?.username || 'QN').slice(0, 2).toUpperCase()}</span>}
                                 </div>
-                                <div>
-                                    <h4 className="font-display font-bold text-sm leading-tight">
-                                        {t.author}
+                                <div className="flex flex-col justify-start">
+                                    <span>{t.username}</span>
+                                    <h4 className="font-display font-bold text-sm leading-tight -mt-0.5">
+                                        @{t.username}
                                     </h4>
-                                    <span className={`text-xs ${t.isFeatured ? 'text-slate-400' : 'text-slate-500'}`}>
+                                    <span className={`text-xs ${isFeatured ? 'text-slate-400' : 'text-slate-500'}`}>
                                         {t.location}
                                     </span>
                                 </div>
                             </div>
                         </div>
-                    ))}
+                        )
+                    })}
                 </div>
 
                 {/* Bannière de statistiques communautaires */}
