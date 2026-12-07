@@ -1,5 +1,8 @@
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Max, Q, Value, DecimalField
 from rest_framework import serializers
+
+from django.db.models.functions import Coalesce
+from decimal import Decimal
 
 from authentication.models import Profile
 from .models import (
@@ -120,13 +123,13 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             )
         return attrs
 
-    def validate_country(self, value):
-        country = value.strip().upper()
-        if country and (len(country) != 2 or not country.isalpha()):
-            raise serializers.ValidationError(
-                "Utilise un code pays à deux lettres, par exemple NE."
-            )
-        return country
+    # def validate_country(self, value):
+    #     country = value.strip().upper()
+    #     if country and (len(country) != 2 or not country.isalpha()):
+    #         raise serializers.ValidationError(
+    #             "Utilise un code pays à deux lettres, par exemple NE."
+    #         )
+    #     return country
 
     def validate_profile_picture(self, image):
         max_size = 5 * 1024 * 1024
@@ -294,10 +297,12 @@ class ReviewSerializer(serializers.ModelSerializer):
     """Crée un avis pour le profil connecté et expose son auteur en lecture."""
 
     username = serializers.CharField(source="profile.user.username", read_only=True)
+    location = serializers.CharField(source="profile.country", read_only=True)
+    profil_picture = serializers.ImageField(source="profile.profile_picture", read_only=True)
 
     class Meta:
         model = Review
-        fields = ("id", "username", "content", "rating", "created_at")
+        fields = ("id", "username", "content", "rating", "created_at", "location", "profil_picture")
         read_only_fields = ("id", "username", "created_at")
 
 
@@ -328,9 +333,13 @@ class NotificationSerializer(serializers.ModelSerializer):
 def leaderboard_queryset(*, country=None, profile_ids=None):
     """Classe les profils par meilleur score complété, avec identifiant comme départage."""
     profiles = Profile.objects.select_related("user").annotate(
-        best_score=Max(
-            "user__games__score",
-            filter=Q(user__games__is_completed=True),
+        best_score=Coalesce(
+            Max(
+                "user__games__score",
+                filter=Q(user__games__is_completed=True),
+            ),
+            Value(Decimal("0.0")),  # Si pas de partie, le score vaut 0 (et plus jamais NULL !)
+            output_field=DecimalField()
         ),
         total_play_count=Count(
             "user__games",

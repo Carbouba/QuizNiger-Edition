@@ -335,11 +335,11 @@ export default function AccountProfileScreen() {
                                         </select>
                                     </label>
                                     <label className="block text-sm font-bold text-slate-700">
-                                        Pays (code à deux lettres)
+                                        Pays
                                         <input value={form.country} onChange={(event) => setForm({
                                             ...form,
-                                            country: event.target.value.toUpperCase().slice(0, 2)
-                                        })} maxLength={2} placeholder="NE"
+                                            country: event.target.value
+                                        })}  placeholder="Niger"
                                                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"/>
                                     </label>
                                     <label className="block text-sm font-bold text-slate-700">

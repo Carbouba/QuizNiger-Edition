@@ -1,7 +1,7 @@
 import {Play, Sparkles, Star, Users} from 'lucide-react';
 import {Link} from "react-router-dom";
 import {useEffect, useState} from "react";
-import {listLeaderboard} from "../../services/social.js";
+import {listLeaderboard, listReviews} from "../../services/social.js";
 
 export default function CommunitySection() {
     const testimonials = [
@@ -40,6 +40,17 @@ export default function CommunitySection() {
         { value: "4,9 / 5", label: "Note des joueurs" },
         { value: "3 min", label: "Durée moyenne" }
     ];
+
+    const [reviews, setReviews] = useState([]);
+
+    useEffect(() => {
+        const loadReviews = async () => {
+              const data = await listReviews();
+              console.log("reviews :", data);
+              setReviews(data);
+        }
+        loadReviews()
+    }, []);
 
     return (
         <section id="communaute" className="py-20 bg-white border-t border-slate-200/80">
