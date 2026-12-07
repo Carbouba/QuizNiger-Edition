@@ -195,7 +195,7 @@ export default function AccountProfileScreen() {
     const displayedScore = isAuthenticated ? profile?.best_score || 0 : 0;
 
     return (
-        <section className="w-full max-w-4xl mx-auto px-4 py-8">
+        <section className="w-full max-w-4xl mx-auto px-3 sm:px-4 py-8 overflow-x-hidden">
             <header className="mb-6">
                 <p className="text-xs font-black uppercase tracking-widest text-qn-terracotta">Mon espace</p>
                 <h1 className="mt-1 font-display text-3xl font-bold text-slate-900">Mon profil</h1>
@@ -229,7 +229,7 @@ export default function AccountProfileScreen() {
                                     {/*    </span>*/}
                                 </div>
                                 <div className="min-w-0">
-                                    <h2 className="truncate font-display text-2xl font-bold text-slate-900">{profile?.full_name || user?.full_name || 'Joueur QuizNiger'}</h2>
+                                    <h2 className=" font-display text-2xl font-bold text-slate-900">{profile?.full_name || user?.full_name || 'Joueur QuizNiger'}</h2>
                                     <p className="text-sm font-bold text-qn-terracotta">@{profile?.username || user?.user_name || 'joueur'}</p>
                                     <p className={`text-xs font-semibold flex gap-2 items-cente text-slate-500 mt-1.5`}>
                                         <span
@@ -237,7 +237,7 @@ export default function AccountProfileScreen() {
                                     </p>
                                     {isAuthenticated && profile && (
                                         <div className={` flex gap-2 items-center mt-2`}>
-                                            <p className={`text-xs font-semibold flex gap-2 items-cente px-3 py-2 rounded-full ${profile?.email_verified ? 'text-emerald-700 bg-emerald-100 ' : 'text-amber-700 bg-amber-100'}`}>
+                                            <p className={`text-xs font-semibold flex items-center gap-2 px-3 py-2 rounded-full break-words ${profile?.email_verified ? 'text-emerald-700 bg-emerald-100 ' : 'text-amber-700 bg-amber-100'}`}>
                                                 <CheckCircle size={12}/>
                                                 {profile?.email_verified ? 'Adresse e-mail vérifiée' : 'Adresse e-mail à vérifier'}
                                             </p>
@@ -247,7 +247,7 @@ export default function AccountProfileScreen() {
                                     )}
                                 </div>
                             </div>
-                            <div className="mt-6 grid grid-cols-3 gap-3">
+                            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="rounded-2xl bg-amber-50 p-4">
                                     <Trophy size={18} className="mb-2 text-amber-600"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Meilleur
@@ -267,7 +267,7 @@ export default function AccountProfileScreen() {
                             </div>
                             {isAuthenticated && (
                                 <div className="mt-4">
-                                    <div className="mb-1 flex justify-between text-xs font-semibold text-slate-600">
+                                    <div className="mb-1 flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-600">
                                         <span>Expérience</span><span>{profile?.current_exp} / {profile?.target_exp} EXP</span>
                                     </div>
                                     <div className="h-2 overflow-hidden rounded-full bg-slate-100">
@@ -277,17 +277,18 @@ export default function AccountProfileScreen() {
                                             transition={{type: "spring", bounce: 0, duration: 0.4}}
                                             className="h-full rounded-full bg-qn-oasis"/>
                                     </div>
-                                    <p className="mt-2 text-xs text-slate-500">{profile?.total_play} parties terminées
-                                        · {profile?.first_try_win} partie(s) parfaite(s)</p>
+                                   <p className="mt-2 text-xs text-slate-500 break-words">
+  {profile?.total_play} parties terminées · {profile?.first_try_win} partie(s) parfaite(s)
+</p>
                                 </div>
                             )}
-                            <div className="flex items-center gap-2 mt-5">
+                            <div className="flex flex-wrap items-center gap-2 mt-5">
                                 <Link to="/communaute"
-                                      className="btn btn-3d-green  inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800">
+                                      className="btn btn-3d-green  inline-flex w-full sm:w-auto justify-center  items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800">
                                     <Users size={16}/> Explorer la communauté
                                 </Link>
                                 <Link to={`/u/${user?.username}`}
-                                      className="btn btn-3d-white rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold">Voir
+                                      className="btn btn-3d-white w-full sm:w-auto text-center rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold">Voir
                                     le profil public</Link>
                             </div>
                         </article>
