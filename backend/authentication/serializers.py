@@ -6,6 +6,7 @@ from django.core import signing
 from django.core.mail import send_mail
 from django.conf import settings
 from urllib.parse import urlencode
+from authentication.email_verification import send_verification_email
 
 
 class UserSerializer(serializers.ModelSerializer):
