@@ -77,7 +77,7 @@ export default function HeroSection({ onPlayClick }) {
 
                             <a
                                 href="#comment-jouer"
-                                className="px-6 py-3.5 rounded-2xl text-slate-700 hover:text-slate-900 font-bold text-sm flex items-center gap-2 hover:bg-white/80 transition-all cursor-pointer"
+                                className="btn-3d-white px-6 py-3.5 rounded-2xl text-slate-700 hover:text-slate-900 font-bold text-sm flex items-center gap-2 hover:bg-white/80 transition-all cursor-pointer"
                             >
                                 <span>Voir comment ça marche</span>
                                 <ArrowRight size={16} className="text-qn-terracotta" />

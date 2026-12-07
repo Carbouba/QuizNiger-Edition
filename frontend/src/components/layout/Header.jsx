@@ -171,7 +171,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                     {toggleSound && (
                         <button
                             onClick={toggleSound}
-                            className="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors shadow-2xs cursor-pointer"
+                            className="w-10 h-10 rounded-xl border border-slate-200 btn-3d-white bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors shadow-2xs cursor-pointer"
                             title={isMuted ? "Activer le son" : "Couper le son"}
                             aria-label={isMuted ? "Activer le son" : "Couper le son"}
                         >
