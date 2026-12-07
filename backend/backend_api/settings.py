@@ -100,8 +100,66 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True
 }
 
-# JAZZMIN
-JAZZMIN_SETTINGS = Settings(site_title="Library Admin", site_logo="books/img/logo.png", show_ui_builder=True)
+# ==========================================
+# CONFIGURATION JAZZMIN - QUIZNIGER ÉDITION
+# ==========================================
+
+JAZZMIN_SETTINGS = {
+    # Titre et marque
+    "site_title": "QuizNiger Admin",
+    "site_header": "QuizNiger Édition",
+    "site_brand": "🇳🇪 QuizNiger",
+    "welcome_sign": "Tableau de bord QuizNiger Édition",
+    "copyright": "QuizNiger Édition",
+
+    # Recherche rapide (cherche parmi les profils, les questions et les équipes)
+    "search_model": [
+        "authentication.profile",
+        "api.question",
+        "api.team"
+    ],
+
+    # Liens rapides dans la barre supérieure
+    "topmenu_links": [
+        {"name": "Accueil", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"name": "Documentation API", "url": "/api/", "new_window": True},
+    ],
+
+    # Menu utilisateur en haut à droite
+    "usermenu_links": [
+        {"model": "authentication.profile"},
+    ],
+
+    # Menu latéral (Sidebar)
+    "show_sidebar": True,
+    "navigation_expanded": True,
+
+    # Ordre d'affichage des applications dans le menu latéral
+    "order_with_respect_to": ["authentication", "api", "auth"],
+
+    # Icônes précises pour chacune de vos deux applications (FontAwesome)
+    "icons": {
+        # App 1 : Authentification & Profils des joueurs
+        "authentication": "fas fa-user-shield",
+        "authentication.user": "fas fa-user-lock",
+        "authentication.profile": "fas fa-id-card",
+
+        # App 2 : Moteur de Quiz & Données du jeu
+        "api": "fas fa-gamepad",
+        "api.category": "fas fa-tags",
+        "api.question": "fas fa-question-circle",
+        "api.game": "fas fa-trophy",
+        "api.team": "fas fa-shield-alt",
+        "api.teammembership": "fas fa-user-plus",
+        "api.friendship": "fas fa-user-friends",
+        "api.notification": "fas fa-bell",
+        "api.review": "fas fa-star",
+    },
+
+    # Icônes génériques de secours
+    "default_icon_parents": "fas fa-folder",
+    "default_icon_children": "fas fa-circle",
+}
 
 cors_origins = [
     origin.strip()
