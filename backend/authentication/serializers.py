@@ -6,7 +6,7 @@ from django.core import signing
 from django.core.mail import send_mail
 from django.conf import settings
 from urllib.parse import urlencode
-from authentication import email_service
+from .email_service import send_verification_email
 
 
 
