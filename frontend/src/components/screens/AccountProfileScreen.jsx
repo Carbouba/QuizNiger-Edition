@@ -1,12 +1,13 @@
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CheckCircle, Trophy, User, Users} from 'lucide-react';
+import {CheckCircle, Trophy, Upload, User, Users} from 'lucide-react';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {
     deleteAccount as deleteAccountRequest,
     getOwnProfile,
     listGameHistory,
     resetAccountProgress,
+    uploadOwnProfilePicture,
 } from '../../services/social.js';
 import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
@@ -14,6 +15,18 @@ import AccountActionModal from "../ui/AccountActionModal.jsx";
 
 
 const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissalat', 'fati', 'boubacar', 'khadija', 'ali'];
+const AVAILABLE_PROFIL_AVATARS = [
+    {slug: "issoufou", name: "Issoufou"},
+    {slug: "hadiza", name: "Hadiza"},
+    {slug: "amastan", name: "Amastan"},
+    {slug: "aissata", name: "Aïssata"},
+    {slug: "oumarou", name: "Oumarou"},
+    {slug: "tissalat", name: "Tissalat"},
+    {slug: "fati", name: "Fati"},
+    {slug: "boubacar", name: "Boubacar"},
+    {slug: "khadija", name: "Khadija"},
+    {slug: "ali", name: "Ali"}
+];
 
 
 export default function AccountProfileScreen() {
@@ -29,6 +42,13 @@ export default function AccountProfileScreen() {
     const [activeTab, setActiveTab] = useState('informations');
     const [accountActionModalOpen, setAccountActionModalOpen] = useState(false);
     const [action, setAction] = useState('');
+    const [uploadingPicture, setUploadingPicture] = useState(false);
+    const [previewUrl, setPreviewUrl] = useState(null);
+    const [profilePicture, setProfilePicture] = useState(null);
+    const [showAllAvatars, setShowAllAvatars] = useState(false);
+    const [selectedAvatar, setSelectedAvatar] = useState("issoufou");
+
+    const visibleAvatars = showAllAvatars ? AVAILABLE_PROFIL_AVATARS : AVAILABLE_PROFIL_AVATARS.slice(0, 4);
 
     useEffect(() => {
         if (!isAuthenticated) return undefined;
@@ -61,6 +81,55 @@ export default function AccountProfileScreen() {
             active = false;
         };
     }, [isAuthenticated]);
+
+    const handleProfilePictureChange = async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setError('');
+        setNotice('');
+        setUploadingPicture(true);
+
+        if (!file.type.startsWith('image/')) {
+            setError('Veuillez sélectionner un fichier image valide (JPG, PNG, WebP).');
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("L'image ne doit pas dépasser 5 Mo.");
+            return;
+        }
+
+        // Pour l'affichage en direct
+        setPreviewUrl(URL.createObjectURL(file))
+
+        const reader = new FileReader()
+        reader.onload = () => {
+            setError('');
+        };
+        reader.readAsDataURL(file)
+
+        try {
+            const updated = await uploadOwnProfilePicture(file);
+            setProfile(updated);
+            setForm((current) => ({...current, avatar: updated.avatar || ''}));
+            await refreshUser();
+            setPreviewUrl('')
+            setNotice('Photo de profil mise à jour.');
+           setTimeout(() => setNotice(''), 1000);
+        } catch (requestError) {
+            const data = requestError.response?.data;
+            setError(
+                data?.detail
+                || Object.values(data || {}).flat().find((value) => typeof value === 'string')
+                || requestError.message
+                || 'Upload impossible.'
+            );
+        } finally {
+            setUploadingPicture(false);
+            event.target.value = '';
+        }
+    };
 
     const handleSave = async (event) => {
         event.preventDefault();
@@ -260,6 +329,105 @@ export default function AccountProfileScreen() {
                                                   rows={3}
                                                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"/>
                                     </label>
+                                    {/* Sélecteur d'Avatars culturels */}
+                                    <div className="pt-2 text-left">
+                                        <label
+                                            className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2.5">
+                                            Choisis ton avatar
+                                        </label>
+                                        {/*<div className="flex items-center gap-3 flex-wrap">*/}
+                                        {/*    {visibleAvatars.map((av) => {*/}
+                                        {/*        const isSelected = selectedAvatar === av.slug;*/}
+                                        {/*        return (*/}
+                                        {/*            <button*/}
+                                        {/*                key={av.slug}*/}
+                                        {/*                type="button"*/}
+                                        {/*                onClick={() => {*/}
+                                        {/*                    setSelectedAvatar(av.slug);*/}
+                                        {/*                    if (onBouttonClick) onBouttonClick();*/}
+                                        {/*                }}*/}
+                                        {/*                className={`relative w-14 h-14 rounded-2xl p-1 transition-all cursor-pointer border-2 ${*/}
+                                        {/*                    isSelected*/}
+                                        {/*                        ? "border-qn-sungold bg-amber-50 shadow-md scale-105"*/}
+                                        {/*                        : "border-slate-200 bg-slate-50 hover:border-slate-300"*/}
+                                        {/*                }`}*/}
+                                        {/*                title={av.name}*/}
+                                        {/*            >*/}
+                                        {/*                <img*/}
+                                        {/*                    src={`/characters/avatars/${av.slug}.svg`}*/}
+                                        {/*                    alt={av.name}*/}
+                                        {/*                    className="w-full h-full object-cover rounded-xl"*/}
+                                        {/*                />*/}
+                                        {/*                {isSelected && (*/}
+                                        {/*                    <div*/}
+                                        {/*                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-qn-sungold text-white flex items-center justify-center text-[10px] shadow-xs">*/}
+                                        {/*                        ✓*/}
+                                        {/*                    </div>*/}
+                                        {/*                )}*/}
+                                        {/*            </button>*/}
+                                        {/*        );*/}
+
+                                        {/*    })}*/}
+
+                                        {/*    /!* Bouton afficher plus *!/*/}
+                                        {/*    <button*/}
+                                        {/*        type="button"*/}
+                                        {/*        onClick={() => setShowAllAvatars(!showAllAvatars)}*/}
+                                        {/*        className="w-14 h-14 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-bold text-xs flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer"*/}
+                                        {/*    >*/}
+                                        {/*        {showAllAvatars ? "Moins" : "+6"}*/}
+                                        {/*    </button>*/}
+                                        {/*</div>*/}
+                                    </div>
+                                    <div className="flex  items-center gap-3 mt-3">
+                                        <div
+                                            className="w-24 h-24 rounded-full shrink-0  overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-sm">
+                                            {previewUrl ? (
+                                                <img
+                                                    src={previewUrl}
+                                                    alt="Aperçu de l'avatar"
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            ) : (
+                                                /* Placeholder affiché avant la sélection d'un fichier */
+                                                <div
+                                                    className="flex flex-col items-center justify-center text-slate-400 p-1 text-center">
+
+                                                    <span className="text-[10px] mt-1 font-medium">---</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label
+                                                className="flex flex-col items-center justify-center p-1 md:p-3 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-lg
+                                                cursor-pointer bg-white transition-colors ">
+                                                <Upload className="w-4 h-4 text-amber-600 mb-1"/>
+                                                <span className="text-xs font-semibold text-slate-700">'Choisir une image sur votre PC'</span>
+                                                <span
+                                                    className="text-[10px] text-slate-400">PNG, JPG, WebP jusqu'à 5 Mo</span>
+                                                <input
+                                                    onChange={handleProfilePictureChange}
+                                                    type="file"
+                                                    accept="image/*"
+                                                    className="hidden"
+                                                    disabled={uploadingPicture}
+                                                />
+                                            </label>
+                                            {profilePicture &&
+                                                <p className="text-[10px] mt-2 text-black">Fichier téléversé : <span
+                                                    className="text-slate-400">{profilePicture?.name}</span></p>}
+                                            {previewUrl && <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setProfilePicture('')
+                                                    setPreviewUrl('')
+                                                }}
+                                                className="text-[11px] text-rose-600 p-1.5  rounded-sm hover:bg-rose-400/25 transition-all mt-1 font-medium cursor-pointer"
+                                            >
+                                                Retirer la photo
+                                            </button>}
+                                        </div>
+                                    </div>
                                     <button disabled={saving}
                                             className="btn-3d-green rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50">
                                         {saving ? 'Enregistrement…' : 'Enregistrer'}

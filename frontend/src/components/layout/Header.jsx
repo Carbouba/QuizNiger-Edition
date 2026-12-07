@@ -2,11 +2,13 @@ import {useEffect, useState} from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Play, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
 import {getOwnProfile} from "../../services/social.js";
+import {useAuth} from "../../context/AuthContext.jsx";
 
-export default function Header({ user, isMuted, toggleSound, onButtonClick, onLogout, isAuthenticated = false, isPlaying = false }) {
+export default function Header({  isMuted, toggleSound, onButtonClick, onLogout, isAuthenticated = false, isPlaying = false }) {
     const location = useLocation();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [profile, setProfile] = useState(null);
+    const {user} = useAuth()
     const [profileError, setProfileError] = useState('');
 
     useEffect(() => {
@@ -25,7 +27,7 @@ export default function Header({ user, isMuted, toggleSound, onButtonClick, onLo
         return () => {
             active = false;
         };
-    }, [isAuthenticated]);
+    }, [isAuthenticated, user]);
 
     // Si le joueur est en pleine partie (QuizScreen), masquer le header
     if (isPlaying) return null;

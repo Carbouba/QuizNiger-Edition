@@ -101,3 +101,12 @@ export async function deleteAccount() {
     const {data} = await api.post('me/delete/');
     return data;
 }
+
+export async function uploadOwnProfilePicture(file) {
+    const formData = new FormData();
+    formData.append('profile_picture', file);
+    const { data } = await api.patch('profile/me/', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+}
