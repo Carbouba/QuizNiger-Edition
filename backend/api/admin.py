@@ -1,4 +1,5 @@
 from django.contrib import admin
+from import_export.admin import ImportExportModelAdmin
 
 from .models import (
     Category,
@@ -24,9 +25,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Question)
-class QuestionAdmin(admin.ModelAdmin):
-    """Permet de gérer la banque de questions depuis l'administration Django."""
-
+class QuestionAdmin(ImportExportModelAdmin):  # <--- On change admin.ModelAdmin par ImportExportModelAdmin
+    """Permet de gérer et d'importer/exporter la banque de questions en CSV/Excel."""
     list_display = ("code", "text_preview", "question_type", "category", "is_active", "updated_at")
     list_filter = ("is_active", "category")
     search_fields = ("code", "text", "answer", "explanation")
@@ -39,7 +39,6 @@ class QuestionAdmin(admin.ModelAdmin):
 
     @admin.display(description="Question")
     def text_preview(self, question):
-        """Affiche un aperçu lisible sans surcharger la liste d'administration."""
         return question.text[:80]
 
 

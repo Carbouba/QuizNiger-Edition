@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     "cloudinary",
     "cloudinary_storage",
+    'import_export',
 ]
 
 REST_FRAMEWORK = {

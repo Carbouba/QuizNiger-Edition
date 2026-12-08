@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 QUIZ Niger Planing.txt
+*.csv
 
 # Editor directories and files
 .vscode/*
@@ -31,5 +32,6 @@ venv
 *sqlite
 *sqlite3
 *.svg
+*__pycache__
 QuizNiger Édition.svg
 
