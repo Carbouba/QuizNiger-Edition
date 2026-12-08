@@ -32,6 +32,7 @@ venv
 *sqlite
 *sqlite3
 *.svg
-*__pycache__
+__pycache__/
+*.pyc
 QuizNiger Édition.svg
 
