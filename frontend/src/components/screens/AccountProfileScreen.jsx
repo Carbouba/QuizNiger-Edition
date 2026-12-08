@@ -12,6 +12,7 @@ import {
 import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
 import AccountActionModal from "../ui/AccountActionModal.jsx";
+import CustomSelect from "../ui/CustomSelect.jsx";
 
 
 const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissalat', 'fati', 'boubacar', 'khadija', 'ali'];
@@ -27,6 +28,15 @@ const AVAILABLE_PROFIL_AVATARS = [
     {slug: "khadija", name: "Khadija"},
     {slug: "ali", name: "Ali"}
 ];
+const countries = [
+    "Niger",
+    "Nigeria",
+    "Mali",
+    "Bourkina",
+    "Paris"
+]
+
+
 
 
 export default function AccountProfileScreen() {
@@ -342,6 +352,14 @@ export default function AccountProfileScreen() {
                                         })}  placeholder="Niger"
                                                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"/>
                                     </label>
+                                    <CustomSelect id="first-currency"
+                                      options={countries}
+                                      value={form.country}
+                                       onChange={(event) => setForm({
+                                            ...form,
+                                            country: event.target.value
+                                        })}
+                                    />
                                     <label className="block text-sm font-bold text-slate-700">
                                         Bio
                                         <textarea value={form.bio}

@@ -19,10 +19,8 @@ from django.core.exceptions import ImproperlyConfigured
 
 from jazzmin.settings import Settings
 
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -60,7 +58,6 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '0'))
 
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -77,15 +74,13 @@ INSTALLED_APPS = [
     # 'quiz',
     'authentication',
 
-    #Others Apps
+    # Others Apps
     'rest_framework',
     'corsheaders',
     'rest_framework_simplejwt.token_blacklist',
-"cloudinary",
-"cloudinary_storage",
+    "cloudinary",
+    "cloudinary_storage",
 ]
-
-
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -179,21 +174,21 @@ if not DEBUG:
         csrf_origins = [FRONTEND_URL]
 
 CORS_ALLOWED_ORIGINS = (
-    ["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.56.1:5173"]
-    if DEBUG
-    else []
-) + cors_origins
+                           ["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.56.1:5173"]
+                           if DEBUG
+                           else []
+                       ) + cors_origins
 
 CSRF_TRUSTED_ORIGINS = (
-    ["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.56.1:5173"]
-    if DEBUG
-    else []
-) + csrf_origins
+                           ["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.56.1:5173"]
+                           if DEBUG
+                           else []
+                       ) + csrf_origins
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
-'whitenoise.middleware.WhiteNoiseMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -221,7 +216,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'backend_api.wsgi.application'
 
-
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
@@ -248,7 +242,6 @@ else:
         'DATABASE_URL is required when DEBUG is disabled.'
     )
 
-
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -269,7 +262,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = 'authentication.User'
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
@@ -280,7 +272,6 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 
 USE_TZ = True
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
@@ -298,7 +289,6 @@ CLOUDINARY_STORAGE = {
     "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET"),
 }
 DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
-
 
 # Local development uses the console; production must use a real SMTP provider.
 EMAIL_BACKEND = os.environ.get(
