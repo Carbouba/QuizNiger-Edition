@@ -165,7 +165,7 @@ def _finalize_game(game):
     """Clôture le score côté serveur et crédite l'EXP du compte, s'il existe."""
     game.score = max(Decimal("0"), game.score)
     if game.hints_used == 0:
-        game.score += Decimal("2")
+        game.score += Decimal("200")
     game.is_completed = True
     _award_experience(game)
     game.save(
@@ -230,7 +230,7 @@ def submit_game_answer(game, question_code, submitted_answer):
     game_answer.submitted_answer = submitted_answer.strip()
     game_answer.is_correct = is_correct
     game_answer.save(update_fields=("submitted_answer", "is_correct"))
-    game.score += Decimal("1.5") if is_correct else Decimal("-1")
+    game.score += Decimal("80") if is_correct else Decimal("-20")
     game.save(update_fields=("score",))
 
     if current_game_answer(game) is None:
@@ -258,7 +258,7 @@ def request_game_hint(game, question_code):
         current_answer.hint_used = True
         current_answer.save(update_fields=("hint_used",))
         game.hints_used += 1
-        game.score -= Decimal("0.5")
+        game.score -= Decimal("30")
         game.save(update_fields=("hints_used", "score"))
 
     if not current_answer.disabled_options and (
