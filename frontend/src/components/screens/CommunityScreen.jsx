@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {Bell, Check, Star, Trophy, UserRound, Users} from 'lucide-react';
+import {Bell, Check, Star, Trophy, UserRound, Users, ChessQueen} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {getAccessToken} from '../../services/auth.js';
@@ -250,7 +250,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         </span>
                                              <span
                                                  className="p-1 w-5.5 h-5.5 absolute -top-2 -right-1.5 shadow-md rounded-full bg-qn-terracotta text-white flex items-center justify-center">
-                                                 <Trophy className="w-5 h-5"/>
+                                                 <ChessQueen className="w-5 h-5"/>
                                              </span>
                                          </>
                                      }
@@ -266,11 +266,11 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                <div>
                                     <p className="truncate font-bold text-slate-900">{player.full_name}</p>
                                 <p className="text-xs text-slate-500">@{player.username} · Niveau {player.level} · Meilleur score {player.best_score}</p>
-                                   <span className="font-display font-bold text-slate-800  md:hidden ml-1"> EXP: {player?.total_exp} pts</span>
+                                   <span className="font-display font-bold text-slate-800  md:hidden ml-1"> EXP: {player?.total_exp} XP</span>
                                </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className="font-display font-bold text-slate-800 hidden md:flex">EXP: {player?.total_exp} pts</span>
+                                <span className="font-display font-bold text-slate-800 hidden md:flex">EXP: {player?.total_exp} XP</span>
                                 <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir profil </Link>
                                 <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
                             </div>
