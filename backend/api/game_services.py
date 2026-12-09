@@ -154,10 +154,11 @@ def _award_experience(game):
 
     profile = Profile.objects.select_for_update().get(user=game.user)
     profile.current_exp += experience
+    profile.total_exp += experience
     while profile.current_exp >= profile.target_exp:
         profile.current_exp -= profile.target_exp
         profile.level += 1
-    profile.save(update_fields=("current_exp", "level"))
+    profile.save(update_fields=("current_exp", "level", "total_exp"))
 
 
 def _finalize_game(game):

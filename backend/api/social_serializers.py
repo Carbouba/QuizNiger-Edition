@@ -42,7 +42,8 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "total_play",
             "completed_without_hint",
             "first_try_win",
-            "current_exp"
+            "current_exp",
+            "total_exp"
         )
 
     def get_best_score(self, profile):
@@ -359,4 +360,4 @@ def leaderboard_queryset(*, country=None, profile_ids=None):
         profiles = profiles.filter(country__iexact=country)
     if profile_ids is not None:
         profiles = profiles.filter(id__in=profile_ids)
-    return profiles.order_by("-best_score", "user__username", "id")
+    return profiles.order_by("-total_exp", "user__username", "id")
