@@ -28,12 +28,19 @@ class GameConflict(APIException):
 def public_question_data(game_answer):
     """Construit les données d'affichage sans inclure la réponse correcte."""
     question = game_answer.question
+
+    # On récupère les options stockées dans la base
+    options = list(game_answer.options_snapshot) if game_answer.options_snapshot else []
+
+    # On mélange les options de façon aléatoire pour éviter qu'elles soient toujours au même endroit !
+    random.shuffle(options)
+
     return {
         "question_code": question.code,
         "category": question.category.name,
         "text": game_answer.question_text,
         "question_type": game_answer.question_type_snapshot,
-        "options": game_answer.options_snapshot,
+        "options": options,
     }
 
 
