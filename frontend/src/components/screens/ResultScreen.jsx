@@ -33,7 +33,8 @@ export default function ResultScreen({
         Promise.all([getOwnProfile(), listGameHistory()])
         .then((ownProfile) => {
             if (!active) return;
-            setProfile(ownProfile);
+            setProfile(ownProfile[0]);
+            console.log(ownProfile[0])
         })
         .catch((requestError) => {
             console.error(requestError)
@@ -80,6 +81,7 @@ export default function ResultScreen({
                     <p className="text-[11px] font-black uppercase tracking-[0.16em] text-qn-terracotta mb-3">
                         Bravo, @{user?.username || 'Joueur'} !
                     </p>
+
                     <h2 className="font-display text-4xl sm:text-5xl md:text-[52px] leading-[1.08] font-black text-qn-sahelnight tracking-tight">
                         Partie
                         <br />
@@ -87,6 +89,9 @@ export default function ResultScreen({
                     </h2>
                     <p className="font-display text-base sm:text-lg font-bold text-qn-terracotta mt-2 mb-7">
                         {rankTitle}
+                    </p>
+                      <p className="font-display text-base sm:text-lg font-bold text-shadow-qn-sahelnight mt-2 mb-7">
+                        {rankSubtitle}
                     </p>
 
                     <motion.div
@@ -140,10 +145,10 @@ export default function ResultScreen({
 
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#FAF8FF] rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Record
+                                Meilleur Score
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-sahelnight">
-                                {highScore || 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                                {profile?.best_score ?? highScore ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
                             </span>
                         </div>
                     </div>
