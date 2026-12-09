@@ -67,6 +67,7 @@ export default function AccountProfileScreen() {
             .then(([ownProfile, games]) => {
                 if (!active) return;
                 setProfile(ownProfile);
+                setPreviewUrl(ownProfile?.profile_picture)
                 setHistory(games);
                 setForm({
                     full_name: ownProfile.full_name || '',
@@ -74,6 +75,7 @@ export default function AccountProfileScreen() {
                     country: ownProfile.country || '',
                     bio: ownProfile.bio || '',
                 });
+
             })
             .catch((requestError) => {
                 if (active) {
@@ -91,6 +93,38 @@ export default function AccountProfileScreen() {
             active = false;
         };
     }, [isAuthenticated]);
+
+    const handleRemoveProfile = async () =>{
+        try {
+         setSaving(true)
+            setError('')
+            setNotice('')
+
+            const payload = {
+            ...form,
+            avatar: '',
+            profile_picture: null
+        };
+
+         const updated = await updateUser(payload);
+        setProfile(updated);
+        setPreviewUrl('');
+        setForm({
+            full_name: updated.full_name || '',
+            avatar: updated.avatar || '',
+            country: updated.country || '',
+            bio: updated.bio || '',
+        });
+        setNotice('Photo de profil supprimée avec succès.');
+        await refreshUser();
+
+        } catch (requestError) {
+            const data = requestError.response?.data;
+            setError(data?.detail || Object.values(data || {}).flat().find((value) => typeof value === 'string') || requestError.message);
+        } finally {
+            setSaving(false);
+        }
+    }
 
     const handleProfilePictureChange = async (event) => {
         const file = event.target.files?.[0];
@@ -443,8 +477,8 @@ export default function AccountProfileScreen() {
                                                 /* Placeholder affiché avant la sélection d'un fichier */
                                                 <div
                                                     className="flex flex-col items-center justify-center text-slate-400 p-1 text-center">
-
-                                                    <span className="text-[10px] mt-1 font-medium">---</span>
+                                                    PHOTO
+                                                    {/*<span className="text-[10px] mt-1 font-medium">---</span>*/}
                                                 </div>
                                             )}
                                         </div>
@@ -477,12 +511,24 @@ export default function AccountProfileScreen() {
                                             >
                                                 Retirer la photo
                                             </button>}
+
                                         </div>
                                     </div>
-                                    <button disabled={saving}
-                                            className="btn-3d-green rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50">
+                                   <div className="flex flex-wrap items-center gap-2 mt-5">
+                                        <button disabled={saving}
+                                            className="w-full btn-3d-green rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50">
                                         {saving ? 'Enregistrement…' : 'Enregistrer'}
                                     </button>
+                                     {profile?.profile_picture && <button
+                                                type="button"
+                                                onClick={() => {
+                                                    handleRemoveProfile()
+                                                }}
+                                                className="w-full btn-3d-red rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50"
+                                            >
+                                                Supprimer la photo de profil actuelle
+                                            </button>}
+                                   </div>
                                 </form>
                                 </>
                             ) : (
