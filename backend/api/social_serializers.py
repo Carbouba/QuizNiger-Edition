@@ -102,6 +102,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "level",
             "current_exp",
             "target_exp",
+            "total_exp",
             "country",
             "bio",
             "email_verified",
