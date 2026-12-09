@@ -163,12 +163,12 @@ export function useQuizGame() {
             if (result.is_correct) {
                 playCorrect();
                 setCorrectQuestions((count) => count + 1);
-                setFeedback({ type: 'SUCCESS', message: '✅ +1.5 point ! Bien joué !' });
+                setFeedback({ type: 'SUCCESS', message: '✅ +80 point ! Bien joué !' });
             } else {
                 playError();
                 setFeedback({
                     type: 'ERROR',
-                    message: `❌ Raté ! La réponse était : ${result.correct_answer}`,
+                    message: `❌ Raté ! La réponse était : ${result.correct_answer} -20 point`,
                 });
             }
 

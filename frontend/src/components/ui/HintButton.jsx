@@ -29,7 +29,7 @@ export default function HintButton({
                 </span>
                 <span className="font-heading tracking-wide">
                     {hasHintsLeft
-                        ? `Demander un indice (${hintsRemaining} restant${hintsRemaining > 1 ? 's' : ''}) • -0.5 pt`
+                        ? `Demander un indice (${hintsRemaining} restant${hintsRemaining > 1 ? 's' : ''}) • -30 pt`
                         : "Plus d'indices disponibles"}
                 </span>
             </button>
