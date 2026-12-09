@@ -228,7 +228,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                         <motion.div
                             initial={{opacity: 0, y: 10}}
                             animate={{opacity: 1, y: 0}}
-                            key={player.id} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                            key={player.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
                             {index + 1 === 1 ? <>
                                 <span className="p-3 rounded-xl bg-qn-terracotta text-white flex items-center justify-center">
                                 <Trophy size={22} />
@@ -264,13 +264,13 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         </span>}
                                  </div>
                                <div>
-                                    <p className="truncate font-bold text-slate-900">{player.full_name}</p>
-                                <p className="text-xs text-slate-500">@{player.username} · Niveau {player.level} · Meilleur score {player.best_score}</p>
-                                   <span className="font-display font-bold text-slate-800  md:hidden ml-1"> EXP: {player?.total_exp} XP</span>
+                                    <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{player.full_name}</p>
+                                <p className="text-xs text-slate-500">@{player.username} · <span className="font-bold text-black">Niv.</span> {player.level} <span className="font-bold text-black">· Meilleur score : </span> {player.best_score}</p>
+                                   <span className="font-display font-bold text-slate-800  md:hidden ml-1 text-sm">{player?.total_exp}  <span className="font-normal text-slate-500">XP</span></span>
                                </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className="font-display font-bold text-slate-800 hidden md:flex">EXP: {player?.total_exp} XP</span>
+                                <span className="font-display font-bold text-slate-800 hidden md:flex justify-center md:gap-1">{player?.total_exp } <span className="font-normal text-slate-500"> XP</span></span>
                                 <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir profil </Link>
                                 <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
                             </div>
