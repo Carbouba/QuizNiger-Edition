@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CheckCircle, Trophy, Upload, User, Users} from 'lucide-react';
+import {CheckCircle, Trophy, Upload, User, Users, Podium, BadgeCheck, Award, BadgeX, BowArrow, Gamepad2} from 'lucide-react';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {
     deleteAccount as deleteAccountRequest,
@@ -255,7 +255,7 @@ export default function AccountProfileScreen() {
                                     {isAuthenticated && profile && (
                                         <div className={` flex gap-2 items-center mt-2`}>
                                             <p className={`text-xs font-semibold flex items-center gap-2 px-3 py-2 rounded-full break-words ${profile?.email_verified ? 'text-emerald-700 bg-emerald-100 ' : 'text-amber-700 bg-amber-100'}`}>
-                                                <CheckCircle size={12}/>
+                                                {profile?.email_verified ? <BadgeCheck size={12}/> : <BadgeX size={12}/>}
                                                 {profile?.email_verified ? 'Adresse e-mail vérifiée' : 'Adresse e-mail à vérifier'}
                                             </p>
 
@@ -271,15 +271,30 @@ export default function AccountProfileScreen() {
                                         score</p>
                                     <p className="font-display text-2xl font-bold">{displayedScore} pts</p>
                                 </div>
-                                <div className="rounded-2xl bg-emerald-50 p-4">
-                                    <User size={18} className="mb-2 text-emerald-700"/>
+                                <div className="rounded-2xl bg-slate-50 p-4">
+                                    <User size={18} className="mb-2 text-slate-700"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Niveau</p>
                                     <p className="font-display text-2xl font-bold">{profile?.level || 1}</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
-                                    <User size={18} className="mb-2 text-emerald-700"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Classement</p>
-                                    <p className="font-display text-2xl font-bold">{profile?.level || 1}</p>
+                                    <Award size={18} className="mb-2 text-emerald-700"/>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Total XP</p>
+                                    <p className="font-display text-2xl font-bold">{profile?.total_exp || 1}</p>
+                                </div>
+                                <div className="rounded-2xl bg-slate-50 p-4">
+                                    <Gamepad2 size={18} className="mb-2 text-emerald-700"/>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Parties terminées</p>
+                                    <p className="font-display text-2xl font-bold">{profile?.total_play || 0}</p>
+                                </div>
+                                <div className="rounded-2xl bg-slate-50 p-4">
+                                    <BowArrow size={18} className="mb-2 text-emerald-700"/>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Partie(s) parfaite(s)</p>
+                                    <p className="font-display text-2xl font-bold">{profile?.first_try_win || 0}</p>
+                                </div>
+                                  <div className="rounded-2xl bg-emerald-50 p-4">
+                                    <Podium  className="mb-2 text-amber-600"/>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Classement dans le rang</p>
+                                    <p className="font-display text-2xl font-bold">{profile?.level}</p>
                                 </div>
                             </div>
                             {isAuthenticated && (
@@ -294,9 +309,6 @@ export default function AccountProfileScreen() {
                                             transition={{type: "spring", bounce: 0, duration: 0.4}}
                                             className="h-full rounded-full bg-qn-oasis"/>
                                     </div>
-                                   <p className="mt-2 text-xs text-slate-500 break-words">
-  {profile?.total_play} parties terminées · {profile?.first_try_win} partie(s) parfaite(s)
-</p>
                                 </div>
                             )}
                             <div className="flex flex-wrap items-center gap-2 mt-5">
