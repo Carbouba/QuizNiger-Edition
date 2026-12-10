@@ -265,7 +265,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                  </div>
                                <div>
                                     <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{player.full_name}</p>
-                                <p className="text-xs text-slate-500">@{player.username} · <span className="font-bold text-black">Niv.</span> {player.level} <span className="font-bold text-black">· Meilleur score : </span> {player.best_score}</p>
+                                <p className="text-xs text-slate-500">@{player.username} · <span className="font-bold text-black">Niv.</span>{player.level} <span className="font-bold text-black">· Score : </span> {player.best_score} Pts</p>
                                    <span className="font-display font-bold text-slate-800  md:hidden ml-1 text-sm">{player?.total_exp}  <span className="font-normal text-slate-500">XP</span></span>
                                </div>
                             </div>

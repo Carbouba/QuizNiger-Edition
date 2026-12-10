@@ -67,7 +67,7 @@ export default function AccountProfileScreen() {
             .then(([ownProfile, games]) => {
                 if (!active) return;
                 setProfile(ownProfile);
-                setPreviewUrl(ownProfile?.profile_picture)
+                // setPreviewUrl(ownProfile?.profile_picture)
                 setHistory(games);
                 setForm({
                     full_name: ownProfile.full_name || '',
@@ -290,7 +290,7 @@ export default function AccountProfileScreen() {
                                         <div className={` flex gap-2 items-center mt-2`}>
                                             <p className={`text-xs font-semibold flex items-center gap-2 px-3 py-2 rounded-full break-words ${profile?.email_verified ? 'text-emerald-700 bg-emerald-100 ' : 'text-amber-700 bg-amber-100'}`}>
                                                 {profile?.email_verified ? <BadgeCheck size={12}/> : <BadgeX size={12}/>}
-                                                {profile?.email_verified ? 'Adresse e-mail vérifiée' : 'Adresse e-mail à vérifier'}
+                                                {profile?.email_verified ? 'Adresse e-mail vérifiée' : 'Adresse e-mail non  vérifier'}
                                             </p>
 
                                         </div>

@@ -211,8 +211,8 @@ class TeamDetailView(generics.RetrieveAPIView):
 
     serializer_class = TeamDetailSerializer
     permission_classes = (AllowAny,)
-    # lookup_field = "slug"
-    # lookup_url_kwarg = "slug"
+    lookup_field = "slug"
+    lookup_url_kwarg = "slug"
     queryset = Team.objects.annotate(
         member_count=Count(
             "memberships",
