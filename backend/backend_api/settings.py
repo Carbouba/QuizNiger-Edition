@@ -19,6 +19,10 @@ from django.core.exceptions import ImproperlyConfigured
 
 from jazzmin.settings import Settings
 
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -310,11 +314,16 @@ else:
         },
     }
 
-CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME"),
-    "API_KEY": os.environ.get("CLOUDINARY_API_KEY"),
-    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET"),
-}
+# CLOUDINARY_STORAGE = {
+#     "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME"),
+#     "API_KEY": os.environ.get("CLOUDINARY_API_KEY"),
+#     "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET"),
+# }
+cloudinary.config(
+  	cloud_name = "CLOUDINARY_CLOUD_NAME",
+  	api_key = "CLOUDINARY_API_KEY",
+  	api_secret = "CLOUDINARY_API_SECRET"
+)
 
 # Local development uses the console; production must use a real SMTP provider.
 EMAIL_BACKEND = os.environ.get(
