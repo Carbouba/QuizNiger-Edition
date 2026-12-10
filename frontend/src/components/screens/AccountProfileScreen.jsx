@@ -327,7 +327,7 @@ export default function AccountProfileScreen() {
                                 </div>
                                   <div className="rounded-2xl bg-emerald-50 p-4">
                                     <Podium  className="mb-2 text-amber-600"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Classement dans le rang</p>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Rang dans le classement</p>
                                     <p className="font-display text-2xl font-bold">{profile?.level}</p>
                                 </div>
                             </div>
