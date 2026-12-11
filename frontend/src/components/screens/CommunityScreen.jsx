@@ -194,7 +194,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
             {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
             {notice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{notice}</p>}
 
-            <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
+            <div className=" mb-6 flex gap-2 overflow-x-auto pb-2">
                 {TABS.map(({id, label, icon: Icon}) => (
                     <button
                         key={id}
@@ -213,6 +213,11 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                         }`}
                     >
                         <Icon size={16}/>{label}
+                        {/*{id === 'notifications' && <span className="absolute right-50 flex items-center justify-center w-5 h-5 rounded-full bg-red-600">*/}
+                        {/*    {notifications.length > 0*/}
+                        {/*        ? notifications.length*/}
+                        {/*        : 0}*/}
+                        {/*</span>}*/}
                     </button>
                 ))}
             </div>
