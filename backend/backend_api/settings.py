@@ -329,28 +329,4 @@ CLOUDINARY_STORAGE = {
 }
 
 # Local development uses the console; production must use a real SMTP provider.
-EMAIL_BACKEND = os.environ.get(
-    'EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
-)
-EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip()
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'saniboubacar1992@gmail.com').strip()
-
-if not DEBUG:
-    missing_email_settings = [
-        name
-        for name, value in (
-            ('EMAIL_HOST', EMAIL_HOST),
-            ('EMAIL_HOST_USER', EMAIL_HOST_USER),
-            ('EMAIL_HOST_PASSWORD', EMAIL_HOST_PASSWORD),
-        )
-        if not value
-    ]
-    if missing_email_settings:
-        raise ImproperlyConfigured(
-            'Missing production email settings: ' + ', '.join(missing_email_settings)
-        )
