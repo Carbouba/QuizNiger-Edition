@@ -174,7 +174,7 @@ csrf_origins = [
 
 if not DEBUG:
     if not cors_origins:
-        f = [FRONTEND_URL]
+        cors_origins = [FRONTEND_URL]
     if not csrf_origins:
         csrf_origins = [FRONTEND_URL]
 
