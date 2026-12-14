@@ -1,0 +1,112 @@
+[
+  {
+    "code": "GEO-L2-01",
+    "category": "Géographie",
+    "text": "Quel grand parc national et réserve de biosphère transfrontalière, partagé entre le Niger, le Bénin et le Burkina Faso, tire son nom d'une boucle du fleuve ?",
+    "question_type": "multiple_choice",
+    "options": ["Le Parc National du W", "Le Parc de Yellowstone", "Le Serengeti", "Le Parc de Pendjari"],
+    "answer": "Le Parc National du W",
+    "hint": "Son nom vient de la forme en 'W' que dessine le fleuve Niger dans cette zone.",
+    "explanation": "Le Parc du W abrite une faune sauvage riche (éléphants, lions, guépards) et des paysages de savane préservés.",
+    "source": "Parcs et réserves naturelles du Niger"
+  },
+  {
+    "code": "HIST-L2-02",
+    "category": "Histoire",
+    "text": "Qui était la reine Saraounia Mangou, célèbre souveraine de la région de Lougou ?",
+    "question_type": "multiple_choice",
+    "options": ["Une reine guerrière qui a vaillamment résisté à la mission coloniale Voulet-Chanoine", "Une reine de l'empire romain", "Une exploratrice européenne", "La fondatrice de Niamey"],
+    "answer": "Une reine guerrière qui a vaillamment résisté à la mission coloniale Voulet-Chanoine",
+    "hint": "Son histoire a inspiré des romans et des films historiques célèbres en Afrique.",
+    "explanation": "Saraounia est devenue le symbole ultime de la résistance anticoloniale et du courage des femmes africaines.",
+    "source": "Histoire des résistances au Niger"
+  },
+  {
+    "code": "CULT-L2-03",
+    "category": "Culture & Société",
+    "text": "Qu'est-ce que la célèbre 'Cure Salée' qui se déroule chaque année à In-Gall (région d'Agadez) ?",
+    "question_type": "multiple_choice",
+    "options": ["Un grand rassemblement annuel des éleveurs nomades Wodaabe et Touaregs pour abreuver et saler leurs troupeaux", "Une compétition de natation dans le désert", "Une foire de poterie", "Un festival de cinéma"],
+    "answer": "Un grand rassemblement annuel des éleveurs nomades Wodaabe et Touaregs pour abreuver et saler leurs troupeaux",
+    "hint": "C'est l'un des événements culturels pastoraux les plus spectaculaires du Sahara.",
+    "explanation": "La Cure Salée est un moment de fête, de mariages, de chants et de festivités pour les nomades après la saison des pluies.",
+    "source": "Traditions pastorales d'Agadez"
+  },
+  {
+    "code": "GAST-L2-04",
+    "category": "Culture & Gastronomie",
+    "text": "Quel plat traditionnel à base de semoule de mil et de feuilles de moringa (Kuka) est très populaire au Niger ?",
+    "question_type": "multiple_choice",
+    "options": ["Le Dambou", "La pizza napolitaine", "Le sushi", "Le couscous royal marocain"],
+    "answer": "Le Dambou",
+    "hint": "Il est préparé à base de couscous de mil mélangé à des épinards ou du moringa et parfois de la viande.",
+    "explanation": "Le Dambou est un plat à la fois savoureux et très nutritif, emblématique de l'art culinaire nigérien.",
+    "source": "Gastronomie traditionnelle nigérienne"
+  },
+  {
+    "code": "GEO-L2-05",
+    "category": "Géographie",
+    "text": "Comment s'appelle la célèbre falaise de grès située au sud de l'Aïr, réputée pour ses gravures rupestres préhistoriques ?",
+    "question_type": "multiple_choice",
+    "options": ["La falaise de Tiguidit", "Le Grand Canyon du Colorado", "La falaise de Bandiagara", "Le plateau de Bateke"],
+    "answer": "La falaise de Tiguidit",
+    "hint": "Elle s'étend sur des dizaines de kilomètres aux portes du désert du Ténéré.",
+    "explanation": "Tiguidit est un véritable musée à ciel ouvert témoignant de l'époque où le Sahara était verdoyant.",
+    "source": "Patrimoine archéologique d'Agadez"
+  },
+  {
+    "code": "HIST-L2-06",
+    "category": "Histoire",
+    "text": "Quel célèbre sultanat historique du sud du Niger était réputé pour son artisanat du cuir, sa tannerie et son architecture en argile ?",
+    "question_type": "multiple_choice",
+    "options": ["Le Sultanat du Damagaram (Zinder)", "Le royaume de Sparte", "L'Empire Inca", "Le royaume du Dahomey"],
+    "answer": "Le Sultanat du Damagaram (Zinder)",
+    "hint": "Zinder fut l'ancienne capitale coloniale du Niger avant Niamey.",
+    "explanation": "Le palais du Sultan à Zinder est un chef-d'œuvre architectural en terre crue et un haut lieu de l'histoire haoussa.",
+    "source": "Histoire du Damagaram"
+  },
+  {
+    "code": "CULT-L2-07",
+    "category": "Mode & Artisanat",
+    "text": "Quel célèbre styliste nigérien de renommée internationale a fondé le FIMA (Festival International de la Mode en Afrique) ?",
+    "question_type": "multiple_choice",
+    "options": ["Alphadi", "Kofi Ansah", "Oumou Sangaré", "Salif Keita"],
+    "answer": "Alphadi",
+    "hint": "Surnommé le 'magicien du désert', il promeut la mode africaine dans le monde entier.",
+    "explanation": "Le FIMA est devenu un rendez-vous mondial incontournable pour les créateurs de mode et les mannequins.",
+    "source": "Mode et haute couture africaine"
+  },
+  {
+    "code": "GEO-L2-08",
+    "category": "Géographie",
+    "text": "Quelle grande ville du centre-sud, surnommée la 'capitale économique de l'arachide', est un carrefour commercial frontalier majeur ?",
+    "question_type": "multiple_choice",
+    "options": ["Maradi", "Arlit", "Bilma", "Tahoua"],
+    "answer": "Maradi",
+    "hint": "Elle est située non loin de la frontière nigériane et vibre au rythme du commerce.",
+    "explanation": "Maradi est une cité dynamique reconnue pour son dynamisme commercial et son riche patrimoine culturel haoussa.",
+    "source": "Géographie économique du Niger"
+  },
+  {
+    "code": "TRAD-L2-09",
+    "category": "Société & Culture",
+    "text": "Qu'est-ce que le 'Bori' dans certaines communautés traditionnelles au Niger ?",
+    "question_type": "multiple_choice",
+    "options": ["Un culte et une pratique traditionnelle de possession et de guérison par la danse et la musique", "Un sport de combat", "Un plat national", "Un instrument de navigation"],
+    "answer": "Un culte et une pratique traditionnelle de possession et de guérison par la danse et la musique",
+    "hint": "Les adeptes entrent en transe au son des tambours et des violons traditionnels (goge).",
+    "explanation": "Le Bori est un patrimoine culturel ancien qui fait partie de l'histoire anthropologique de la région haoussa.",
+    "source": "Traditions et spiritualités du Niger"
+  },
+  {
+    "code": "GEO-L2-10",
+    "category": "Géographie",
+    "text": "Quelle région désertique du nord-est du Niger est célèbre pour ses oasis productrices de dattes et ses anciennes pistes caravanières du sel ?",
+    "question_type": "multiple_choice",
+    "options": ["Bilma (le Kaouar)", "La vallée du Nil", "Le delta du Niger", "La forêt de la Madama"],
+    "answer": "Bilma (le Kaouar)",
+    "hint": "Les caravanes des 'Azalaï' y voyagent pendant des semaines à travers les dunes.",
+    "explanation": "Les salines de Bilma fournissent le sel gemme traditionnellement transporté à travers le Sahara.",
+    "source": "Oasis et caravanes du Kaouar"
+  }
+]
