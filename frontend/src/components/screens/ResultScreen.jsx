@@ -12,17 +12,20 @@ export default function ResultScreen({
     onRestart,
     correctQuestions,
     totalQuestions,
+    experienceBreakdown,
     onBouttonClick,
     previousScore,
     isAnonymous
 }) {
-    const gotBonus = hintsRemaining === 3;
-    const participationBonus = 5;
-    const noHintBonus = gotBonus ? 20 : 0;
-    const streakBonus = 5;
-    const moreThanFiveBonus = correctQuestions > 5 ? 15 : 0;
-    const perfectBonus = gotBonus && correctQuestions === totalQuestions ? 35 : 0;
-    const totalExperience = participationBonus + noHintBonus + moreThanFiveBonus + streakBonus + perfectBonus;
+    // Le détail vient du backend : le frontend ne recalcule plus les récompenses.
+    const xp = experienceBreakdown ?? {
+        participation: 0,
+        no_hint: 0,
+        streak: 0,
+        more_than_five: 0,
+        perfect: 0,
+        total: 0,
+    };
     const hasBeatenRecord = finalScore > (previousScore ?? 0);
     const {user, isAuthenticated} = useAuth()
     const [profile, setProfile] = useState(null);
@@ -156,15 +159,15 @@ export default function ResultScreen({
                     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-4 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
                         <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Tes bonus EXP</p>
                         {[
-                            ['Participation', 5],
-                            ['Aucun indice utilisé', noHintBonus],
-                            ['Série de bonnes réponses', streakBonus],
-                            ['Plus de 5 bonnes réponses', moreThanFiveBonus],
-                            ['Parfait sans indice', perfectBonus],
+                            ['Participation', xp.participation],
+                            ['Aucun indice utilisé', xp.no_hint],
+                            ['Série de bonnes réponses', xp.streak],
+                            ['Plus de 5 bonnes réponses', xp.more_than_five],
+                            ['Parfait sans indice', xp.perfect],
                         ].map(([label, value]) => (
                             <div key={label} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"><span>{label}</span><b className="text-qn-oasis">+{value} EXP</b></div>
                         ))}
-                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+{totalExperience} EXP</b></div>
+                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+{xp.total} EXP</b></div>
                     </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[1.15fr_1fr] gap-3">
