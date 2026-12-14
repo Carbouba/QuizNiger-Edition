@@ -248,6 +248,13 @@ else:
         'DATABASE_URL is required when DEBUG is disabled.'
     )
 
+print("========== DATABASE DEBUG ==========")
+print("DEBUG:", DEBUG)
+print("DATABASE_URL exists:", bool(database_url))
+print("DATABASE ENGINE:", DATABASES.get("default", {}).get("ENGINE"))
+print("SETTINGS MODULE:", os.environ.get("DJANGO_SETTINGS_MODULE"))
+print("====================================")
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
