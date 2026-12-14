@@ -1,6 +1,19 @@
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CheckCircle, Trophy, Upload, User, Users, Podium, BadgeCheck, Award, BadgeX, BowArrow, Gamepad2} from 'lucide-react';
+import {
+    CheckCircle,
+    Trophy,
+    Upload,
+    User,
+    Users,
+    Podium,
+    BadgeCheck,
+    Award,
+    BadgeX,
+    BowArrow,
+    Gamepad2,
+    Loader2
+} from 'lucide-react';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {
     deleteAccount as deleteAccountRequest,
@@ -13,6 +26,7 @@ import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
 import AccountActionModal from "../ui/AccountActionModal.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
+import {resendVerificationEmail} from "../../services/auth.js";
 
 
 const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissalat', 'fati', 'boubacar', 'khadija', 'ali'];
@@ -57,6 +71,9 @@ export default function AccountProfileScreen() {
     const [profilePicture, setProfilePicture] = useState(null);
     const [showAllAvatars, setShowAllAvatars] = useState(false);
     const [selectedAvatar, setSelectedAvatar] = useState("issoufou");
+    const [resendVerification, setResendVerification] = useState(false);
+    const [isDeactivated, setDeactivated] = useState(false);
+
 
     const visibleAvatars = showAllAvatars ? AVAILABLE_PROFIL_AVATARS : AVAILABLE_PROFIL_AVATARS.slice(0, 4);
 
@@ -67,6 +84,7 @@ export default function AccountProfileScreen() {
             .then(([ownProfile, games]) => {
                 if (!active) return;
                 setProfile(ownProfile);
+                console.log("me:", ownProfile);
                 // setPreviewUrl(ownProfile?.profile_picture)
                 setHistory(games);
                 setForm({
@@ -160,7 +178,7 @@ export default function AccountProfileScreen() {
             await refreshUser();
             setPreviewUrl('')
             setNotice('Photo de profil mise à jour.');
-           setTimeout(() => setNotice(''), 1000);
+           setTimeout(() => setNotice(''), 3000);
         } catch (requestError) {
             const data = requestError.response?.data;
             setError(
@@ -240,6 +258,23 @@ export default function AccountProfileScreen() {
         if (action === 'reset') resetScore()
     }
 
+    const handleResendVerification = async () => {
+        setResendVerification(true)
+        try {
+            const result = await resendVerificationEmail()
+            setNotice(result.detail)
+            setResendVerification(false)
+            await refreshUser();
+        }catch (requestError) {
+            if (requestError.status === 403) {
+                console.log(requestError.message)
+                setDeactivated(true)
+            }
+            setError(requestError.response?.data?.detail || requestError.message || 'Impossible d\'envoyer un nouveau email. Ressayer plus tard')
+            setResendVerification(false)
+        }
+    }
+
     const avatarSrc = profile?.profile_picture || (profile?.avatar
         ? `/characters/avatars/${profile.avatar}.svg`
         : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
@@ -252,6 +287,33 @@ export default function AccountProfileScreen() {
                 <h1 className="mt-1 font-display text-3xl font-bold text-slate-900">Mon profil</h1>
             </header>
 
+             {isDeactivated && <p role="alert"
+                         className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">
+                 Trop de tentatives infructueuses. Votre compte a été bloqué pour e-mail invalide.
+             </p>}
+
+            {!profile?.email_verified && !isDeactivated && (
+                            <div
+                            className=" sm:flex  sm:items-center sm:justify-between mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 space-y-2 ">
+                            <p>un lien de vérification est envoyé par e-mail, vérifier votre boite email pour activer
+                                votre compte.</p>
+                            <button onClick={() => {
+                                playButtonClick()
+                                handleResendVerification()
+                            }}
+                                    className="btn btn-3d-orange items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-bold "
+                                    disabled={resendVerification}
+                            >
+                                {resendVerification
+                                    ? <>
+                                        <Loader2 size={18} className="animate-spin"/>
+                                        <p className="mt-4 text-slate-600">Envoie en cours…</p>
+                                    </>
+                                    : <span>Renvoyer l'email</span>}
+                            </button>
+                        </div>
+                        )}
+
             {error && <p role="alert"
                          className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
             {notice && <p role="status"
@@ -263,7 +325,9 @@ export default function AccountProfileScreen() {
                     initial={{opacity: 0, y: 10}}
                     animate={{opacity: 1, y: 0}}
                     className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+
                     <div className="space-y-6">
+
                         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                             <div className="flex items-center gap-4">
                                 <div className="relative mb-4">

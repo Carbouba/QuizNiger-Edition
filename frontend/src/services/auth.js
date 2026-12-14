@@ -48,3 +48,8 @@ export async function verifyEmail(email, token) {
     const {data} = await api.post("verify-email/", {email, token});
     return data;
 }
+
+export async function resendVerificationEmail() {
+    const {data} = await api.post("resend-verification/");
+    return data;
+}
