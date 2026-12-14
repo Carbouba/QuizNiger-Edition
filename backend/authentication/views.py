@@ -98,7 +98,7 @@ class ResendVerificationView(APIView):
         profile.verification_resend_count += 1
 
         # Si la limite est depassé
-        if profile.verification_resend_count >= 3:
+        if profile.verification_resend_count > 3:
             user.is_active = False
             user.save(update_fields=("is_active",))
             profile.save(update_fields=("verification_resend_count",))
