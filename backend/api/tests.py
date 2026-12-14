@@ -67,12 +67,23 @@ class GameApiTests(APITestCase):
             question = answer.data["next_question"]
 
         self.assertTrue(answer.data["game_completed"])
-        self.assertEqual(answer.data["score"], 17)
+        self.assertEqual(answer.data["score"], 1000)
         self.assertEqual(answer.data["experience_earned"], 45)
+        self.assertEqual(
+            answer.data["experience_breakdown"],
+            {
+                "participation": 5,
+                "no_hint": 0,
+                "streak": 5,
+                "more_than_five": 0,
+                "perfect": 35,
+                "total": 45,
+            },
+        )
         self.assertTrue(answer.data["score_saved"])
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.current_exp, 45)
-        self.assertEqual(Game.objects.get(session_key=game_id).score, 17)
+        self.assertEqual(Game.objects.get(session_key=game_id).score, 1000)
 
     def test_answer_retry_is_idempotent_but_a_second_attempt_is_rejected(self):
         start = self.start_game()
