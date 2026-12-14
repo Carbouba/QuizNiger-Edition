@@ -129,22 +129,18 @@ def get_game_for_request(game_id, request_user):
     return game
 
 
-def _award_experience(game):
-    """Calcule les bonus d'EXP confirmés et applique les montées de niveau."""
+def _experience_breakdown(game):
+    """Retourne le détail exact des bonus EXP selon les règles du serveur."""
     answers = list(game.answers.order_by("position"))
     correct_count = sum(answer.is_correct is True for answer in answers)
     perfect_game = correct_count == len(answers) and game.hints_used == 0
 
-    experience = 5  # Bonus de participation pour une partie entièrement terminée.
-    if perfect_game:
-        experience += 35
-    else:
-        if game.hints_used == 0:
-            experience += 20
-        if correct_count > 5:
-            experience += 15
+    # Le bonus parfait remplace les bonus « sans indice » et « plus de 5 ».
+    no_hint_bonus = 20 if game.hints_used == 0 and not perfect_game else 0
+    more_than_five_bonus = 15 if correct_count > 5 and not perfect_game else 0
+    perfect_bonus = 35 if perfect_game else 0
 
-    # Le bonus de série est accordé une fois, même si plusieurs séries de trois existent.
+    # Le bonus de série est accordé une seule fois, dès trois bonnes réponses consécutives.
     consecutive_correct = 0
     has_streak_bonus = False
     for answer in answers:
@@ -152,8 +148,22 @@ def _award_experience(game):
         if consecutive_correct >= 3:
             has_streak_bonus = True
             break
-    if has_streak_bonus:
-        experience += 5
+
+    breakdown = {
+        "participation": 5,
+        "no_hint": no_hint_bonus,
+        "streak": 5 if has_streak_bonus else 0,
+        "more_than_five": more_than_five_bonus,
+        "perfect": perfect_bonus,
+    }
+    breakdown["total"] = sum(breakdown.values())
+    return breakdown
+
+
+def _award_experience(game):
+    """Calcule les bonus d'EXP confirmés et applique les montées de niveau."""
+    breakdown = _experience_breakdown(game)
+    experience = breakdown["total"]
 
     game.experience_earned = experience
     if not game.user_id:
@@ -191,6 +201,7 @@ def _answer_response(game, game_answer, *, retry=False):
     }
     if game.is_completed:
         result["experience_earned"] = game.experience_earned
+        result["experience_breakdown"] = _experience_breakdown(game)
         result["score_saved"] = bool(game.user_id)
     else:
         next_answer = current_game_answer(game)
