@@ -90,6 +90,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
     total_play = serializers.SerializerMethodField()
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
+    is_active = serializers.BooleanField(source="user.is_active", read_only=True)
 
     class Meta:
         model = Profile
@@ -110,6 +111,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "total_play",
             "completed_without_hint",
             "first_try_win",
+            "is_active"
         )
         read_only_fields = ("level", "current_exp", "email_verified")
 

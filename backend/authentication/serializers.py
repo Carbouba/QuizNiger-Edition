@@ -78,6 +78,9 @@ class RegistrationSerializer(serializers.Serializer):
             recipient_name=full_name,
             verification_url=verification_url
         )
+        # incrementation du compteur du nombre de tentative d'envoie d'email
+        user.profile.verification_resend_count += 1
+
         return user
 
 

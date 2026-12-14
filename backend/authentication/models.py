@@ -48,6 +48,7 @@ class Profile(models.Model):
     country = models.CharField(max_length=255, blank=True)
     bio = models.TextField(blank=True)
     email_verified = models.BooleanField(default=False)
+    verification_resend_count = models.PositiveIntegerField(default=0)
 
     class Meta:
         constraints = [

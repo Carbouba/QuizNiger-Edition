@@ -1,6 +1,6 @@
 from django.urls import path
 
-from authentication.views import CurrentUserView, EmailVerificationView
+from authentication.views import CurrentUserView, EmailVerificationView, ResendVerificationView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from authentication.views import RegistrationView
 from .views import GameAnswerView, GameHintView, GameStartView
@@ -57,4 +57,5 @@ urlpatterns = [
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('register/', RegistrationView.as_view(), name='register'),
     path('verify-email/', EmailVerificationView.as_view(), name='verify-email'),
+    path('resend-verification/', ResendVerificationView.as_view(), name='resend-verification'),
 ]
