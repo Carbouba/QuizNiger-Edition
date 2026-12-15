@@ -301,14 +301,14 @@ export default function AccountProfileScreen() {
                                 playButtonClick()
                                 handleResendVerification()
                             }}
-                                    className="btn btn-3d-orange items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-bold "
+                                    className="btn btn-3d-orange items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-bold disabled:opacity-50"
                                     disabled={resendVerification}
                             >
                                 {resendVerification
-                                    ? <>
+                                    ? <div className="flex items-center justify-center gap-2">
                                         <Loader2 size={18} className="animate-spin"/>
-                                        <p className="mt-4 text-slate-600">Envoie en cours…</p>
-                                    </>
+                                        <p className="text-white">Envoie en cours…</p>
+                                    </div>
                                     : <span>Renvoyer l'email</span>}
                             </button>
                         </div>
