@@ -191,10 +191,11 @@ def _award_experience(game):
 
 def _finalize_game(game):
     """Clôture le score côté serveur et crédite l'EXP du compte, s'il existe."""
+    # La session doit être marquée terminée avant de vérifier les critères du bonus.
+    game.is_completed = True
     game.score = max(Decimal("0"), game.score)
     if _qualifies_for_end_game_bonus(game):
         game.score += Decimal("200")
-    game.is_completed = True
     _award_experience(game)
     game.save(
         update_fields=("score", "is_completed", "experience_earned")
