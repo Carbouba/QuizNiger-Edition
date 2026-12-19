@@ -378,3 +378,79 @@ class AdminApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class AdminContentApiTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="content-admin", email="content-admin@example.com",
+            password="MotDePasse-Solide-2026", is_staff=True,
+        )
+        self.player = User.objects.create_user(
+            username="content-player", email="content-player@example.com",
+            password="MotDePasse-Solide-2026",
+        )
+        self.category = Category.objects.create(
+            name="Histoire", slug="histoire", description="Histoire du Niger"
+        )
+
+    def test_staff_can_create_category(self):
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.post(
+            reverse("admin-categories"),
+            {"name": "Géographie", "description": "Pays et territoires"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(Category.objects.filter(name="Géographie").exists())
+
+    def test_staff_can_create_and_edit_question(self):
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.post(
+            reverse("admin-questions"),
+            {
+                "code": "capitale-niger-admin",
+                "text": "Quelle est la capitale du Niger ?",
+                "question_type": Question.Type.MULTIPLE_CHOICE,
+                "answer": "Niamey",
+                "options": ["Niamey", "Maradi", "Zinder"],
+                "category": self.category.pk,
+                "hint": "C'est la capitale.",
+                "explanation": "Niamey est la capitale du Niger.",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        question = Question.objects.get(code="capitale-niger-admin")
+        edited = self.client.patch(
+            reverse("admin-question-detail", args=[question.pk]),
+            {"is_active": False},
+            format="json",
+        )
+        self.assertEqual(edited.status_code, status.HTTP_200_OK)
+        question.refresh_from_db()
+        self.assertFalse(question.is_active)
+
+    def test_invalid_multiple_choice_question_is_rejected(self):
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.post(
+            reverse("admin-questions"),
+            {
+                "code": "qcm-invalide",
+                "text": "Question invalide ?",
+                "question_type": Question.Type.MULTIPLE_CHOICE,
+                "answer": "Bonne réponse",
+                "options": ["Option A", "Option B"],
+                "category": self.category.pk,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Question.objects.filter(code="qcm-invalide").exists())
+
+    def test_regular_player_cannot_access_content_management(self):
+        self.client.force_authenticate(user=self.player)
+        categories = self.client.get(reverse("admin-categories"))
+        questions = self.client.get(reverse("admin-questions"))
+        self.assertEqual(categories.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(questions.status_code, status.HTTP_403_FORBIDDEN)
