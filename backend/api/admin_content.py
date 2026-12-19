@@ -160,8 +160,6 @@ class AdminQuestionsView(APIView):
             question.save()
         except ValidationError as error:
             return Response(validation_errors(error), status=status.HTTP_400_BAD_REQUEST)
-        return Response({"code": "Ce code existe déjà."}, status=status.HTTP_400_BAD_REQUEST)
-            raise error
         return Response({
             "id": question.pk, "code": question.code, "text": question.text,
             "question_type": question.question_type, "answer": question.answer,
