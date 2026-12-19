@@ -5,6 +5,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from authentication.views import RegistrationView
 from .views import GameAnswerView, GameHintView, GameStartView
 from .admin_views import AdminDashboardView
+from .admin_players import AdminPlayersView
 from .social_views import (
     FriendshipDecisionView,
     FriendshipListView,
@@ -30,6 +31,7 @@ from .social_views import (
 
 urlpatterns = [
     path('admin/dashboard/', AdminDashboardView.as_view(), name='admin-dashboard'),
+    path('admin/players/', AdminPlayersView.as_view(), name='admin-players'),
     path('games/start/', GameStartView.as_view(), name='game-start'),
     path('games/answer/', GameAnswerView.as_view(), name='game-answer'),
     path('games/hint/', GameHintView.as_view(), name='game-hint'),
