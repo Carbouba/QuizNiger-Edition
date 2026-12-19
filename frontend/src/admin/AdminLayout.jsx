@@ -30,7 +30,7 @@ export default function AdminLayout() {
                     </div>
                 </div>
                 <nav className="flex gap-1 overflow-x-auto p-3 md:block md:space-y-1">
-                    {navigation.map((item) => {
+                    {navigation.filter((item) => item.to !== "/admin/roles" || user?.is_superuser).map((item) => {
                         const Icon = item.icon;
                         return item.ready ? (
                             <NavLink key={item.label} to={item.to} end={item.to === "/admin"} className={({ isActive }) => "flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition " + (isActive ? "bg-amber-400 text-slate-950" : "text-slate-300 hover:bg-white/10 hover:text-white")}>
