@@ -454,3 +454,61 @@ class AdminContentApiTests(APITestCase):
         questions = self.client.get(reverse("admin-questions"))
         self.assertEqual(categories.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(questions.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class AdminGamesApiTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="game-admin", email="game-admin@example.com",
+            password="MotDePasse-Solide-2026", is_staff=True,
+        )
+        self.player = User.objects.create_user(
+            username="game-player", email="game-player@example.com",
+            password="MotDePasse-Solide-2026",
+        )
+        self.profile = Profile.objects.create(user=self.player, full_name="Joueur Historique")
+        category = Category.objects.create(name="Sciences", slug="sciences")
+        self.question = Question.objects.create(
+            code="planete-bleue",
+            category=category,
+            text="Quelle planète est surnommée la planète bleue ?",
+            answer="Terre",
+            options=["Terre", "Mars"],
+        )
+        self.game = Game.objects.create(
+            user=self.player,
+            score=80,
+            experience_earned=10,
+            is_completed=True,
+        )
+        GameAnswer.objects.create(
+            game=self.game,
+            question=self.question,
+            position=1,
+            submitted_answer="Terre",
+            is_correct=True,
+            question_text=self.question.text,
+            correct_answer="Terre",
+            question_type_snapshot=Question.Type.MULTIPLE_CHOICE,
+            options_snapshot=["Terre", "Mars"],
+            explanation_snapshot="La Terre est surnommée la planète bleue.",
+        )
+
+    def test_staff_can_list_and_inspect_game_answers(self):
+        self.client.force_authenticate(user=self.admin)
+        listing = self.client.get(reverse("admin-games"), {"status": "completed"})
+        self.assertEqual(listing.status_code, status.HTTP_200_OK)
+        self.assertEqual(listing.data["count"], 1)
+        self.assertEqual(listing.data["results"][0]["player"], "Joueur Historique")
+
+        detail = self.client.get(reverse("admin-game-detail", args=[self.game.pk]))
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertEqual(detail.data["correct_answers"], 1)
+        self.assertEqual(detail.data["answers"][0]["submitted_answer"], "Terre")
+
+    def test_regular_player_cannot_access_game_administration(self):
+        self.client.force_authenticate(user=self.player)
+        listing = self.client.get(reverse("admin-games"))
+        detail = self.client.get(reverse("admin-game-detail", args=[self.game.pk]))
+        self.assertEqual(listing.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(detail.status_code, status.HTTP_403_FORBIDDEN)
