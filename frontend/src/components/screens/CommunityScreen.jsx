@@ -280,7 +280,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                         <motion.div
                             initial={{opacity: 0, y: 10}}
                             animate={{opacity: 1, y: 0}}
-                            // transition={{delay: index + 0.01}}
+                            transition={{delay: index * 0.05}}
                             key={player.id}
                             className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
                             {index + 1 === 1 ? <>
@@ -488,6 +488,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         initial={{opacity: 0, y: 10}}
                                         animate={{opacity: 1, y: 0}}
                                         transition={{delay: 0.2}}
+
                                         key={item.id}
                                         className="mt-2 flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
                                         <span
