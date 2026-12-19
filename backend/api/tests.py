@@ -579,3 +579,60 @@ class AdminGamesApiTests(APITestCase):
         detail = self.client.get(reverse("admin-game-detail", args=[self.game.pk]))
         self.assertEqual(listing.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(detail.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class AdminProgressAndRolesTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="root", email="root@example.com", password="Strong-Password-2026"
+        )
+        self.player = User.objects.create_user(
+            username="joueur-role", email="joueur-role@example.com", password="Strong-Password-2026"
+        )
+        self.profile = Profile.objects.create(user=self.player, full_name="Joueur Rôle")
+        self.staff = User.objects.create_user(
+            username="moderateur", email="moderateur@example.com",
+            password="Strong-Password-2026", is_staff=True,
+        )
+
+    def test_progress_and_settings_are_available_to_staff(self):
+        self.client.force_authenticate(user=self.staff)
+        progress = self.client.get(reverse("admin-progress"))
+        settings_response = self.client.get(reverse("admin-game-settings"))
+        self.assertEqual(progress.status_code, status.HTTP_200_OK)
+        self.assertEqual(settings_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(settings_response.data["score"]["end_game_bonus"], 200)
+        self.assertEqual(settings_response.data["experience"]["end_game_bonus"], 35)
+
+    def test_only_superuser_can_grant_and_revoke_staff_role(self):
+        self.client.force_authenticate(user=self.staff)
+        denied = self.client.patch(
+            reverse("admin-role-detail", args=[self.player.pk]),
+            {"is_staff": True}, format="json",
+        )
+        self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=self.admin)
+        granted = self.client.patch(
+            reverse("admin-role-detail", args=[self.player.pk]),
+            {"is_staff": True}, format="json",
+        )
+        self.assertEqual(granted.status_code, status.HTTP_200_OK)
+        self.player.refresh_from_db()
+        self.assertTrue(self.player.is_staff)
+
+    def test_superuser_cannot_change_own_role_or_demote_another_superuser(self):
+        self.client.force_authenticate(user=self.admin)
+        own_change = self.client.patch(
+            reverse("admin-role-detail", args=[self.admin.pk]),
+            {"is_staff": False}, format="json",
+        )
+        self.assertEqual(own_change.status_code, status.HTTP_400_BAD_REQUEST)
+        other_root = User.objects.create_superuser(
+            username="root-two", email="root-two@example.com", password="Strong-Password-2026"
+        )
+        protected = self.client.patch(
+            reverse("admin-role-detail", args=[other_root.pk]),
+            {"is_staff": False}, format="json",
+        )
+        self.assertEqual(protected.status_code, status.HTTP_403_FORBIDDEN)
