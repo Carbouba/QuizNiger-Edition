@@ -122,9 +122,9 @@ class AdminQuestionsView(APIView):
                          "results": results})
 
     def post(self, request):
-        return self.save_question(request, None)
+        return self.save_question(request, None, creating=True)
 
-    def save_question(self, request, question):
+    def save_question(self, request, question, creating=False):
         data = request.data
         allowed = {"code", "text", "question_type", "answer", "options", "hint",
                    "explanation", "source", "category", "is_active"}
@@ -160,9 +160,7 @@ class AdminQuestionsView(APIView):
             question.save()
         except ValidationError as error:
             return Response(validation_errors(error), status=status.HTTP_400_BAD_REQUEST)
-        except Exception as error:
-            if question.code and Question.objects.filter(code=question.code).exclude(pk=question.pk).exists():
-                return Response({"code": "Ce code existe déjà."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"code": "Ce code existe déjà."}, status=status.HTTP_400_BAD_REQUEST)
             raise error
         return Response({
             "id": question.pk, "code": question.code, "text": question.text,
@@ -170,7 +168,7 @@ class AdminQuestionsView(APIView):
             "options": question.options, "hint": question.hint, "explanation": question.explanation,
             "source": question.source, "is_active": question.is_active,
             "category": {"id": question.category_id, "name": question.category.name},
-        }, status=status.HTTP_201_CREATED if question._state.adding is False and getattr(request, "_admin_created", False) else status.HTTP_200_OK)
+        }, status=status.HTTP_201_CREATED if creating else status.HTTP_200_OK)
 
 
 class AdminQuestionDetailView(APIView):
