@@ -16,6 +16,7 @@ import AdminRoute from "./admin/AdminRoute.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
 import AdminDashboard from "./admin/pages/AdminDashboard.jsx";
 import AdminPlayers from "./admin/pages/AdminPlayers.jsx";
+import AdminPlayerDetail from "./admin/pages/AdminPlayerDetail.jsx";
 
 const AuthScreen = lazy(() => import('./components/screens/AuthScreen.jsx'));
 const VerifyEmailScreen = lazy(() => import('./components/screens/VerifyEmailScreen.jsx'));
@@ -62,6 +63,7 @@ function App() {
                         <Route path="/admin" element={<AdminLayout />}>
                             <Route index element={<AdminDashboard />} />
                             <Route path="players" element={<AdminPlayers />} />
+                            <Route path="players/:id" element={<AdminPlayerDetail />} />
                         </Route>
                     </Route>
                     {/* 1. Landing Page principale */}
