@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {Bell, Check, Star, Trophy, UserRound, Users, ChessQueen} from 'lucide-react';
+import {Bell, Check, Star, Trophy, UserRound, Users, ChessQueen, Globe2Icon, LucideMapPin} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {useQuizGame} from '../hooks/useQuizGame.jsx';
 import {getAccessToken} from '../../services/auth.js';
@@ -29,6 +29,7 @@ const TABS = [
     {id: 'notifications', label: 'Notifications', icon: Bell},
     {id: 'reviews', label: 'Avis', icon: Star},
 ];
+
 
 function getErrorMessage(error) {
     const data = error.response?.data;
@@ -63,6 +64,13 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
     const [teamForm, setTeamForm] = useState({team_name: '', slogan: '', capacity: '10'});
     const [friendUsername, setFriendUsername] = useState('');
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
+    const [scope, setScope] = useState('world');
+    const [friendsTab, setFriendsTab] = useState('my-friends');
+
+    const SCOPEFILTER = [
+        {id: 'world', label: 'Mondiale', icon: Globe2Icon},
+        {id: 'country', label: `${user?.country}`, icon: LucideMapPin},
+    ]
 
 
     const reload = useCallback(() => {
@@ -71,14 +79,21 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
     }, []);
 
     useEffect(() => {
+        setTimeout(() => {
+            setError('')
+            setNotice('')
+        }, 3000)
+    }, [notice, error]);
+
+    useEffect(() => {
         let active = true;
         const loadTab = async () => {
             try {
                 if (activeTab === 'leaderboard') {
-                    const data = await listLeaderboard();
+                    const data = await listLeaderboard(`${scope}`);
                     if (active) {
                         setLeaderboard(data)
-                        console.log('leaderboard',data)
+                        console.log('leaderboard', data)
                     }
                 } else if (activeTab === 'teams') {
                     const data = await listTeams();
@@ -108,7 +123,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
         return () => {
             active = false;
         };
-    }, [activeTab, canInteract, refreshKey]);
+    }, [activeTab, canInteract, refreshKey, scope]);
 
     const selectedTeamId = selectedTeam?.id;
     useEffect(() => {
@@ -151,11 +166,9 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
         );
     };
 
-    const handleFriendRequest = (event) => {
-        event.preventDefault();
+    const handleFriendRequest = (username) => {
         runAction(async () => {
-            await requestFriend(friendUsername.trim());
-            setFriendUsername('');
+            await requestFriend(username.trim());
         }, 'Demande d’amitié envoyée.');
     };
 
@@ -188,11 +201,22 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
             )}
             {isAuthenticated && !canInteract && (
                 <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-                    Vérifie l’adresse e-mail associée à ton compte depuis le lien reçu par e-mail pour activer les fonctions sociales.
+                    Vérifie l’adresse e-mail associée à ton compte depuis le lien reçu par e-mail pour activer les
+                    fonctions sociales.
                 </div>
             )}
-            {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
-            {notice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{notice}</p>}
+            {error && <motion.p
+                initial={{opacity: 0}}
+                animate={{opacity: 1}}
+                exit={{opacity: 0}}
+                role="alert"
+                className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</motion.p>}
+            {notice && <motion.p
+                initial={{opacity: 0}}
+                animate={{opacity: 1}}
+                exit={{opacity: 0}}
+                role="status"
+                className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{notice}</motion.p>}
 
             <div className=" mb-6 flex gap-2 overflow-x-auto pb-2">
                 {TABS.map(({id, label, icon: Icon}) => (
@@ -220,69 +244,109 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                         {/*</span>}*/}
                     </button>
                 ))}
+
             </div>
+            {activeTab === 'leaderboard' && (
+                <div className=" mb-6 flex gap-2 overflow-x-auto pb-2">
+                    {SCOPEFILTER.map(({id, label, icon: Icon}) => (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => {
+                                setError('');
+                                setLoading(true);
+                                setScope(id);
+                            }}
+                            className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
+                                scope === id ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
+                            }`}
+                        >
+                            <Icon size={16}/> {user?.country ? label : id === 'world' && label}
+                        </button>
+                    ))}
+
+                </div>
+
+            )}
 
             {loading && <p className="mb-4 text-sm text-slate-500">Chargement…</p>}
 
             {activeTab === 'leaderboard' && (
                 <motion.div
-                initial={{opacity: 0, y: 10}}
-                animate={{opacity: 1, y: 0}}
+                    initial={{opacity: 0, y: 10}}
+                    animate={{opacity: 1, y: 0}}
                     className="overflow-hidden   space-y-2">
                     {leaderboard.map((player, index) => (
                         <motion.div
                             initial={{opacity: 0, y: 10}}
                             animate={{opacity: 1, y: 0}}
-                            key={player.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                            // transition={{delay: index + 0.01}}
+                            key={player.id}
+                            className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
                             {index + 1 === 1 ? <>
-                                <span className="p-3 rounded-xl bg-qn-terracotta text-white flex items-center justify-center">
-                                <Trophy size={22} />
+                                <span
+                                    className="p-3 rounded-xl bg-qn-terracotta text-white flex items-center justify-center">
+                                <Trophy size={22}/>
                             </span>
-                            </> :  <span className={`font-display  font-black p-3 rounded-xl  ${index + 1 === 2 && "bg-qn-sungold text-white"} ${index + 1 === 3 && "bg-qn-sun-highlight text-white"}  text-slate-500`}>#{index + 1}</span>}
+                            </> : <span
+                                className={`font-display  font-black p-3 rounded-xl  ${index + 1 === 2 && "bg-qn-sungold text-white"} ${index + 1 === 3 && "bg-qn-oasis text-white"}  text-slate-500`}>#{index + 1}</span>}
 
                             <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
-                                 <div className="relative mb-4">
-                                     <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                    {player?.profile_picture
-                                        ? <img src={player?.profile_picture} alt="" className="h-full w-full object-cover"/>
-                                        : <span className="font-display text-2xl font-bold text-qn-terracotta">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
-                                </div>
-                                     {index + 1 === 1 &&
-                                         <>
+                                <div className="relative mb-4">
+                                    <div
+                                        className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
+                                        {player?.profile_picture
+                                            ? <img src={player?.profile_picture} alt=""
+                                                   className="h-full w-full object-cover"/>
+                                            : <span
+                                                className="font-display text-2xl font-bold text-qn-terracotta">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                    </div>
+                                    {index + 1 === 1 &&
+                                        <>
                                              <span
-                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-terracotta text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
+                                                 className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-terracotta text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
                                             Sarki
                                         </span>
-                                             <span
-                                                 className="p-1 w-5.5 h-5.5 absolute -top-2 -right-1.5 shadow-md rounded-full bg-qn-terracotta text-white flex items-center justify-center">
+                                            <span
+                                                className="p-1 w-5.5 h-5.5 absolute -top-2 -right-1.5 shadow-md rounded-full bg-qn-terracotta text-white flex items-center justify-center">
                                                  <ChessQueen className="w-5 h-5"/>
                                              </span>
-                                         </>
-                                     }
-                                     {index + 1 === 2 && <span
+                                        </>
+                                    }
+                                    {index + 1 === 2 && <span
                                         className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-sungold text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
                                             Grand maître
                                         </span>}
-                                     { index + 1 === 3 && <span
-                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-sun-highlight text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
+                                    {index + 1 === 3 && <span
+                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-oasis text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
                                             Savant du sahel
                                         </span>}
-                                 </div>
-                               <div>
+                                </div>
+                                <div>
                                     <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{player.full_name}</p>
-                                <p className="text-xs text-slate-500">@{player.username} · <span className="font-bold text-black">Niv.</span>{player.level} <span className="font-bold text-black">· Score : </span> {player.best_score} Pts</p>
-                                   <span className="font-display font-bold text-slate-800  md:hidden ml-1 text-sm">{player?.total_exp}  <span className="font-normal text-slate-500">XP</span></span>
-                               </div>
+                                    <p className="text-xs text-slate-500">@{player.username}  <span className="text-xs text-slate-500">· {player?.country} · </span>
+                                        <span className="text-black text-[12px]">Niv.{player.level}</span>
+                                        <span className="text-black  text-[12px]"> · Score  {player.best_score} Pts</span>
+                                    </p>
+                                    {/*<span className="font-display font-bold text-slate-800  md:hidden ml-1 text-sm">{player?.total_exp}*/}
+                                    {/*    <span className="font-normal text-slate-500">XP</span></span>*/}
+                                </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <span className="font-display font-bold text-slate-800 hidden md:flex justify-center md:gap-1">{player?.total_exp } <span className="font-normal text-slate-500"> XP</span></span>
-                                <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir profil </Link>
-                                <Link to={`/u/${player.username}`} className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
+                                <span
+                                    className="font-display font-bold text-slate-800  md:flex justify-center md:gap-1">{player?.total_exp}
+                                    <span className="font-normal text-slate-500"> XP</span></span>
+                                <Link to={`/u/${player.username}`}
+                                      className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
+                                    profil </Link>
+                                <Link to={`/u/${player.username}`}
+                                      className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
                             </div>
 
                         </motion.div>
                     ))}
-                    {!loading && leaderboard.length === 0 && <p className="p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+                    {!loading && leaderboard.length === 0 &&
+                        <p className="p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
                     {loading && <p className="p-6 text-sm text-slate-500">Chargement des joueurs...</p>}
                 </motion.div>
             )}
@@ -294,8 +358,15 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                     className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <div className="space-y-3">
                         {teams.map((team) => (
-                            <article key={team.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                                <button type="button" onClick={() => setSelectedTeam({id: team.id})} className="text-left">
+                            <article key={team.id}
+                                     className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                                {/*<div className="h-24 w-24  shrink-0 flex items-center justify-center overflow-hidden  rounded-3xl border-4 border-white/20 bg-white/10">*/}
+                                {/*    {team?.team_picture*/}
+                                {/*        ? <img src={team?.team_picture} alt="" className="h-full w-full object-cover"/>*/}
+                                {/*        : <span className="font-display text-5xl font-bold text-white/50">{(team?.team_name || 'QN').slice(0, 2).toUpperCase()}</span>}*/}
+                                {/*</div>*/}
+                                <button type="button" onClick={() => setSelectedTeam({id: team.id})}
+                                        className="text-left">
                                     <h2 className="font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
                                     <p className="mt-1 text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
                                     <p className="mt-3 text-xs font-semibold text-slate-500">
@@ -303,17 +374,20 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                     </p>
                                 </button>
                                 <div className="mt-4 flex flex-wrap gap-2">
-                                    <Link to={`/teams/${team.slug || team.id}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir équipe</Link>
+                                    <Link to={`/teams/${team.slug || team.id}`}
+                                          className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir
+                                        équipe</Link>
                                     <button
                                         type="button"
                                         onClick={() => runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée.')}
                                         disabled={!canInteract}
-                                        className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-40"
+                                        className="btn-3d-green rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-40"
                                     >
                                         Demander à rejoindre
                                     </button>
                                     {selectedTeam?.id === team.id && (
-                                        <button type="button" onClick={() => setSelectedTeam(null)} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold">
+                                        <button type="button" onClick={() => setSelectedTeam(null)}
+                                                className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold">
                                             Fermer les détails
                                         </button>
                                     )}
@@ -323,7 +397,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         <p className="mb-2 text-xs font-black uppercase tracking-wide text-slate-500">Membres</p>
                                         <div className="flex flex-wrap gap-2">
                                             {selectedTeam.members.map((member) => (
-                                                <span key={member.id} className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs">
+                                                <span key={member.id}
+                                                      className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs">
                                                     @{member.username} · niv. {member.level}
                                                 </span>
                                             ))}
@@ -344,10 +419,13 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 )}
                             </article>
                         ))}
-                        {!loading && teams.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucune équipe n’a encore été créée.</p>}
+                        {!loading && teams.length === 0 &&
+                            <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucune équipe n’a encore été
+                                créée.</p>}
                     </div>
 
-                    <form onSubmit={handleCreateTeam} className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <form onSubmit={handleCreateTeam}
+                          className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <h2 className="font-display text-lg font-bold">Créer une équipe</h2>
                         <input
                             aria-label="Nom de l’équipe"
@@ -375,7 +453,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                             />
                         </label>
-                        <button disabled={!canInteract} className="btn-3d-green w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-40">
+                        <button disabled={!canInteract}
+                                className="btn-3d-green w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-40">
                             Créer l’équipe
                         </button>
                     </form>
@@ -386,47 +465,162 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                 <motion.div
                     initial={{opacity: 0, y: 10}}
                     animate={{opacity: 1, y: 0}}
-                    className="grid gap-5 lg:grid-cols-2">
+                    className="grid gap-5 lg:grid-cols-2 ">
                     <div className="space-y-5">
-                        <form onSubmit={handleFriendRequest} className="flex gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-                            <input
-                                aria-label="Nom de joueur"
-                                placeholder="Nom de joueur"
-                                value={friendUsername}
-                                onChange={(event) => setFriendUsername(event.target.value)}
-                                required
-                                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                            />
-                            <button disabled={!canInteract} className="rounded-lg bg-qn-oasis px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Ajouter</button>
-                        </form>
                         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                            <h2 className="mb-3 font-display text-lg font-bold">Mes amis</h2>
-                            {friends.map((item) => (
-                                <p key={item.id} className="border-t border-slate-100 py-3 text-sm">
-                                    <strong>{item.friend.full_name}</strong> <span className="text-slate-500">@{item.friend.username}</span>
-                                </p>
-                            ))}
-                            {!loading && friends.length === 0 && <p className="text-sm text-slate-500">Tu n’as pas encore d’amis.</p>}
+                            <div className="flex items-center gap-3 mb-3">
+                                <button
+                                    onClick={() => setFriendsTab('my-friends')}
+                                    className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
+                                        friendsTab === 'my-friends' ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
+                                    }`}>Mes amis
+                                </button>
+                                <button
+                                    onClick={() => setFriendsTab('request-friend')}
+                                    className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
+                                        friendsTab === 'request-friend' ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
+                                    }`}>Demandes en attente
+                                </button>
+                            </div>
+                            {friendsTab === 'my-friends' && <>
+                                {friends.map((item, index) => (
+                                    <motion.div
+                                        initial={{opacity: 0, y: 10}}
+                                        animate={{opacity: 1, y: 0}}
+                                        transition={{delay: 0.2}}
+                                        key={item.id}
+                                        className="mt-2 flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                                        <span
+                                            className={`font-display  font-black p-3 rounded-xl   text-slate-500`}>#{index + 1}</span>
+                                        <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
+                                            <div className="relative mb-4">
+                                                <div
+                                                    className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
+                                                    {item?.friend?.profile_picture
+                                                        ? <img src={item?.friend?.profile_picture} alt=""
+                                                               className="h-full w-full object-cover"/>
+                                                        : <span
+                                                            className="font-display text-2xl font-bold text-qn-terracotta">{(item?.friend?.full_name || item?.friend?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{item?.friend?.full_name}</p>
+                                                <p className="text-xs text-slate-500">@{item?.friend?.username} · <span
+                                                    className="font-bold text-black">Niv.</span>{item?.friend?.level}
+                                                    <span
+                                                        className="font-bold text-black">· Score : </span> {item?.friend?.best_score} Pts
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <Link to={`/u/${item?.friend?.username}`}
+                                                  className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
+                                                profil </Link>
+                                            <Link to={`/u/${item?.friend?.username}`}
+                                                  className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
+                                        </div>
+                                    </motion.div>
+                                ))}
+                                {!loading && friends.length === 0 &&
+                                    <p className="text-sm text-slate-500">Tu n’as pas encore d’amis.</p>}
+                            </>}
+                            {friendsTab === 'request-friend' && <>
+                                    {friendRequests.map((item) => {
+                                        const incoming = item.requested_by !== user?.user_name;
+                                        return (
+                                                <motion.div
+                                                    initial={{opacity: 0, y: 10}}
+                                                    animate={{opacity: 1, y: 0}}
+                                                    transition={{delay: 0.4}}
+                                                    key={item.id}
+                                                    className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 mt-2 shadow-xs  hover:bg-slate-100/20">
+                                                    <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
+                                                        <div className="relative">
+                                                            <div
+                                                                className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
+                                                                {item?.friend?.profile_picture
+                                                                    ? <img src={item?.friend?.profile_picture} alt=""
+                                                                           className="h-full w-full object-cover"/>
+                                                                    : <span
+                                                                        className="font-display text-2xl font-bold text-qn-terracotta">{(item?.friend?.full_name || item?.friend?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{item?.friend?.full_name}</p>
+                                                            <p className="text-xs text-slate-500">@{item?.friend?.username} </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-3">
+                                                        {incoming && (
+                                                            <div className="flex gap-2">
+                                                                <button type="button"
+                                                                        onClick={() => runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')}
+                                                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Accepter
+                                                                </button>
+                                                                <button type="button"
+                                                                        onClick={() => runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')}
+                                                                        className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 btn-3d-red">Refuser
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </motion.div>
+
+                                        );
+                                    })}
+                                    {!loading && friendRequests.length === 0 &&
+                                        <p className="text-sm text-slate-500">Aucune demande en attente.</p>}
+                            </>}
                         </div>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                        <h2 className="mb-3 font-display text-lg font-bold">Demandes en attente</h2>
-                        {friendRequests.map((item) => {
-                            const incoming = item.requested_by !== user?.user_name;
-                            return (
-                                <div key={item.id} className="border-t border-slate-100 py-3">
-                                    <p className="text-sm font-bold">@{item.friend.username}</p>
-                                    <p className="text-xs text-slate-500">{incoming ? 'Demande reçue' : 'Demande envoyée'}</p>
-                                    {incoming && (
-                                        <div className="mt-2 flex gap-2">
-                                            <button type="button" onClick={() => runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')} className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800">Accepter</button>
-                                            <button type="button" onClick={() => runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')} className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800">Refuser</button>
-                                        </div>
-                                    )}
+                    <div className="space-y-5">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                            <div className="flex items-center gap-3 mb-3">
+                                <p
+                                    className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold `}>
+                                    Ajouter des amis
+                                </p>
+                            </div>
+                            <motion.div
+                    initial={{opacity: 0, y: 10}}
+                    animate={{opacity: 1, y: 0}}
+                    className="overflow-hidden   space-y-2">
+                    {leaderboard.map((player) => (
+                        <motion.div
+                            initial={{opacity: 0, y: 10}}
+                            animate={{opacity: 1, y: 0}}
+                            key={player.id}
+                            className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                            <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
+                                <div className="relative mb-4">
+                                    <div
+                                        className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
+                                        {player?.profile_picture
+                                            ? <img src={player?.profile_picture} alt=""
+                                                   className="h-full w-full object-cover"/>
+                                            : <span
+                                                className="font-display text-2xl font-bold text-qn-terracotta">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                    </div>
                                 </div>
-                            );
-                        })}
-                        {!loading && friendRequests.length === 0 && <p className="text-sm text-slate-500">Aucune demande en attente.</p>}
+                                <div>
+                                    <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{player.full_name}</p>
+                                    <p className="text-xs text-slate-500">@{player.username}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button type="button"
+                                        onClick={() => handleFriendRequest(player?.username)}
+                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Ajouter
+                                </button>
+                            </div>
+
+                        </motion.div>
+                    ))}
+                    {!loading && leaderboard.length === 0 &&
+                        <p className="p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+                    {loading && <p className="p-6 text-sm text-slate-500">Chargement des joueurs...</p>}
+                </motion.div>
+                        </div>
                     </div>
                 </motion.div>
             )}
@@ -437,7 +631,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                     animate={{opacity: 1, y: 0}}
                     className="space-y-3">
                     {notifications.map((notification) => (
-                        <article key={notification.id} className={`rounded-2xl border p-4 ${notification.is_read ? 'border-slate-200 bg-white' : 'border-amber-200 bg-amber-50'}`}>
+                        <article key={notification.id}
+                                 className={`rounded-2xl border p-4 ${notification.is_read ? 'border-slate-200 bg-white' : 'border-amber-200 bg-amber-50'}`}>
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <p className="text-sm font-semibold text-slate-800">{notification.content}</p>
@@ -446,24 +641,31 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                     </p>
                                 </div>
                                 {!notification.is_read && (
-                                    <button type="button" title="Marquer comme lue" onClick={() => runAction(() => markNotificationRead(notification.id), 'Notification marquée comme lue.')} className="rounded-lg p-2 text-slate-500 hover:bg-white">
+                                    <button type="button" title="Marquer comme lue"
+                                            onClick={() => runAction(() => markNotificationRead(notification.id), 'Notification marquée comme lue.')}
+                                            className="rounded-lg p-2 text-slate-500 hover:bg-white">
                                         <Check size={17}/>
                                     </button>
                                 )}
                             </div>
                             {notification.notification_type === 'team_join_request' && (
                                 <div className="mt-3 flex gap-2">
-                                    <button type="button" disabled={!canInteract} onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'approve'), 'Demande d’équipe acceptée.')} className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-40">
+                                    <button type="button" disabled={!canInteract}
+                                            onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'approve'), 'Demande d’équipe acceptée.')}
+                                            className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-40">
                                         Accepter la demande
                                     </button>
-                                    <button type="button" disabled={!canInteract} onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'reject'), 'Demande d’équipe refusée.')} className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 disabled:opacity-40">
+                                    <button type="button" disabled={!canInteract}
+                                            onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'reject'), 'Demande d’équipe refusée.')}
+                                            className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 disabled:opacity-40">
                                         Refuser
                                     </button>
                                 </div>
                             )}
                         </article>
                     ))}
-                    {!loading && notifications.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Tu n’as aucune notification.</p>}
+                    {!loading && notifications.length === 0 &&
+                        <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Tu n’as aucune notification.</p>}
                 </motion.div>
             )}
 
@@ -477,15 +679,19 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             <article key={review.id} className="rounded-2xl border border-slate-200 bg-white p-5">
                                 <div className="flex items-center justify-between gap-3">
                                     <p className="font-bold text-slate-900">@{review.username}</p>
-                                    <span className="text-sm font-bold text-amber-600">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
+                                    <span
+                                        className="text-sm font-bold text-amber-600">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
                                 </div>
                                 <p className="mt-3 text-sm leading-relaxed text-slate-700">{review.content}</p>
                                 <p className="mt-3 text-xs text-slate-400">{formatDate(review.created_at)}</p>
                             </article>
                         ))}
-                        {!loading && reviews.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucun avis publié pour le moment.</p>}
+                        {!loading && reviews.length === 0 &&
+                            <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucun avis publié pour le
+                                moment.</p>}
                     </div>
-                    <form onSubmit={handleCreateReview} className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+                    <form onSubmit={handleCreateReview}
+                          className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
                         <h2 className="font-display text-lg font-bold">Partager un avis</h2>
                         <select
                             aria-label="Note"
@@ -505,7 +711,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             placeholder="Qu’aimerais-tu partager ?"
                             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                         />
-                        <button disabled={!canInteract} className="btn-3d-green w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-40">Publier mon avis</button>
+                        <button disabled={!canInteract}
+                                className="btn-3d-green w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-40">Publier
+                            mon avis
+                        </button>
                     </form>
                 </motion.div>
             )}
