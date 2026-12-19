@@ -8,6 +8,7 @@ from .admin_views import AdminDashboardView
 from .admin_players import AdminPlayersView
 from .admin_player_detail import AdminPlayerDetailView
 from .admin_content import AdminCategoriesView, AdminCategoryDetailView, AdminQuestionsView, AdminQuestionDetailView
+from .admin_games import AdminGamesView, AdminGameDetailView
 from .social_views import (
     FriendshipDecisionView,
     FriendshipListView,
@@ -39,6 +40,8 @@ urlpatterns = [
     path('admin/categories/<int:pk>/', AdminCategoryDetailView.as_view(), name='admin-category-detail'),
     path('admin/questions/', AdminQuestionsView.as_view(), name='admin-questions'),
     path('admin/questions/<int:pk>/', AdminQuestionDetailView.as_view(), name='admin-question-detail'),
+    path('admin/games/', AdminGamesView.as_view(), name='admin-games'),
+    path('admin/games/<int:pk>/', AdminGameDetailView.as_view(), name='admin-game-detail'),
     path('games/start/', GameStartView.as_view(), name='game-start'),
     path('games/answer/', GameAnswerView.as_view(), name='game-answer'),
     path('games/hint/', GameHintView.as_view(), name='game-hint'),
