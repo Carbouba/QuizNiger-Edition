@@ -28,6 +28,8 @@ class CurrentUserView(APIView):
             "email": request.user.email,
             "email_verified": profile.email_verified if profile else False,
             "member_since": request.user.date_joined if profile else None,
+            "is_staff": request.user.is_staff,
+            "is_superuser": request.user.is_superuser,
         })
 
 class RegistrationView(CreateAPIView):

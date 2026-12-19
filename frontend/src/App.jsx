@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header.jsx';
 import LandingPage from './components/screens/LandingPage.jsx';
 import BlogPage from './components/screens/BlogPage.jsx';
@@ -12,6 +12,16 @@ import { getAccessToken } from './services/auth.js';
 import { saveGoAnonymousa } from './services/api.js';
 import {useAuth} from "./context/AuthContext.jsx";
 import BottomNavigation from "./components/layout/BottomNavigation.jsx";
+import AdminRoute from "./admin/AdminRoute.jsx";
+import AdminLayout from "./admin/AdminLayout.jsx";
+import AdminDashboard from "./admin/pages/AdminDashboard.jsx";
+import AdminPlayers from "./admin/pages/AdminPlayers.jsx";
+import AdminPlayerDetail from "./admin/pages/AdminPlayerDetail.jsx";
+import AdminContent from "./admin/pages/AdminContent.jsx";
+import AdminGames from "./admin/pages/AdminGames.jsx";
+import AdminProgress from "./admin/pages/AdminProgress.jsx";
+import AdminRoles from "./admin/pages/AdminRoles.jsx";
+import AdminSettings from "./admin/pages/AdminSettings.jsx";
 
 const AuthScreen = lazy(() => import('./components/screens/AuthScreen.jsx'));
 const VerifyEmailScreen = lazy(() => import('./components/screens/VerifyEmailScreen.jsx'));
@@ -25,6 +35,8 @@ function App() {
     const { isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
     const {user, signOut} = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const isAdminArea = location.pathname.startsWith("/admin");
     console.log((user))
 
     const handleLogout = async () => {
@@ -36,20 +48,34 @@ function App() {
     return (
         <div className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-amber-900">
             {/* Header global dynamique */}
-            <Header
-                user={user}
-                isMuted={isMuted}
-                toggleSound={toggleSound}
-                onButtonClick={playButtonClick}
-                onLogout={handleLogout}
-                isAuthenticated={Boolean(getAccessToken())}
-            />
+            {!isAdminArea && (
+                <Header
+                    user={user}
+                    isMuted={isMuted}
+                    toggleSound={toggleSound}
+                    onButtonClick={playButtonClick}
+                    onLogout={handleLogout}
+                    isAuthenticated={Boolean(getAccessToken())}
+                />
+            )}
 
 
             {/* Corps principal avec routage */}
             <main className="flex-1 w-full flex flex-col pb-20">
                 <Suspense fallback={<div className="mx-auto w-full max-w-6xl px-4 py-10 text-sm text-slate-500">Chargement…</div>}>
                 <Routes>
+                    <Route element={<AdminRoute />}>
+                        <Route path="/admin" element={<AdminLayout />}>
+                            <Route index element={<AdminDashboard />} />
+                            <Route path="players" element={<AdminPlayers />} />
+                            <Route path="players/:id" element={<AdminPlayerDetail />} />
+                            <Route path="content" element={<AdminContent />} />
+                            <Route path="games" element={<AdminGames />} />
+                            <Route path="progress" element={<AdminProgress />} />
+                            <Route path="roles" element={<AdminRoles />} />
+                            <Route path="settings" element={<AdminSettings />} />
+                        </Route>
+                    </Route>
                     {/* 1. Landing Page principale */}
                     <Route
                         path="/"
@@ -99,7 +125,7 @@ function App() {
                 </Suspense>
 
             </main>
-            <BottomNavigation onButtonClick={playButtonClick}/>
+            {!isAdminArea && <BottomNavigation onButtonClick={playButtonClick} />}
         </div>
     );
 }

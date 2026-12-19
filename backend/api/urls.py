@@ -4,6 +4,14 @@ from authentication.views import CurrentUserView, EmailVerificationView, ResendV
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from authentication.views import RegistrationView
 from .views import GameAnswerView, GameHintView, GameStartView
+from .admin_views import AdminDashboardView
+from .admin_players import AdminPlayersView
+from .admin_player_detail import AdminPlayerDetailView
+from .admin_content import AdminCategoriesView, AdminCategoryDetailView, AdminQuestionsView, AdminQuestionDetailView
+from .admin_games import AdminGamesView, AdminGameDetailView
+from .admin_progress import AdminProgressView
+from .admin_roles import AdminRolesView
+from .admin_settings import AdminGameSettingsView
 from .social_views import (
     FriendshipDecisionView,
     FriendshipListView,
@@ -28,6 +36,19 @@ from .social_views import (
 )
 
 urlpatterns = [
+    path('admin/dashboard/', AdminDashboardView.as_view(), name='admin-dashboard'),
+    path('admin/players/', AdminPlayersView.as_view(), name='admin-players'),
+    path('admin/players/<int:pk>/', AdminPlayerDetailView.as_view(), name='admin-player-detail'),
+    path('admin/categories/', AdminCategoriesView.as_view(), name='admin-categories'),
+    path('admin/categories/<int:pk>/', AdminCategoryDetailView.as_view(), name='admin-category-detail'),
+    path('admin/questions/', AdminQuestionsView.as_view(), name='admin-questions'),
+    path('admin/questions/<int:pk>/', AdminQuestionDetailView.as_view(), name='admin-question-detail'),
+    path('admin/games/', AdminGamesView.as_view(), name='admin-games'),
+    path('admin/games/<int:pk>/', AdminGameDetailView.as_view(), name='admin-game-detail'),
+    path('admin/progress/', AdminProgressView.as_view(), name='admin-progress'),
+    path('admin/roles/', AdminRolesView.as_view(), name='admin-roles'),
+    path('admin/roles/<int:pk>/', AdminRolesView.as_view(), name='admin-role-detail'),
+    path('admin/settings/', AdminGameSettingsView.as_view(), name='admin-game-settings'),
     path('games/start/', GameStartView.as_view(), name='game-start'),
     path('games/answer/', GameAnswerView.as_view(), name='game-answer'),
     path('games/hint/', GameHintView.as_view(), name='game-hint'),
