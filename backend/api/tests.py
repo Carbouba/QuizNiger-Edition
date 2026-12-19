@@ -111,6 +111,24 @@ class GameApiTests(APITestCase):
         self.assertEqual(_experience_breakdown(six_correct)["end_game_bonus"], 0)
         self.assertEqual(_experience_breakdown(seven_with_hint)["end_game_bonus"], 0)
 
+    def test_score_end_game_bonus_uses_the_same_seven_correct_rule(self):
+        from .game_services import _finalize_game
+
+        seven_correct = self._build_completed_game_for_xp(7)
+        six_correct = self._build_completed_game_for_xp(6)
+        seven_with_hint = self._build_completed_game_for_xp(7, hints_used=1)
+
+        _finalize_game(seven_correct)
+        _finalize_game(six_correct)
+        _finalize_game(seven_with_hint)
+
+        seven_correct.refresh_from_db()
+        six_correct.refresh_from_db()
+        seven_with_hint.refresh_from_db()
+        self.assertEqual(seven_correct.score, 200)
+        self.assertEqual(six_correct.score, 0)
+        self.assertEqual(seven_with_hint.score, 0)
+
     def test_incomplete_game_does_not_award_experience(self):
         start = self.start_game(authenticated=True)
         game_id = start.data["game_id"]
