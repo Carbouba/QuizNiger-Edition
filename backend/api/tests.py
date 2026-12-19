@@ -254,3 +254,54 @@ class GameApiTests(APITestCase):
         self.assertTrue(answer.data["game_completed"])
         self.assertFalse(answer.data["score_saved"])
         self.assertIsNone(Game.objects.get(session_key=game_id).user)
+
+
+class AdminApiTests(APITestCase):
+    """Vérifie que les données d'administration sont réservées au staff."""
+
+    def setUp(self):
+        self.staff_user = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="MotDePasse-Solide-2026",
+            is_staff=True,
+        )
+        self.player = User.objects.create_user(
+            username="joueur-admin-test",
+            email="joueur-admin-test@example.com",
+            password="MotDePasse-Solide-2026",
+        )
+        self.profile = Profile.objects.create(
+            user=self.player,
+            full_name="Joueur Administration",
+            level=3,
+            current_exp=20,
+            total_exp=220,
+        )
+
+    def test_regular_player_cannot_access_admin_dashboard(self):
+        self.client.force_authenticate(user=self.player)
+        response = self.client.get(reverse("admin-dashboard"))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_staff_can_access_admin_dashboard(self):
+        self.client.force_authenticate(user=self.staff_user)
+        response = self.client.get(reverse("admin-dashboard"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["counts"]["players"], 1)
+        self.assertEqual(response.data["total_experience"], 220)
+
+    def test_staff_can_search_player_directory(self):
+        self.client.force_authenticate(user=self.staff_user)
+        response = self.client.get(
+            reverse("admin-players"),
+            {"search": "Joueur Administration"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["username"], "joueur-admin-test")
+
+    def test_regular_player_cannot_access_player_directory(self):
+        self.client.force_authenticate(user=self.player)
+        response = self.client.get(reverse("admin-players"))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
