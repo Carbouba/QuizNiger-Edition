@@ -59,3 +59,23 @@ export async function getAdminGame(id) {
     const { data } = await api.get(`admin/games/${id}/`);
     return data;
 }
+
+export async function getAdminProgress(params = {}) {
+    const { data } = await api.get("admin/progress/", { params });
+    return data;
+}
+
+export async function getAdminRoles() {
+    const { data } = await api.get("admin/roles/");
+    return data;
+}
+
+export async function updateAdminRole(id, changes) {
+    const { data } = await api.patch(`admin/roles/${id}/`, changes);
+    return data;
+}
+
+export async function getAdminGameSettings() {
+    const { data } = await api.get("admin/settings/");
+    return data;
+}
