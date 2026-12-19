@@ -73,10 +73,8 @@ class GameApiTests(APITestCase):
             answer.data["experience_breakdown"],
             {
                 "participation": 5,
-                "no_hint": 0,
+                "end_game_bonus": 35,
                 "streak": 5,
-                "more_than_five": 0,
-                "perfect": 35,
                 "total": 45,
             },
         )
@@ -84,6 +82,57 @@ class GameApiTests(APITestCase):
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.current_exp, 45)
         self.assertEqual(Game.objects.get(session_key=game_id).score, 1000)
+
+    def _build_completed_game_for_xp(self, correct_count, hints_used=0):
+        game = Game.objects.create(user=self.user, is_completed=True, hints_used=hints_used)
+        GameAnswer.objects.bulk_create([
+            GameAnswer(
+                game=game,
+                question=question,
+                position=index + 1,
+                question_text=question.text,
+                correct_answer=question.answer,
+                question_type_snapshot=Question.Type.MULTIPLE_CHOICE,
+                options_snapshot=question.options,
+                is_correct=index < correct_count,
+            )
+            for index, question in enumerate(self.questions)
+        ])
+        return game
+
+    def test_end_game_bonus_requires_seven_correct_answers_and_no_hint(self):
+        from .game_services import _experience_breakdown
+
+        seven_correct = self._build_completed_game_for_xp(7)
+        six_correct = self._build_completed_game_for_xp(6)
+        seven_with_hint = self._build_completed_game_for_xp(7, hints_used=1)
+
+        self.assertEqual(_experience_breakdown(seven_correct)["end_game_bonus"], 35)
+        self.assertEqual(_experience_breakdown(six_correct)["end_game_bonus"], 0)
+        self.assertEqual(_experience_breakdown(seven_with_hint)["end_game_bonus"], 0)
+
+    def test_incomplete_game_does_not_award_experience(self):
+        start = self.start_game(authenticated=True)
+        game_id = start.data["game_id"]
+        question = start.data["question"]
+        question_record = next(
+            item for item in self.questions if item.code == question["question_code"]
+        )
+        self.client.post(
+            reverse("game-answer"),
+            {
+                "game_id": game_id,
+                "question_code": question["question_code"],
+                "answer": question_record.answer,
+            },
+            format="json",
+        )
+
+        self.profile.refresh_from_db()
+        game = Game.objects.get(session_key=game_id)
+        self.assertFalse(game.is_completed)
+        self.assertEqual(game.experience_earned, 0)
+        self.assertEqual(self.profile.total_exp, 0)
 
     def test_answer_retry_is_idempotent_but_a_second_attempt_is_rejected(self):
         start = self.start_game()
