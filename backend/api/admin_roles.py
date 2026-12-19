@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.db.models import Q
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
@@ -13,7 +12,7 @@ class AdminRolesView(APIView):
         if not request.user.is_superuser:
             return Response({"detail": "Seul un superadministrateur peut consulter les rôles."}, status=status.HTTP_403_FORBIDDEN)
         User = get_user_model()
-        queryset = User.objects.filter(Q(is_staff=True) | Q(is_superuser=True)).order_by("username")
+        queryset = User.objects.order_by("username")
         return Response([{
             "id": user.pk,
             "username": user.username,
