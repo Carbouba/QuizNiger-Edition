@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from authentication.models import Profile, User
-from .models import Category, Game, Question
+from .models import Category, Game, GameAnswer, Question
 
 
 class GameApiTests(APITestCase):
