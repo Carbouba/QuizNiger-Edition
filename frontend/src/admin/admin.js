@@ -49,3 +49,13 @@ export async function updateAdminQuestion(id, payload) {
     const { data } = await api.patch(`admin/questions/${id}/`, payload);
     return data;
 }
+
+export async function getAdminGames(params = {}) {
+    const { data } = await api.get("admin/games/", { params });
+    return data;
+}
+
+export async function getAdminGame(id) {
+    const { data } = await api.get(`admin/games/${id}/`);
+    return data;
+}
