@@ -19,3 +19,33 @@ export async function updateAdminPlayer(id, changes) {
     const { data } = await api.patch(`admin/players/${id}/`, changes);
     return data;
 }
+
+export async function getAdminCategories(params = {}) {
+    const { data } = await api.get("admin/categories/", { params });
+    return data;
+}
+
+export async function createAdminCategory(payload) {
+    const { data } = await api.post("admin/categories/", payload);
+    return data;
+}
+
+export async function updateAdminCategory(id, payload) {
+    const { data } = await api.patch(`admin/categories/${id}/`, payload);
+    return data;
+}
+
+export async function getAdminQuestions(params = {}) {
+    const { data } = await api.get("admin/questions/", { params });
+    return data;
+}
+
+export async function createAdminQuestion(payload) {
+    const { data } = await api.post("admin/questions/", payload);
+    return data;
+}
+
+export async function updateAdminQuestion(id, payload) {
+    const { data } = await api.patch(`admin/questions/${id}/`, payload);
+    return data;
+}
