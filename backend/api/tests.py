@@ -305,3 +305,76 @@ class AdminApiTests(APITestCase):
         self.client.force_authenticate(user=self.player)
         response = self.client.get(reverse("admin-players"))
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_staff_can_view_player_detail_and_edit_profile_fields(self):
+        self.client.force_authenticate(user=self.staff_user)
+        url = reverse("admin-player-detail", args=[self.profile.pk])
+        detail = self.client.get(url)
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertEqual(detail.data["username"], "joueur-admin-test")
+        self.assertEqual(detail.data["total_exp"], 220)
+
+        updated = self.client.patch(
+            url,
+            {"full_name": "Nom corrigé", "country": "Niger", "bio": "Profil vérifié"},
+            format="json",
+        )
+        self.assertEqual(updated.status_code, status.HTTP_200_OK)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.full_name, "Nom corrigé")
+        self.assertEqual(self.profile.country, "Niger")
+        self.assertEqual(self.profile.bio, "Profil vérifié")
+
+    def test_regular_player_cannot_view_player_detail(self):
+        self.client.force_authenticate(user=self.player)
+        response = self.client.get(
+            reverse("admin-player-detail", args=[self.profile.pk])
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_staff_cannot_suspend_a_player(self):
+        self.client.force_authenticate(user=self.staff_user)
+        response = self.client.patch(
+            reverse("admin-player-detail", args=[self.profile.pk]),
+            {"is_active": False},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.player.refresh_from_db()
+        self.assertTrue(self.player.is_active)
+
+    def test_superuser_can_suspend_and_reactivate_a_player(self):
+        superuser = User.objects.create_superuser(
+            username="root-admin",
+            email="root@example.com",
+            password="MotDePasse-Solide-2026",
+        )
+        self.client.force_authenticate(user=superuser)
+        url = reverse("admin-player-detail", args=[self.profile.pk])
+
+        suspended = self.client.patch(url, {"is_active": False}, format="json")
+        self.assertEqual(suspended.status_code, status.HTTP_200_OK)
+        self.assertFalse(suspended.data["is_active"])
+
+        reactivated = self.client.patch(url, {"is_active": True}, format="json")
+        self.assertEqual(reactivated.status_code, status.HTTP_200_OK)
+        self.assertTrue(reactivated.data["is_active"])
+
+    def test_admin_cannot_modify_another_staff_account(self):
+        other_staff = User.objects.create_user(
+            username="other-admin",
+            email="other-admin@example.com",
+            password="MotDePasse-Solide-2026",
+            is_staff=True,
+        )
+        other_profile = Profile.objects.create(
+            user=other_staff,
+            full_name="Autre administrateur",
+        )
+        self.client.force_authenticate(user=self.staff_user)
+        response = self.client.patch(
+            reverse("admin-player-detail", args=[other_profile.pk]),
+            {"full_name": "Modification interdite"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
