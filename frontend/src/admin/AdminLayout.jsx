@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, BookOpen, Gamepad2, Trophy, Settings, ShieldCheck, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, Gamepad2, Trophy, Settings, ShieldCheck, LogOut, UserCog } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const navigation = [
@@ -7,8 +7,9 @@ const navigation = [
     { label: "Joueurs", to: "/admin/players", icon: Users, ready: true },
     { label: "Questions & catégories", to: "/admin/content", icon: BookOpen, ready: true },
     { label: "Parties", to: "/admin/games", icon: Gamepad2, ready: true },
-    { label: "Scores, XP & niveaux", icon: Trophy },
-    { label: "Paramètres du jeu", icon: Settings },
+    { label: "Scores, XP & niveaux", to: "/admin/progress", icon: Trophy, ready: true },
+    { label: "Rôles & accès", to: "/admin/roles", icon: UserCog, ready: true },
+    { label: "Paramètres du jeu", to: "/admin/settings", icon: Settings, ready: true },
 ];
 
 export default function AdminLayout() {
