@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Search, Users, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { getAdminPlayers } from "../admin.js";
 
@@ -73,7 +74,7 @@ export default function AdminPlayers() {
                         <tbody className="divide-y divide-slate-100">
                             {(result?.results || []).map((player) => (
                                 <tr key={player.id} className="hover:bg-slate-50/70">
-                                    <td className="px-5 py-4"><p className="font-bold">{player.full_name || player.username}</p><p className="mt-0.5 text-xs text-slate-500">@{player.username} · {player.email}</p><a href={`/admin/players/${player.id}`} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-900">Voir la fiche <ExternalLink size={12} /></a></td>
+                                    <td className="px-5 py-4"><p className="font-bold">{player.full_name || player.username}</p><p className="mt-0.5 text-xs text-slate-500">@{player.username} · {player.email}</p><Link to={`/admin/players/${player.id}`} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-900">Voir la fiche <ExternalLink size={12} /></Link></td>
                                     <td className="px-5 py-4 font-semibold">{player.level}</td>
                                     <td className="px-5 py-4 tabular-nums">{Number(player.total_exp).toLocaleString("fr-FR")}</td>
                                     <td className="px-5 py-4">{player.country || "—"}</td>
