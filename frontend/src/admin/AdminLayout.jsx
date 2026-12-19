@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 const navigation = [
     { label: "Vue d'ensemble", to: "/admin", icon: LayoutDashboard, ready: true },
     { label: "Joueurs", to: "/admin/players", icon: Users, ready: true },
-    { label: "Questions & catégories", icon: BookOpen },
+    { label: "Questions & catégories", to: "/admin/content", icon: BookOpen, ready: true },
     { label: "Parties", icon: Gamepad2 },
     { label: "Scores, XP & niveaux", icon: Trophy },
     { label: "Paramètres du jeu", icon: Settings },
