@@ -130,15 +130,23 @@ def get_game_for_request(game_id, request_user):
 
 
 def _experience_breakdown(game):
-    """Retourne le détail exact des bonus EXP selon les règles du serveur."""
+    """Calcule les EXP selon les règles de compétition équilibrée."""
     answers = list(game.answers.order_by("position"))
+    all_questions_completed = (
+        game.is_completed
+        and len(answers) == GAME_QUESTION_COUNT
+        and all(answer.is_correct is not None for answer in answers)
+    )
     correct_count = sum(answer.is_correct is True for answer in answers)
-    perfect_game = correct_count == len(answers) and game.hints_used == 0
 
-    # Le bonus parfait remplace les bonus « sans indice » et « plus de 5 ».
-    no_hint_bonus = 20 if game.hints_used == 0 and not perfect_game else 0
-    more_than_five_bonus = 15 if correct_count > 5 and not perfect_game else 0
-    perfect_bonus = 35 if perfect_game else 0
+    # Un seul bonus de fin : 10 réponses, au moins 7 correctes, aucun indice.
+    end_game_bonus = (
+        35
+        if all_questions_completed
+        and correct_count >= 7
+        and game.hints_used == 0
+        else 0
+    )
 
     # Le bonus de série est accordé une seule fois, dès trois bonnes réponses consécutives.
     consecutive_correct = 0
@@ -150,11 +158,9 @@ def _experience_breakdown(game):
             break
 
     breakdown = {
-        "participation": 5,
-        "no_hint": no_hint_bonus,
-        "streak": 5 if has_streak_bonus else 0,
-        "more_than_five": more_than_five_bonus,
-        "perfect": perfect_bonus,
+        "participation": 5 if all_questions_completed else 0,
+        "end_game_bonus": end_game_bonus,
+        "streak": 5 if all_questions_completed and has_streak_bonus else 0,
     }
     breakdown["total"] = sum(breakdown.values())
     return breakdown
