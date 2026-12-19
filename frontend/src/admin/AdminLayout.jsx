@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 const navigation = [
     { label: "Vue d'ensemble", to: "/admin", icon: LayoutDashboard, ready: true },
-    { label: "Joueurs", icon: Users },
+    { label: "Joueurs", to: "/admin/players", icon: Users, ready: true },
     { label: "Questions & catégories", icon: BookOpen },
     { label: "Parties", icon: Gamepad2 },
     { label: "Scores, XP & niveaux", icon: Trophy },
@@ -32,7 +32,7 @@ export default function AdminLayout() {
                     {navigation.map((item) => {
                         const Icon = item.icon;
                         return item.ready ? (
-                            <NavLink key={item.label} to={item.to} end className={({ isActive }) => "flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition " + (isActive ? "bg-amber-400 text-slate-950" : "text-slate-300 hover:bg-white/10 hover:text-white")}>
+                            <NavLink key={item.label} to={item.to} end={item.to === "/admin"} className={({ isActive }) => "flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition " + (isActive ? "bg-amber-400 text-slate-950" : "text-slate-300 hover:bg-white/10 hover:text-white")}>
                                 <Icon size={18} />{item.label}
                             </NavLink>
                         ) : (
