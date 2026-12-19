@@ -129,6 +129,18 @@ def get_game_for_request(game_id, request_user):
     return game
 
 
+def _qualifies_for_end_game_bonus(game, answers=None):
+    """Vérifie les trois conditions communes du bonus de fin de partie."""
+    answers = list(answers if answers is not None else game.answers.order_by("position"))
+    return (
+        game.is_completed
+        and len(answers) == GAME_QUESTION_COUNT
+        and all(answer.is_correct is not None for answer in answers)
+        and sum(answer.is_correct is True for answer in answers) >= 7
+        and game.hints_used == 0
+    )
+
+
 def _experience_breakdown(game):
     """Calcule les EXP selon les règles de compétition équilibrée."""
     answers = list(game.answers.order_by("position"))
@@ -137,16 +149,9 @@ def _experience_breakdown(game):
         and len(answers) == GAME_QUESTION_COUNT
         and all(answer.is_correct is not None for answer in answers)
     )
-    correct_count = sum(answer.is_correct is True for answer in answers)
 
     # Un seul bonus de fin : 10 réponses, au moins 7 correctes, aucun indice.
-    end_game_bonus = (
-        35
-        if all_questions_completed
-        and correct_count >= 7
-        and game.hints_used == 0
-        else 0
-    )
+    end_game_bonus = 35 if _qualifies_for_end_game_bonus(game, answers) else 0
 
     # Le bonus de série est accordé une seule fois, dès trois bonnes réponses consécutives.
     consecutive_correct = 0
@@ -187,7 +192,7 @@ def _award_experience(game):
 def _finalize_game(game):
     """Clôture le score côté serveur et crédite l'EXP du compte, s'il existe."""
     game.score = max(Decimal("0"), game.score)
-    if game.hints_used == 0:
+    if _qualifies_for_end_game_bonus(game):
         game.score += Decimal("200")
     game.is_completed = True
     _award_experience(game)
