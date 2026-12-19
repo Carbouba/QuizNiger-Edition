@@ -6,7 +6,7 @@ const navigation = [
     { label: "Vue d'ensemble", to: "/admin", icon: LayoutDashboard, ready: true },
     { label: "Joueurs", to: "/admin/players", icon: Users, ready: true },
     { label: "Questions & catégories", to: "/admin/content", icon: BookOpen, ready: true },
-    { label: "Parties", icon: Gamepad2 },
+    { label: "Parties", to: "/admin/games", icon: Gamepad2, ready: true },
     { label: "Scores, XP & niveaux", icon: Trophy },
     { label: "Paramètres du jeu", icon: Settings },
 ];
