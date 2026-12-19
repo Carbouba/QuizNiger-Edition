@@ -20,10 +20,8 @@ export default function ResultScreen({
     // Le détail vient du backend : le frontend ne recalcule plus les récompenses.
     const xp = experienceBreakdown ?? {
         participation: 0,
-        no_hint: 0,
+        end_game_bonus: 0,
         streak: 0,
-        more_than_five: 0,
-        perfect: 0,
         total: 0,
     };
     const hasBeatenRecord = finalScore > (previousScore ?? 0);
@@ -160,10 +158,8 @@ export default function ResultScreen({
                         <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Tes bonus EXP</p>
                         {[
                             ['Participation', xp.participation],
-                            ['Aucun indice utilisé', xp.no_hint],
+                            ['Bonus de fin (10 questions, 7 bonnes minimum, sans indice)', xp.end_game_bonus],
                             ['Série de bonnes réponses', xp.streak],
-                            ['Plus de 5 bonnes réponses', xp.more_than_five],
-                            ['Parfait sans indice', xp.perfect],
                         ].map(([label, value]) => (
                             <div key={label} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"><span>{label}</span><b className="text-qn-oasis">+{value} EXP</b></div>
                         ))}
