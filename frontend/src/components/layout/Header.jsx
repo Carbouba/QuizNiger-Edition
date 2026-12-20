@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Play, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
+import { ShieldCheck, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
 import {getOwnProfile} from "../../services/social.js";
 import {useAuth} from "../../context/AuthContext.jsx";
 
@@ -109,6 +109,14 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 <BookOpen size={14} className="text-slate-500" />
                                 <span>Blog</span>
                             </Link>
+                            {user && user?.is_staff &&  <Link
+                                to="/admin"
+                                onClick={handleNavClick}
+                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
+                            >
+                                <ShieldCheck size={14} className="text-slate-500" />
+                                <span>Espace Admin</span>
+                            </Link>}
                         </>
                     ) : (
                         <>
@@ -153,6 +161,14 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 <BookOpen size={14} />
                                 <span>Blog</span>
                             </Link>
+                             {user && user?.is_staff &&  <Link
+                                to="/admin"
+                                onClick={handleNavClick}
+                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
+                            >
+                                <ShieldCheck size={14} className="text-slate-500" />
+                                <span>Espace Admin</span>
+                            </Link>}
                         </>
                     )}
                     {!isLanding && <Link

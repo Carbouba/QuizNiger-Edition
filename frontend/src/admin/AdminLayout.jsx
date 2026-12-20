@@ -24,10 +24,13 @@ export default function AdminLayout() {
         <div className="min-h-screen bg-slate-100 text-slate-900 md:flex">
             <aside className="w-full shrink-0 bg-slate-950 text-white md:min-h-screen md:w-72">
                 <div className="border-b border-white/10 px-6 py-6">
-                    <div className="flex items-center gap-3">
-                        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-400 text-slate-950"><ShieldCheck size={23} /></div>
+                    <NavLink to="/" className="flex items-center gap-3">
+                        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-400 text-slate-950">
+                            {/*<ShieldCheck size={23} />*/}
+                            <img src="/brand-assets/logo/Icon.png" alt=""/>
+                        </div>
                         <div><p className="font-black tracking-wide">QuizNiger</p><p className="text-xs text-slate-400">Centre d'administration</p></div>
-                    </div>
+                    </NavLink>
                 </div>
                 <nav className="flex gap-1 overflow-x-auto p-3 md:block md:space-y-1">
                     {navigation.filter((item) => item.to !== "/admin/roles" || user?.is_superuser).map((item) => {
