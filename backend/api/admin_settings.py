@@ -2,7 +2,18 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .game_services import GAME_QUESTION_COUNT, MAX_HINTS_PER_GAME
+from .game_services import (
+    EXPERIENCE_END_GAME_BONUS,
+    EXPERIENCE_PARTICIPATION,
+    EXPERIENCE_STREAK_BONUS,
+    EXPERIENCE_STREAK_MIN_CONSECUTIVE,
+    GAME_QUESTION_COUNT,
+    MAX_HINTS_PER_GAME,
+    SCORE_CORRECT_ANSWER,
+    SCORE_END_GAME_BONUS,
+    SCORE_HINT_PENALTY,
+    SCORE_WRONG_ANSWER,
+)
 
 
 class AdminGameSettingsView(APIView):
@@ -19,18 +30,18 @@ class AdminGameSettingsView(APIView):
                 "max_hints": MAX_HINTS_PER_GAME,
             },
             "score": {
-                "correct_answer": 80,
-                "wrong_answer": -20,
-                "hint": -30,
-                "end_game_bonus": 200,
+                "correct_answer": int(SCORE_CORRECT_ANSWER),
+                "wrong_answer": int(SCORE_WRONG_ANSWER),
+                "hint": int(SCORE_HINT_PENALTY),
+                "end_game_bonus": int(SCORE_END_GAME_BONUS),
                 "end_game_min_correct": 7,
                 "end_game_requires_no_hint": True,
             },
             "experience": {
-                "participation": 5,
-                "streak": 5,
-                "streak_min_consecutive": 3,
-                "end_game_bonus": 35,
+                "participation": EXPERIENCE_PARTICIPATION,
+                "streak": EXPERIENCE_STREAK_BONUS,
+                "streak_min_consecutive": EXPERIENCE_STREAK_MIN_CONSECUTIVE,
+                "end_game_bonus": EXPERIENCE_END_GAME_BONUS,
                 "end_game_min_correct": 7,
                 "end_game_requires_no_hint": True,
             },
