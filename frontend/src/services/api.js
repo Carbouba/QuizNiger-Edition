@@ -79,3 +79,12 @@ export function saveGoAnonymousa(state) {
 export function getGoAnonymous() {
     return localStorage.getItem('goAnonymous') === 'true';
 }
+
+
+/** Signale au serveur qu'une session en cours est abandonnée. */
+export function abandonServerGame(gameId, questionCode) {
+    return gameRequest('/games/abandon/', {
+        game_id: gameId,
+        question_code: questionCode,
+    });
+}
