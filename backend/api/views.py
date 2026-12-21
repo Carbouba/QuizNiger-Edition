@@ -10,7 +10,11 @@ from .game_services import (
     start_game,
     submit_game_answer,
 )
-from .serializers import GameActionSerializer, GameAnswerSerializer
+from .serializers import (
+    GameAbandonSerializer,
+    GameActionSerializer,
+    GameAnswerSerializer,
+)
 
 
 def accueil(request):
@@ -69,7 +73,7 @@ class GameAbandonView(APIView):
     permission_classes = (AllowAny,)
 
     def post(self, request):
-        serializer = GameActionSerializer(data=request.data)
+        serializer = GameAbandonSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         game = get_game_for_request(
             serializer.validated_data["game_id"],
