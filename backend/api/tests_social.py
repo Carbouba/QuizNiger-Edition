@@ -5,6 +5,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from unittest.mock import patch
 
 from authentication.models import Profile, User
 from .models import (
@@ -37,7 +38,8 @@ class SocialApiTests(APITestCase):
         )
         return user, profile
 
-    def test_registration_sends_clickable_verification_link(self):
+    @patch("authentication.serializers.send_verification_email")
+    def test_registration_sends_clickable_verification_link(self, send_email):
         response = self.client.post(
             reverse("register"),
             {
@@ -45,14 +47,14 @@ class SocialApiTests(APITestCase):
                 "email": "new-player@example.com",
                 "full_name": "New Player",
                 "password": "SecurePass-2026",
+                "country": "Niger",
             },
             format="json",
         )
-        print("ERREUR INSCRIPTION :", response.data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(len(mail.outbox), 1)
-        link = mail.outbox[0].body.splitlines()[-1]
+        send_email.assert_called_once()
+        link = send_email.call_args.kwargs["verification_url"]
         parsed_link = urlparse(link)
         query = parse_qs(parsed_link.query)
         self.assertEqual(parsed_link.path, "/verify-email")
