@@ -72,9 +72,10 @@ export default function AuthScreen({mode}) {
     useEffect(() => {
         const fetchCountries = async () => {
             try {
-                const response = await fetch('https://restcountries.com/v3.1/all?fields=name');
+                const response = await fetch('https://restcountries.com/countries/v5');
                 if (!response.ok) throw new Error('Impossible de charger les pays');
                 const data = await response.json();
+                console.log(data);
                 const options = data
                     .map((country) => country.name?.common)
                     .filter(Boolean)
@@ -108,7 +109,6 @@ export default function AuthScreen({mode}) {
                     }, 2000)
                     return;
                 }
-                console.log(form)
                 await register(form);
                 navigate('/connexion')
                 setMessage('Compte créé. un lien de vérification est envoyé par e-mail, vérifier votre boite email pour activer votre compte.');
