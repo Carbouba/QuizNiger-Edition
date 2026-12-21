@@ -23,7 +23,8 @@ class RegistrationApiTests(APITestCase):
             "username": "Boubacar Sani",
             "email": "boubacar@example.com",
             "password": "Quiz@2004",
-            "full_name": "Carbouba"
+            "full_name": "Carbouba",
+            "country": "Niger"
         }
 
         # Utilise la fonction reverse pour obtenir l'URL de l'endpoint d'inscription en utilisant le nom de l'URL défini dans urls.py
