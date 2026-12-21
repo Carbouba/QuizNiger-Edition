@@ -119,7 +119,7 @@ export function useQuizGame() {
     const quitGame = () => {
         playButtonClick();
         if (gameId && currentQuestion) {
-            abandonServerGame(gameId, currentQuestion.question_code).catch((error) => {
+            abandonServerGame(gameId).catch((error) => {
                 console.error("Impossible de confirmer l'abandon côté serveur :", error);
             });
         }
@@ -183,12 +183,15 @@ export function useQuizGame() {
             if (result.is_correct) {
                 playCorrect();
                 setCorrectQuestions((count) => count + 1);
-                setFeedback({ type: 'SUCCESS', message: '✅ +80 point ! Bien joué !' });
+                setFeedback({
+                    type: 'SUCCESS',
+                    message: `✅ +${result.score_delta ?? 80} points ! Bien joué !`,
+                });
             } else {
                 playError();
                 setFeedback({
                     type: 'ERROR',
-                    message: `❌ Raté ! La réponse était : ${result.correct_answer} -20 point`,
+                    message: `❌ Raté ! La réponse était : ${result.correct_answer} ${result.score_delta ?? -20} points`,
                 });
             }
 
