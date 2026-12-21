@@ -24,7 +24,7 @@ export default function ResultScreen({
         streak: 0,
         total: 0,
     };
-    const hasBeatenRecord = finalScore > (previousScore ?? 0);
+    const hasBeatenRecord = !isAnonymous && finalScore > (previousScore ?? 0);
     const {user, isAuthenticated} = useAuth()
     const [profile, setProfile] = useState(null);
 
