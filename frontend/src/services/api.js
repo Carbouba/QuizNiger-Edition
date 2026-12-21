@@ -60,17 +60,6 @@ export function requestServerHint(gameId, questionCode) {
     });
 }
 
-/** Retourne le record d'affichage local, non utilisé comme score officiel. */
-export function getStoredHighScore() {
-    return parseFloat(localStorage.getItem('quiz_high_score') || '0');
-}
-
-export function saveStoredHighScore(score) {
-    if (score > getStoredHighScore()) {
-        localStorage.setItem('quiz_high_score', score.toString());
-    }
-}
-
 export function saveGoAnonymousa(state) {
     localStorage.setItem('goAnonymous', String(state));
     window.dispatchEvent(new Event('quiz-anonymous-updated'));
@@ -82,9 +71,6 @@ export function getGoAnonymous() {
 
 
 /** Signale au serveur qu'une session en cours est abandonnée. */
-export function abandonServerGame(gameId, questionCode) {
-    return gameRequest('/games/abandon/', {
-        game_id: gameId,
-        question_code: questionCode,
-    });
+export function abandonServerGame(gameId) {
+    return gameRequest('/games/abandon/', { game_id: gameId });
 }
