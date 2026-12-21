@@ -26,6 +26,7 @@ EXPERIENCE_PARTICIPATION = 5
 EXPERIENCE_STREAK_BONUS = 5
 EXPERIENCE_STREAK_MIN_CONSECUTIVE = 3
 EXPERIENCE_END_GAME_BONUS = 35
+END_GAME_MIN_CORRECT = 7
 
 
 class GameConflict(APIException):
@@ -147,7 +148,7 @@ def _qualifies_for_end_game_bonus(game, answers=None):
         game.is_completed
         and len(answers) == GAME_QUESTION_COUNT
         and all(answer.is_correct is not None for answer in answers)
-        and sum(answer.is_correct is True for answer in answers) >= 7
+        and sum(answer.is_correct is True for answer in answers) >= END_GAME_MIN_CORRECT
         and game.hints_used == 0
     )
 
@@ -221,6 +222,9 @@ def _answer_response(game, game_answer, *, retry=False):
         "score": float(game.score),
         "game_completed": game.is_completed,
         "retry": retry,
+        "score_delta": 0 if retry else int(
+            SCORE_CORRECT_ANSWER if game_answer.is_correct else SCORE_WRONG_ANSWER
+        ),
     }
     if game.is_completed:
         result["experience_earned"] = game.experience_earned
@@ -331,5 +335,6 @@ def request_game_hint(game, question_code):
         "hint": current_answer.hint_snapshot,
         "score": float(game.score),
         "hint_used": True,
+        "score_delta": int(SCORE_HINT_PENALTY) if current_answer.hint_used else 0,
         "disabled_options": current_answer.disabled_options,
     }
