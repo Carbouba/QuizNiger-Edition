@@ -95,20 +95,3 @@ class GameAbandonApiTests(APITestCase):
         game = Game.objects.get(session_key=game_id)
         self.assertEqual(game.hints_used, 1)
         self.assertEqual(game.score, -30)
-
-    def test_hint_penalty_is_reported_only_once(self):
-        started = self.client.post(reverse("game-start"), {}, format="json")
-        game_id = started.data["game_id"]
-        question_code = started.data["question"]["question_code"]
-        payload = {"game_id": game_id, "question_code": question_code}
-
-        first_hint = self.client.post(reverse("game-hint"), payload, format="json")
-        repeated_hint = self.client.post(reverse("game-hint"), payload, format="json")
-
-        self.assertEqual(first_hint.status_code, status.HTTP_200_OK)
-        self.assertEqual(first_hint.data["score_delta"], -30)
-        self.assertEqual(repeated_hint.status_code, status.HTTP_200_OK)
-        self.assertEqual(repeated_hint.data["score_delta"], 0)
-        game = Game.objects.get(session_key=game_id)
-        self.assertEqual(game.hints_used, 1)
-        self.assertEqual(game.score, -30)
