@@ -185,13 +185,17 @@ export function useQuizGame() {
                 setCorrectQuestions((count) => count + 1);
                 setFeedback({
                     type: 'SUCCESS',
-                    message: `✅ +${result.score_delta ?? 80} points ! Bien joué !`,
+                    message: result.retry
+                        ? 'Cette réponse avait déjà été enregistrée.'
+                        : `✅ +${result.score_delta ?? 80} points ! Bien joué !`,
                 });
             } else {
                 playError();
                 setFeedback({
                     type: 'ERROR',
-                    message: `❌ Raté ! La réponse était : ${result.correct_answer} ${result.score_delta ?? -20} points`,
+                    message: result.retry
+                        ? 'Cette réponse avait déjà été enregistrée.'
+                        : `❌ Raté ! La réponse était : ${result.correct_answer} ${result.score_delta ?? -20} points`,
                 });
             }
 
