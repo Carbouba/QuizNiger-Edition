@@ -208,7 +208,7 @@ export function useQuizGame() {
                     if (result.score_saved) {
                         setHighScore((record) => Math.max(record, finalScore));
                     }
-                    if (finalScore > highScore) playVictory();
+                    if (result.score_saved && finalScore > highScore) playVictory();
                     else playDefeat();
                     setGameState('FINISHED');
                     setGameId(null);
