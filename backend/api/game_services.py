@@ -305,6 +305,7 @@ def request_game_hint(game, question_code):
     if current_answer is None or current_answer.question.code != question_code:
         raise GameConflict("Un indice est disponible uniquement pour la question courante.")
 
+    hint_penalty_applied = False
     if not current_answer.hint_used:
         if game.hints_used >= MAX_HINTS_PER_GAME:
             raise ValidationError({"game_id": "Les trois indices de cette partie ont déjà été utilisés."})
@@ -314,6 +315,7 @@ def request_game_hint(game, question_code):
         current_answer.save(update_fields=("hint_used",))
         game.hints_used += 1
         game.score += SCORE_HINT_PENALTY
+        hint_penalty_applied = True
         game.save(update_fields=("hints_used", "score"))
 
     if not current_answer.disabled_options and (
@@ -335,6 +337,6 @@ def request_game_hint(game, question_code):
         "hint": current_answer.hint_snapshot,
         "score": float(game.score),
         "hint_used": True,
-        "score_delta": int(SCORE_HINT_PENALTY) if current_answer.hint_used else 0,
+        "score_delta": int(SCORE_HINT_PENALTY) if hint_penalty_applied else 0,
         "disabled_options": current_answer.disabled_options,
     }
