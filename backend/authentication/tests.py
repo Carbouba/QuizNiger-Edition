@@ -45,6 +45,7 @@ class RegistrationApiTests(APITestCase):
         profile = Profile.objects.get(user=user)
         # Vérifie que le nom complet est correctement stocké
         self.assertEqual(profile.full_name, data["full_name"])
+        self.assertEqual(profile.country, data["country"])
 
 
         # Vérifie que le mot de passe est correctement haché et stocké
