@@ -20,7 +20,7 @@ class RegistrationApiTests(APITestCase):
 
     def test_registration_endpoint_creates_user_and_profile(self):
         data = {
-            "username": "Boubacar Sani",
+            "username": "boubacar-sani",
             "email": "boubacar@example.com",
             "password": "Quiz@2004",
             "full_name": "Carbouba",
