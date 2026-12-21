@@ -3,7 +3,7 @@ from django.urls import path
 from authentication.views import CurrentUserView, EmailVerificationView, ResendVerificationView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from authentication.views import RegistrationView
-from .views import GameAnswerView, GameHintView, GameStartView
+from .views import GameAbandonView, GameAnswerView, GameHintView, GameStartView
 from .admin_views import AdminDashboardView
 from .admin_players import AdminPlayersView
 from .admin_player_detail import AdminPlayerDetailView
@@ -52,6 +52,7 @@ urlpatterns = [
     path('games/start/', GameStartView.as_view(), name='game-start'),
     path('games/answer/', GameAnswerView.as_view(), name='game-answer'),
     path('games/hint/', GameHintView.as_view(), name='game-hint'),
+    path('games/abandon/', GameAbandonView.as_view(), name='game-abandon'),
     path('me/', CurrentUserView.as_view()),
     path('profile/me/', OwnProfileView.as_view(), name='my-profile'),
     path('profiles/<int:pk>/', PublicProfileView.as_view(), name='public-profile'),
