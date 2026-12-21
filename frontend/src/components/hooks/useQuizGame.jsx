@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
     getGoAnonymous,
-    getStoredHighScore,
     requestServerHint,
-    saveStoredHighScore,
+    abandonServerGame,
     startServerGame,
     submitServerAnswer,
 } from '../../services/api';
@@ -21,8 +20,8 @@ export function useQuizGame() {
     const [gameId, setGameId] = useState(null);
     const {user} = useAuth()
     const [score, setScore] = useState(0);
-    const [highScore, setHighScore] = useState(getStoredHighScore);
-    const [previousHighScore, setPreviousHighScore] = useState(getStoredHighScore);
+    const [highScore, setHighScore] = useState(() => Number(user?.best_score ?? 0));
+    const [previousHighScore, setPreviousHighScore] = useState(() => Number(user?.best_score ?? 0));
     const [hintsRemaining, setHintsRemaining] = useState(3);
     const [showHint, setShowHint] = useState(false);
     const [disabledOptions, setDisabledOptions] = useState([]);
@@ -50,6 +49,13 @@ export function useQuizGame() {
     } = useSoundEffects();
 
     const currentQuestion = questions[currentIndex];
+
+    // Le record officiel vient du profil Django, jamais du stockage local du navigateur.
+    useEffect(() => {
+        const serverBestScore = Number(user?.best_score ?? 0);
+        setHighScore(serverBestScore);
+        setPreviousHighScore(serverBestScore);
+    }, [user?.best_score]);
     //
     // useEffect(() => {
     //     const syncUser = () => setUser(getStoredUser());
@@ -112,10 +118,22 @@ export function useQuizGame() {
     /** Abandonne la session en cours ; son score incomplet ne sera pas enregistré. */
     const quitGame = () => {
         playButtonClick();
+        if (gameId && currentQuestion) {
+            abandonServerGame(gameId, currentQuestion.question_code).catch((error) => {
+                console.error("Impossible de confirmer l'abandon côté serveur :", error);
+            });
+        }
         setGameState('START');
+        setQuestions([]);
+        setCurrentIndex(0);
+        setScore(0);
+        setHintsRemaining(3);
+        setCorrectQuestions(0);
+        setExperienceBreakdown(null);
         setSelectedOption(null);
         setFeedback(null);
         setGameId(null);
+        resetQuestionState();
     };
 
     /** Demande un indice au serveur, qui applique aussi la pénalité et retire des choix. */
@@ -181,7 +199,6 @@ export function useQuizGame() {
                     setExperienceBreakdown(result.experience_breakdown);
                     setPreviousHighScore(highScore);
                     if (result.score_saved) {
-                        // saveStoredHighScore(finalScore);
                         setHighScore((record) => Math.max(record, finalScore));
                     }
                     if (finalScore > highScore) playVictory();
