@@ -44,13 +44,22 @@ export default function CommunitySection() {
     const [reviews, setReviews] = useState([]);
 
     useEffect(() => {
-        const loadReviews = async () => {
-              const data = await listReviews();
-              console.log("reviews :", data);
-              setReviews(data);
+    const loadReviews = async () => {
+        try {
+            const data = await listReviews();
+
+            setReviews(
+                Array.isArray(data) ? data :
+                Array.isArray(data?.results) ? data.results : []
+            );
+        } catch (error) {
+            console.error("Erreur chargement des avis :", error);
+            setReviews([]);
         }
-        loadReviews()
-    }, []);
+    };
+
+    loadReviews();
+}, []);
 
     return (
         <section id="communaute" className="py-20 bg-white border-t border-slate-200/80">
