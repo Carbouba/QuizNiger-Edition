@@ -95,3 +95,28 @@ class GameAbandonApiTests(APITestCase):
         game = Game.objects.get(session_key=game_id)
         self.assertEqual(game.hints_used, 1)
         self.assertEqual(game.score, -30)
+
+    def test_answer_retry_does_not_return_an_extra_score_delta(self):
+        started = self.client.post(reverse("game-start"), {}, format="json")
+        game_id = started.data["game_id"]
+        question = started.data["question"]
+        question_record = next(
+            item for item in self.questions
+            if item.code == question["question_code"]
+        )
+        payload = {
+            "game_id": game_id,
+            "question_code": question["question_code"],
+            "answer": question_record.answer,
+        }
+
+        first = self.client.post(reverse("game-answer"), payload, format="json")
+        retry = self.client.post(reverse("game-answer"), payload, format="json")
+
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(first.data["score_delta"], 80)
+        self.assertEqual(retry.status_code, status.HTTP_200_OK)
+        self.assertTrue(retry.data["retry"])
+        self.assertEqual(retry.data["score_delta"], 0)
+        game = Game.objects.get(session_key=game_id)
+        self.assertEqual(game.score, 80)
