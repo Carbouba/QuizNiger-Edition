@@ -43,7 +43,7 @@ class AdminGameSettingsView(APIView):
                 "streak": EXPERIENCE_STREAK_BONUS,
                 "streak_min_consecutive": EXPERIENCE_STREAK_MIN_CONSECUTIVE,
                 "end_game_bonus": EXPERIENCE_END_GAME_BONUS,
-                "end_game_min_correct": 7,
+                "end_game_min_correct": END_GAME_MIN_CORRECT,
                 "end_game_requires_no_hint": True,
             },
             "levels": {
