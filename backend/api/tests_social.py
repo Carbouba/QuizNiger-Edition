@@ -83,9 +83,13 @@ class SocialApiTests(APITestCase):
         self.assertEqual(profile.level, 1)
         self.assertEqual(profile.current_exp, 0)
 
-    def test_world_leaderboard_orders_by_best_completed_score(self):
+    def test_world_leaderboard_orders_by_cumulative_xp(self):
         first_user, first_profile = self.create_player("score-first")
         second_user, second_profile = self.create_player("score-second")
+        first_profile.total_exp = 25
+        first_profile.save(update_fields=("total_exp",))
+        second_profile.total_exp = 80
+        second_profile.save(update_fields=("total_exp",))
         Game.objects.create(user=first_user, score=12, is_completed=True)
         Game.objects.create(user=second_user, score=20, is_completed=True)
         Game.objects.create(user=second_user, score=5, is_completed=False)
