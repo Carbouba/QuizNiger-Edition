@@ -58,6 +58,12 @@ if not DEBUG:
         'DJANGO_SECURE_SSL_REDIRECT',
         'true',
     ).lower() == 'true'
+
+    SECURE_PROXY_SSL_HEADER = (
+        'HTTP_X_FORWARDED_PROTO',
+        'https',
+    )
+
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '0'))
