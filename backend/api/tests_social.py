@@ -1,10 +1,10 @@
 from urllib.parse import urlparse, parse_qs
 
-from django.core import mail
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from unittest.mock import patch
 
 from authentication.models import Profile, User
 from .models import (
@@ -37,7 +37,8 @@ class SocialApiTests(APITestCase):
         )
         return user, profile
 
-    def test_registration_sends_clickable_verification_link(self):
+    @patch("authentication.serializers.send_verification_email")
+    def test_registration_sends_clickable_verification_link(self, send_email):
         response = self.client.post(
             reverse("register"),
             {
@@ -45,13 +46,14 @@ class SocialApiTests(APITestCase):
                 "email": "new-player@example.com",
                 "full_name": "New Player",
                 "password": "SecurePass-2026",
+                "country": "Niger",
             },
             format="json",
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(len(mail.outbox), 1)
-        link = mail.outbox[0].body.splitlines()[-1]
+        send_email.assert_called_once()
+        link = send_email.call_args.kwargs["verification_url"]
         parsed_link = urlparse(link)
         query = parse_qs(parsed_link.query)
         self.assertEqual(parsed_link.path, "/verify-email")
@@ -81,9 +83,13 @@ class SocialApiTests(APITestCase):
         self.assertEqual(profile.level, 1)
         self.assertEqual(profile.current_exp, 0)
 
-    def test_world_leaderboard_orders_by_best_completed_score(self):
+    def test_world_leaderboard_orders_by_cumulative_xp(self):
         first_user, first_profile = self.create_player("score-first")
         second_user, second_profile = self.create_player("score-second")
+        first_profile.total_exp = 25
+        first_profile.save(update_fields=("total_exp",))
+        second_profile.total_exp = 80
+        second_profile.save(update_fields=("total_exp",))
         Game.objects.create(user=first_user, score=12, is_completed=True)
         Game.objects.create(user=second_user, score=20, is_completed=True)
         Game.objects.create(user=second_user, score=5, is_completed=False)

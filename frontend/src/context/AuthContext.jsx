@@ -114,10 +114,8 @@ export function AuthProvider({ children }) {
         return updatedProfile;
     }
 
-    async function register(username, email, full_name, password) {
-        const data = await registerRequest(username, email, full_name, password)
-        console.log(data)
-        return data;
+    async function register(payload) {
+        return await registerRequest(payload);
     }
 
 

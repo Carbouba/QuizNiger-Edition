@@ -20,10 +20,11 @@ class RegistrationApiTests(APITestCase):
 
     def test_registration_endpoint_creates_user_and_profile(self):
         data = {
-            "username": "Boubacar Sani",
+            "username": "boubacar-sani",
             "email": "boubacar@example.com",
             "password": "Quiz@2004",
-            "full_name": "Carbouba"
+            "full_name": "Carbouba",
+            "country": "Niger"
         }
 
         # Utilise la fonction reverse pour obtenir l'URL de l'endpoint d'inscription en utilisant le nom de l'URL défini dans urls.py
@@ -44,6 +45,7 @@ class RegistrationApiTests(APITestCase):
         profile = Profile.objects.get(user=user)
         # Vérifie que le nom complet est correctement stocké
         self.assertEqual(profile.full_name, data["full_name"])
+        self.assertEqual(profile.country, data["country"])
 
 
         # Vérifie que le mot de passe est correctement haché et stocké
