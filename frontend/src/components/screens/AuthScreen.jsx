@@ -17,11 +17,17 @@ function getErrorMessage(error) {
     return error.message || 'Une erreur est survenue. Réessaie.';
 }
 
-const DISTRICTS = [
-     {value: 'Niger', label: 'Niger'},
+const DEFAULT_COUNTRIES = [
+    {value: 'Niger', label: 'Niger'},
     {value: 'Mali', label: 'Mali'},
     {value: 'Nigeria', label: 'Nigeria'},
-    {value: 'Zinder', label: 'Zinder'},
+    {value: 'Burkina Faso', label: 'Burkina Faso'},
+    {value: 'Benin', label: 'Bénin'},
+    {value: 'Tchad', label: 'Tchad'},
+    {value: 'Côte d’Ivoire', label: 'Côte d’Ivoire'},
+    {value: 'Sénégal', label: 'Sénégal'},
+    {value: 'Togo', label: 'Togo'},
+    {value: 'Ghana', label: 'Ghana'},
 ];
 
 
@@ -32,19 +38,19 @@ export default function AuthScreen({mode}) {
 
     const isRegister = mode === 'register';
     const navigate = useNavigate();
-    const [selectedCountry, setSelectedCountry] = useState('Niger');
+    const [selectedCountry, setSelectedCountry] = useState({value: 'Niger', label: 'Niger'});
     const [form, setForm] = useState({
         full_name: '',
         username: '',
         email: '',
         password: '',
-        countrie: selectedCountry
+        country: 'Niger'
     });
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
-    const [countries, setCountries] = useState('');
+    const [countries, setCountries] = useState(DEFAULT_COUNTRIES);
 
 
     const updateField = (event) => {
@@ -52,8 +58,8 @@ export default function AuthScreen({mode}) {
     };
 
     const handleCountriesChange = (choice) => {
-        console.log(choice);
         setSelectedCountry(choice);
+        setForm((current) => ({...current, country: choice?.value || ''}));
     }
 
     const handleGoAnonylous =  () => {
@@ -65,12 +71,19 @@ export default function AuthScreen({mode}) {
     // Get the list of all countries
     useEffect(() => {
         const fetchCountries = async () => {
-            const response  = await fetch('https://api.restcountries.com/countries/v5',{
-                headers: {'Authorization': `Bearer rc_live_demo`}
-            })
-            const data = await response.json();
-            setCountries(data);
-            console.log(data)
+            try {
+                const response = await fetch('https://restcountries.com/v3.1/all?fields=name');
+                if (!response.ok) throw new Error('Impossible de charger les pays');
+                const data = await response.json();
+                const options = data
+                    .map((country) => country.name?.common)
+                    .filter(Boolean)
+                    .sort((a, b) => a.localeCompare(b, 'fr'))
+                    .map((name) => ({value: name, label: name}));
+                if (options.length) setCountries(options);
+            } catch (error) {
+                console.warn('Liste des pays indisponible, utilisation de la liste locale.', error);
+            }
         }
         fetchCountries()
     }, []);
@@ -189,7 +202,7 @@ export default function AuthScreen({mode}) {
                                         <MapPin className="w-4 h-4 text-slate-400 "/>
                                         <CustomSelect
                                             id={'disct_sel'}
-                                            options={countries || DISTRICTS}
+                                            options={countries}
                                             value={selectedCountry}
                                             placeholder={'Choisissez votre pays'}
                                             onChange={handleCountriesChange}
