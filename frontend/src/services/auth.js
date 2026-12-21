@@ -12,12 +12,13 @@ export const setTokens = (access, refresh) => {
 export const getAccessToken = () => localStorage.getItem(ACCESS_KEY);
 export const getRefreshToken = () => localStorage.getItem(REFRESH_KEY);
 
-export async function register({username, email, full_name, password}) {
+export async function register({username, email, full_name, password, country}) {
     const {data} = await api.post('register/', {
         username,
         email,
         full_name,
         password,
+        country,
     });
     return data;
 }
