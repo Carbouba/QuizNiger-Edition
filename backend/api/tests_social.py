@@ -1,6 +1,5 @@
 from urllib.parse import urlparse, parse_qs
 
-from django.core import mail
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from rest_framework import status
