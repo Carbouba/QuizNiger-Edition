@@ -204,7 +204,7 @@ class GameApiTests(APITestCase):
         self.assertEqual(first_hint.status_code, status.HTTP_200_OK)
         self.assertEqual(repeated_hint.status_code, status.HTTP_200_OK)
         self.assertEqual(game.hints_used, 1)
-        self.assertEqual(game.score, -0.5)
+        self.assertEqual(game.score, -30)
 
     def test_hint_removes_wrong_options_without_changing_them_on_retry(self):
         start = self.start_game()

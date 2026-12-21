@@ -7,10 +7,10 @@ export default function CustomSelect({id, options, value, onChange, placeholder}
             ...base,
             width: '100%',
             minHeight: 'auto',
-            padding: '4px 8px', // S'additionne au valueContainer pour obtenir tes 12px
-            borderRadius: 'var(--radius-ctrl, 10px)',
-            backgroundColor: 'var(--color-canvas, #F5F7FF)',
-            borderColor: state.isFocused ? 'var(--color-brand, #4C6EF5)' : 'var(--color-border, #E2E8F8)',
+            padding: '4px 3.5px', // S'additionne au valueContainer pour obtenir tes 12px
+            borderRadius: '12px',
+            backgroundColor: '#FFFFFF',
+            borderColor: state.isFocused ? 'D97706' : '#F59E0B)',
             boxShadow: 'none',
             fontFamily: 'inherit',
             fontSize: '14px',
@@ -18,7 +18,7 @@ export default function CustomSelect({id, options, value, onChange, placeholder}
             cursor: 'pointer',
             transition: 'background-color 0.15s ease, border-color 0.15s ease',
             '&:hover': {
-                borderColor: 'var(--color-brand, #4C6EF5)',
+                borderColor: '#D97706',
             },
         }),
 
@@ -28,6 +28,7 @@ export default function CustomSelect({id, options, value, onChange, placeholder}
             color: 'var(--color-navy, #1B2A5E)',
             fontWeight: 600,
             fontSize: '14px',
+            // marginLeft: '1.5rem',
         }),
 
         // 3. Le texte du placeholder

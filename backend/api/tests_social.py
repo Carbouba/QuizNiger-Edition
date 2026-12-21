@@ -48,6 +48,7 @@ class SocialApiTests(APITestCase):
             },
             format="json",
         )
+        print("ERREUR INSCRIPTION :", response.data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(len(mail.outbox), 1)

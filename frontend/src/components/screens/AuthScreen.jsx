@@ -1,9 +1,11 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import {saveGoAnonymousa} from '../../services/api.js';
 import {useAuth} from "../../context/AuthContext.jsx";
 import {motion} from "motion/react";
 import {UserIcon, Mail, MapPin, Lock} from "lucide-react";
+import axios from 'axios';
+import CustomSelect from "../ui/CustomSelect.jsx";
 
 function getErrorMessage(error) {
     const data = error.response?.data;
@@ -16,43 +18,43 @@ function getErrorMessage(error) {
 }
 
 const DISTRICTS = [
-  'Koira Kano',
-  'Plateau',
-  'Ryad',
-  'Recasement',
-  'Saga',
-  'Katako',
-  'Talladjé',
-  'Yantala',
-  'Goudel',
-  'Harobanda',
-  'Dar-es-Salam',
-  'Lazaret',
-  'Autre quartier',
+     {value: 'Niger', label: 'Niger'},
+    {value: 'Mali', label: 'Mali'},
+    {value: 'Nigeria', label: 'Nigeria'},
+    {value: 'Zinder', label: 'Zinder'},
 ];
 
+
 export default function AuthScreen({mode}) {
+
     // AuthProvider function
     const {register, signIn} = useAuth()
 
-
     const isRegister = mode === 'register';
     const navigate = useNavigate();
+    const [selectedCountry, setSelectedCountry] = useState('Niger');
     const [form, setForm] = useState({
         full_name: '',
         username: '',
         email: '',
         password: '',
+        countrie: selectedCountry
     });
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
-    const [district, setDistrict] = useState('');
+    const [countries, setCountries] = useState('');
+
 
     const updateField = (event) => {
         setForm((current) => ({...current, [event.target.name]: event.target.value}));
     };
+
+    const handleCountriesChange = (choice) => {
+        console.log(choice);
+        setSelectedCountry(choice);
+    }
 
     const handleGoAnonylous =  () => {
         // if (onBouttonClick) onBouttonClick();
@@ -60,6 +62,18 @@ export default function AuthScreen({mode}) {
         navigate('/quiz');
     }
 
+    // Get the list of all countries
+    useEffect(() => {
+        const fetchCountries = async () => {
+            const response  = await fetch('https://api.restcountries.com/countries/v5',{
+                headers: {'Authorization': `Bearer rc_live_demo`}
+            })
+            const data = await response.json();
+            setCountries(data);
+            console.log(data)
+        }
+        fetchCountries()
+    }, []);
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError('');
@@ -81,6 +95,7 @@ export default function AuthScreen({mode}) {
                     }, 2000)
                     return;
                 }
+                console.log(form)
                 await register(form);
                 navigate('/connexion')
                 setMessage('Compte créé. un lien de vérification est envoyé par e-mail, vérifier votre boite email pour activer votre compte.');
@@ -145,48 +160,44 @@ export default function AuthScreen({mode}) {
                             </div>
 
                             {/* Nom d'utilisateur */}
-                  <div className=" space-x-1">
-                      <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Nom de joueur <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-3.5 top-2.5 text-slate-400 font-mono text-sm">@</span>
-                      <input
-                          name="username"
-                        type="text"
-                        required
-                        value={form.username}
-                        onChange={updateField}
-                        placeholder="aichatou"
-                        className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-mono bg-white shadow-2xs"
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-                            {/* Quartier Niamey */}
-                  {/*<div className="space-y-1.5 pt-4 md:pt-0">*/}
-                  {/*  <label className="block text-xs font-bold text-slate-700">*/}
-                  {/*    Pays de résidence <span className="text-rose-500">*</span>*/}
-                  {/*  </label>*/}
-                  {/*  <div className="relative">*/}
-                  {/*    <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />*/}
-                  {/*    <select*/}
-                  {/*        name="district"*/}
-                  {/*      value={district}*/}
-                  {/*      onChange={(e) => setDistrict(e.target.value)}*/}
-                  {/*      className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white shadow-2xs"*/}
-                  {/*      disabled={loading}*/}
-                  {/*    >*/}
-                  {/*      {DISTRICTS.map((d) => (*/}
-                  {/*        <option key={d} value={d}>*/}
-                  {/*          {d}*/}
-                  {/*        </option>*/}
-                  {/*      ))}*/}
-                  {/*    </select>*/}
-                  {/*  </div>*/}
-                  {/*</div>*/}
-                  </div>
+                            <div className=" space-x-1 grid md:grid-cols-2 gap-2 w-full">
+                                <div className="space-y-1.5">
+                                    <label className="block text-xs font-bold text-slate-700">
+                                        Nom de joueur <span className="text-rose-500">*</span>
+                                    </label>
+                                    <div className="relative">
+                                        <span
+                                            className="absolute left-3.5 top-2.5 text-slate-400 font-mono text-sm">@</span>
+                                        <input
+                                            name="username"
+                                            type="text"
+                                            required
+                                            value={form.username}
+                                            onChange={updateField}
+                                            placeholder="aichatou"
+                                            className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-mono bg-white shadow-2xs"
+                                            disabled={loading}
+                                        />
+                                    </div>
+                                </div>
+                                {/* Quartier Niamey */}
+                                <div className="space-y-1.5 pt-4 md:pt-0">
+                                    <label className="block text-xs font-bold text-slate-700">
+                                        Pays de résidence <span className="text-rose-500">*</span>
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                        <MapPin className="w-4 h-4 text-slate-400 "/>
+                                        <CustomSelect
+                                            id={'disct_sel'}
+                                            options={countries || DISTRICTS}
+                                            value={selectedCountry}
+                                            placeholder={'Choisissez votre pays'}
+                                            onChange={handleCountriesChange}
+                                        />
+                                        {/*<MapPin className="w-4 h-4 text-slate-400 absolute right-35 top-3"/>*/}
+                                    </div>
+                                </div>
+                            </div>
                         </>
                     )}
                     {/* Email */}
