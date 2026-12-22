@@ -117,7 +117,7 @@ export default function StartScreen({
                             </span>
                             <span>
                                 <span className="block font-display text-base font-bold text-qn-sahelnight sm:text-lg">3 Indices</span>
-                                <span className="mt-1 block text-xs text-slate-400">3 aides maximum · −30 pts par indice</span>
+                                <span className="mt-1 block text-xs text-slate-400">3 indices maximum · −30 pts par indice</span>
                             </span>
                         </div>
                     </div>
