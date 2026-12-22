@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import {useEffect, useState} from "react";
 import {getOwnProfile, listGameHistory} from "../../services/social.js";
 import {useAuth} from "../../context/AuthContext.jsx";
+import InfoTip from "../ui/InfoTip.jsx";
 
 export default function ResultScreen({
     finalScore,
@@ -129,7 +130,7 @@ export default function ResultScreen({
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#F0FDFB] rounded-2xl border border-qn-oasis/20 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Score
+                                Score <InfoTip text="Les points obtenus pendant cette partie. Ils dépendent de tes réponses, des indices et des bonus."/>
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-oasis">
                                 {finalScore} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
@@ -138,7 +139,7 @@ export default function ResultScreen({
 
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#ECFDF5] rounded-2xl border border-emerald-100 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Score total
+                                Score total <InfoTip text="La somme des scores de toutes tes parties terminées avec ce compte."/>
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-emerald-700">
                                 {profile?.total_score ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
@@ -155,7 +156,7 @@ export default function ResultScreen({
 
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#FAF8FF] rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Meilleur score
+                                Meilleur score <InfoTip text="Ton meilleur résultat sur une seule partie terminée."/>
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-sahelnight">
                                 {profile?.best_score ?? highScore ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
