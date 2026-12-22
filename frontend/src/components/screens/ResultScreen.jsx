@@ -125,7 +125,7 @@ export default function ResultScreen({
                     transition={{ delay: 0.2 }}
                     className="rounded-[24px] border-2 border-qn-sungold bg-white p-4 sm:p-5 shadow-[0_8px_0_#F59E0B,0_16px_28px_rgba(15,23,42,0.09)]"
                 >
-                    <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#F0FDFB] rounded-2xl border border-qn-oasis/20 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
                                 Score final
@@ -135,6 +135,14 @@ export default function ResultScreen({
                             </span>
                         </div>
 
+                        <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#ECFDF5] rounded-2xl border border-emerald-100 flex flex-col items-center justify-center">
+                            <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
+                                Score de carrière
+                            </span>
+                            <span className="font-display text-2xl sm:text-3xl font-black text-emerald-700">
+                                {profile?.total_score ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                            </span>
+                        </div>
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#F8FAFC] rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
                                 Bonnes réponses
