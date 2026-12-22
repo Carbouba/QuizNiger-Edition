@@ -2,11 +2,13 @@ import { motion } from 'motion/react';
 import { X, Volume2, VolumeX, Trophy,MicOff, Mic } from 'lucide-react';
 import {useEffect, useState} from "react";
 import AnimatedNumber from './AnimatedNumber';
+import { AnimatePresence } from 'motion/react';
 
 export default function ProgressBar({
     currentIndex,
     totalQuestions,
     score,
+    scoreDelta = 0,
     onOpenQuitModal,
     toggleSound,
     isMuted
@@ -97,6 +99,20 @@ export default function ProgressBar({
                     <div className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs">
                         <Trophy size={14} className="text-qn-sungold" />
                         <AnimatedNumber value={score} suffix=" PTS" />
+                        <AnimatePresence mode="wait">
+                            {scoreDelta !== 0 && (
+                                <motion.span
+                                    key={scoreDelta}
+                                    initial={{ opacity: 0, y: 8, scale: 0.8 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.25 }}
+                                    className={scoreDelta > 0 ? "text-[10px] font-black text-emerald-700" : "text-[10px] font-black text-rose-700"}
+                                >
+                                    {scoreDelta > 0 ? "+" : ""}{scoreDelta}
+                                </motion.span>
+                            )}
+                        </AnimatePresence>
                     </div>
 
                     {toggleSound && (
