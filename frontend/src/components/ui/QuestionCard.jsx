@@ -1,7 +1,8 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Lightbulb } from 'lucide-react';
 
 export default function QuestionCard({ question, currentIndex, showHint }) {
+    const prefersReducedMotion = useReducedMotion();
     if (!question) return null;
 
     const formattedIndex = currentIndex !== undefined
@@ -13,9 +14,9 @@ export default function QuestionCard({ question, currentIndex, showHint }) {
             {/* Carte de Question Élevée */}
             <motion.div
                 key={question.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
                 className="w-full p-6 sm:p-8 rounded-[28px] bg-white border border-slate-200/90 shadow-md text-center relative overflow-hidden"
             >
                 {/* Badge Catégorie */}
@@ -43,9 +44,9 @@ export default function QuestionCard({ question, currentIndex, showHint }) {
             <AnimatePresence>
                 {showHint && (
                     <motion.div
-                        initial={{ opacity: 0, height: 0, y: -4 }}
+                        initial={prefersReducedMotion ? false : { opacity: 0, height: 0, y: -4 }}
                         animate={{ opacity: 1, height: 'auto', y: 0 }}
-                        exit={{ opacity: 0, height: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
                         className="mt-3 p-3.5 rounded-2xl bg-[#FFF8EC] border border-amber-200/90 text-amber-900 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-2xs"
                     >
                         <Lightbulb size={16} className="text-qn-sungold shrink-0" />
