@@ -13,6 +13,7 @@ export default function ResultScreen({
     correctQuestions,
     totalQuestions,
     experienceBreakdown,
+    scoreBreakdown,
     onBouttonClick,
     previousScore,
     isAnonymous
@@ -128,7 +129,7 @@ export default function ResultScreen({
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#F0FDFB] rounded-2xl border border-qn-oasis/20 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Score final
+                                Score
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-oasis">
                                 {finalScore} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
@@ -137,7 +138,7 @@ export default function ResultScreen({
 
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#ECFDF5] rounded-2xl border border-emerald-100 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Score de carrière
+                                Score total
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-emerald-700">
                                 {profile?.total_score ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
@@ -154,7 +155,7 @@ export default function ResultScreen({
 
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#FAF8FF] rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
                             <span className="text-[8px] sm:text-[9px] font-black text-slate-400 uppercase tracking-wide mb-2">
-                                Meilleur Score
+                                Meilleur score
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-sahelnight">
                                 {profile?.best_score ?? highScore ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
@@ -162,16 +163,36 @@ export default function ResultScreen({
                         </div>
                     </div>
 
+                    {scoreBreakdown && (
+                        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mb-4 space-y-2 rounded-2xl border border-slate-200 bg-white p-3">
+                            <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Détail du score</p>
+                            {[
+                                ['Bonnes réponses', `+${scoreBreakdown.correct_points}`],
+                                ['Mauvaises réponses', String(scoreBreakdown.wrong_penalties)],
+                                ['Indices utilisés', String(scoreBreakdown.hint_penalties)],
+                                [`Bonus de série (x${scoreBreakdown.streak_bonus_count})`, `+${scoreBreakdown.streak_bonus}`],
+                                ['Bonus de fin', `+${scoreBreakdown.end_game_bonus}`],
+                            ].map(([label, value]) => (
+                                <div key={label} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                                    <span>{label}</span><b className="text-slate-700">{value} pts</b>
+                                </div>
+                            ))}
+                            <div className="flex items-center justify-between rounded-xl bg-qn-sahelnight px-4 py-3 text-sm text-white">
+                                <span className="font-black uppercase">Score final</span><b>{scoreBreakdown.total} pts</b>
+                            </div>
+                        </motion.div>
+                    )}
+
                     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mb-4 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Tes bonus EXP</p>
+                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Détail de tes XP</p>
                         {[
                             ['Participation', xp.participation],
                             ['Bonus de fin (10 questions, 7 bonnes minimum, sans indice)', xp.end_game_bonus],
                             ['Série de bonnes réponses', xp.streak],
                         ].map(([label, value]) => (
-                            <div key={label} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"><span>{label}</span><b className="text-qn-oasis">+{value} EXP</b></div>
+                            <div key={label} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"><span>{label}</span><b className="text-qn-oasis">+{value} XP</b></div>
                         ))}
-                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+{xp.total} EXP</b></div>
+                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+{xp.total} XP</b></div>
                     </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[1.15fr_1fr] gap-3">
