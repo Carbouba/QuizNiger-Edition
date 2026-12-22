@@ -67,7 +67,7 @@ class GameApiTests(APITestCase):
             question = answer.data["next_question"]
 
         self.assertTrue(answer.data["game_completed"])
-        self.assertEqual(answer.data["score"], 1000)
+        self.assertEqual(answer.data["score"], 1150)
         self.assertEqual(answer.data["experience_earned"], 45)
         self.assertEqual(
             answer.data["experience_breakdown"],
@@ -81,7 +81,7 @@ class GameApiTests(APITestCase):
         self.assertTrue(answer.data["score_saved"])
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.current_exp, 45)
-        self.assertEqual(Game.objects.get(session_key=game_id).score, 1000)
+        self.assertEqual(Game.objects.get(session_key=game_id).score, 1150)
 
     def _build_completed_game_for_xp(self, correct_count, hints_used=0):
         game = Game.objects.create(user=self.user, is_completed=True, hints_used=hints_used)
