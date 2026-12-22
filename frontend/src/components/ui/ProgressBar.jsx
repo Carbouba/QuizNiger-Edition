@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Volume2, VolumeX, Trophy,MicOff, Mic } from 'lucide-react';
-import {useEffect, useState} from "react";
+import { X, Volume2, VolumeX, Trophy } from 'lucide-react';
 import AnimatedNumber from './AnimatedNumber';
 
 export default function ProgressBar({
@@ -13,29 +12,6 @@ export default function ProgressBar({
     isMuted
 }) {
     const progressPercent = ((currentIndex + 1) / totalQuestions) * 100;
-    const [isRecording, setIsRecording] = useState(false);
-    const [recordSeconds, setRecordSeconds] = useState(0);
-    // Timer simulation d'enregistrement
-    useEffect(() => {
-        let interval;
-        if (isRecording) {
-            interval = setInterval(() => {
-                setRecordSeconds(prev => prev + 1);
-            }, 1000);
-        } else {
-            setRecordSeconds(0);
-        }
-        return () => clearInterval(interval);
-    }, [isRecording]);
-
-    const toggleRecording = () => {
-        if (!isRecording) {
-            setIsRecording(true);
-        } else {
-            // Fin d'enregistrement -> Déclenche l'extraction IA
-            setIsRecording(false);
-        }
-    };
 
     return (
         <div className="w-full mb-6">
@@ -101,7 +77,7 @@ export default function ProgressBar({
                         <AnimatePresence mode="wait">
                             {scoreDelta !== 0 && (
                                 <motion.span
-                                    key={scoreDelta}
+                                    key={score}
                                     initial={{ opacity: 0, y: 8, scale: 0.8 }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     exit={{ opacity: 0, y: -6 }}
