@@ -17,10 +17,13 @@ export default function OptionButton({
     const isTargetAnswer = Boolean(correctAnswer)
         && option.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
     const hasAnswered = selectedOption !== null;
+    const isWrongSelection = hasAnswered && isSelected && !isCorrect;
+    const isCorrectSelection = hasAnswered && isSelected && isCorrect;
     const letter = LETTERS[index] || `${index + 1}`;
+    const isUnavailable = hasAnswered || isDisabled;
 
-    // Status styles
-    let containerStyle = "bg-white text-slate-800 border-2 border-slate-200/90 shadow-[0_4px_0_#CBD5E1] hover:border-qn-oasis/60 hover:shadow-[0_4px_0_#059669] hover:-translate-y-[2px] active:translate-y-[2px] active:shadow-[0_1px_0_#CBD5E1]";
+    // Les états visuels reflètent uniquement le résultat transmis par Django.
+    let containerStyle = "bg-white text-slate-800 border-2 border-slate-200/90 shadow-[0_4px_0_#CBD5E1] hover:border-qn-oasis/60 hover:shadow-[0_4px_0_#059669]";
     let badgeStyle = "bg-slate-100 text-slate-700 border border-slate-200";
 
     if (hasAnswered) {
@@ -33,7 +36,6 @@ export default function OptionButton({
                 badgeStyle = "bg-rose-500 text-white border border-rose-600";
             }
         } else if (isTargetAnswer) {
-            // Reveal correct answer if user got it wrong
             containerStyle = "bg-emerald-50/70 text-emerald-950 border-2 border-emerald-500 shadow-[0_4px_0_#047857]";
             badgeStyle = "bg-emerald-500 text-white border border-emerald-600";
         } else {
@@ -42,22 +44,40 @@ export default function OptionButton({
         }
     }
 
+    const feedbackAnimation = isWrongSelection
+        ? {
+            x: [0, -5, 5, -4, 4, 0],
+            transition: { duration: 0.32, ease: "easeInOut" }
+        }
+        : isCorrectSelection
+            ? {
+                scale: [1, 1.035, 1],
+                transition: { duration: 0.36, ease: "easeOut" }
+            }
+            : { x: 0, scale: 1 };
+
     return (
         <motion.button
             type="button"
             initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
+            animate={{
+                opacity: isDisabled ? 0 : 1,
+                y: 0,
+                ...feedbackAnimation
+            }}
+            whileHover={!isUnavailable ? { y: -2 } : undefined}
+            whileTap={!isUnavailable ? { scale: 0.975, y: 2 } : undefined}
+            transition={{ duration: 0.2, delay: hasAnswered ? 0 : index * 0.05 }}
             onClick={() => onSelect(option)}
-            disabled={hasAnswered || isDisabled}
+            disabled={isUnavailable}
+            aria-pressed={isSelected}
             className={cn(
-                "w-full p-4 rounded-2xl text-left transition-all duration-150 flex items-center justify-between cursor-pointer font-sans select-none",
-                isDisabled && "opacity-0 invisible pointer-events-none",
+                "w-full p-4 rounded-2xl text-left flex items-center justify-between cursor-pointer font-sans select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/70 disabled:cursor-default",
+                isDisabled && "invisible pointer-events-none",
                 containerStyle
             )}
         >
             <div className="flex items-center gap-3.5 min-w-0">
-                {/* Pastille lettre 3D tactile (A, B, C, D) */}
                 <span
                     className={cn(
                         "w-9 h-9 rounded-xl flex items-center justify-center font-heading text-sm font-black shrink-0 transition-colors shadow-xs",
@@ -67,15 +87,19 @@ export default function OptionButton({
                     {letter}
                 </span>
 
-                {/* Libellé de l'option */}
                 <span className="font-bold text-sm sm:text-base leading-snug break-words">
                     {option}
                 </span>
             </div>
 
-            {/* Indicateur de validation */}
             {hasAnswered && (
-                <div className="shrink-0 ml-3">
+                <motion.div
+                    className="shrink-0 ml-3"
+                    initial={{ opacity: 0, scale: 0.65 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                    aria-hidden="true"
+                >
                     {isTargetAnswer && (
                         <span className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
                             <Check size={16} strokeWidth={3} />
@@ -86,7 +110,7 @@ export default function OptionButton({
                             <X size={16} strokeWidth={3} />
                         </span>
                     )}
-                </div>
+                </motion.div>
             )}
         </motion.button>
     );
