@@ -6,6 +6,7 @@ import {getOwnProfile, listGameHistory} from "../../services/social.js";
 import {useAuth} from "../../context/AuthContext.jsx";
 import InfoTip from "../ui/InfoTip.jsx";
 import AnimatedNumber from "../ui/AnimatedNumber.jsx";
+import RewardCelebration from "../ui/RewardCelebration.jsx";
 
 export default function ResultScreen({
     finalScore,
@@ -102,13 +103,13 @@ export default function ResultScreen({
 
                     <motion.div
                         initial={{ scale: 0, rotate: -18 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", bounce: 0.5, duration: 0.7, delay: 0.1 }}
                         animate={{ scale: [0, 1.08, 1], rotate: [-18, 5, 0] }}
+                        transition={{ type: "spring", bounce: 0.5, duration: 0.7, delay: 0.1 }}
                         className="relative mx-auto md:mx-0 w-28 h-28 sm:w-32 sm:h-32"
                     >
                         <div className="absolute inset-0 rounded-[30px] bg-qn-sungold border-4 border-white shadow-[0_8px_0_#C2410C,0_14px_24px_rgba(245,158,11,0.28)] flex items-center justify-center text-white">
                             <Trophy size={58} strokeWidth={2.2} />
+                            <RewardCelebration active={Boolean(scoreBreakdown?.end_game_bonus)} />
                         </div>
                         <Sparkles className="absolute -right-5 -top-3 text-qn-terracotta" size={28} fill="currentColor" />
                         {hasBeatenRecord && (
