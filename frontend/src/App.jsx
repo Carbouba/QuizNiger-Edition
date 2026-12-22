@@ -30,6 +30,7 @@ const AccountProfileScreen = lazy(() => import('./components/screens/AccountProf
 const TeamDetailPage = lazy(() => import('./components/screens/TeamDetailPage.jsx'));
 const PublicProfilePage = lazy(() => import('./components/screens/PublicProfilePage.jsx'));
 const BlogDetailPage = lazy(() => import('./components/screens/BlogDetailPage.jsx'));
+const PlayerGuidePage = lazy(() => import('./components/screens/PlayerGuidePage.jsx'));
 
 function App() {
     const { isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
@@ -88,6 +89,7 @@ function App() {
                         element={<BlogPage />}
                     />
                     <Route path="/blog/:slug" element={<BlogDetailPage />} />
+                    <Route path="/guide" element={<PlayerGuidePage />} />
                     <Route path="/classement" element={<CommunityScreen initialTab="leaderboard" />} />
                     <Route path="/teams" element={<CommunityScreen initialTab="teams" />} />
                     <Route path="/teams/:slug" element={<TeamDetailPage />} />
