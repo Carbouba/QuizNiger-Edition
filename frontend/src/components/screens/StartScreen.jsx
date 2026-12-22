@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {motion} from 'motion/react';
+import {motion, useReducedMotion} from 'motion/react';
 import {
     ArrowRight,
     Lightbulb,
@@ -33,6 +33,7 @@ export default function StartScreen({
 }) {
     const [profile, setProfile] = useState(null);
     const [profileError, setProfileError] = useState('');
+    const prefersReducedMotion = useReducedMotion();
 
     useEffect(() => {
         if (intro) intro();
@@ -184,17 +185,19 @@ export default function StartScreen({
 
                         {avatarSrc ? (
                             <div className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-50">
-                                <img
+                                <motion.img
                                     src={avatarSrc}
                                     alt={`Personnage du profil ${username}`}
-                                    className="absolute inset-x-0 bottom-[7%] z-10 mx-auto h-[77%] w-[84%] border-10 border-amber-100  rounded-full object-cover object-bottom drop-shadow-[0_16px_18px_rgba(90,55,20,0.18)]"
+                                    className="absolute inset-x-0 bottom-[7%] z-10 mx-auto h-[77%] w-[84%] border-10 border-amber-100 rounded-full object-cover object-bottom drop-shadow-[0_16px_18px_rgba(90,55,20,0.18)]"
+                                    animate={prefersReducedMotion ? undefined : { y: [0, -7, 0] }}
+                                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                                 />
                             </div>
 
                         ) : (
-                            <div className="absolute inset-x-0 bottom-[14%] z-10 mx-auto flex h-48 w-48 items-center justify-center rounded-full border-10 border-white bg-[#9A562E] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_12px_30px_rgba(90,55,20,0.2)] sm:h-56 sm:w-56">
+                            <motion.div className="absolute inset-x-0 bottom-[14%] z-10 mx-auto flex h-48 w-48 items-center justify-center rounded-full border-10 border-white bg-[#9A562E] shadow-[0_0_0_5px_rgba(255,255,255,0.55),0_12px_30px_rgba(90,55,20,0.2)] sm:h-56 sm:w-56">
                                 <span className="text-6xl font-bold text-white">{username.slice(0, 1).toUpperCase()}</span>
-                            </div>
+                            </motion.div>
                         )}
 
                         <svg
