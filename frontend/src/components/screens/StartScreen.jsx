@@ -20,12 +20,10 @@ function getDisplayError(error) {
 }
 
 export default function StartScreen({
-    highScore = 0,
     onStart,
     user,
     intro,
     onBouttonClick,
-    isAnonymous,
     isLoading = false,
     errorMessage = '',
     isAuthenticated = false,
