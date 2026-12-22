@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header.jsx';
 import LandingPage from './components/screens/LandingPage.jsx';
@@ -62,7 +63,15 @@ function App() {
 
 
             {/* Corps principal avec routage */}
-            <main className="flex-1 w-full flex flex-col pb-20">
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.main
+                key={location.pathname}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="flex-1 w-full flex flex-col pb-20"
+            >
                 <Suspense fallback={<div className="mx-auto w-full max-w-6xl px-4 py-10 text-sm text-slate-500">Chargement…</div>}>
                 <Routes>
                     <Route element={<AdminRoute />}>
@@ -125,8 +134,8 @@ function App() {
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 </Suspense>
-
-            </main>
+            </motion.main>
+            </AnimatePresence>
             {!isAdminArea && <BottomNavigation onButtonClick={playButtonClick} />}
         </div>
     );
