@@ -1,8 +1,7 @@
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, Volume2, VolumeX, Trophy,MicOff, Mic } from 'lucide-react';
 import {useEffect, useState} from "react";
 import AnimatedNumber from './AnimatedNumber';
-import { AnimatePresence } from 'motion/react';
 
 export default function ProgressBar({
     currentIndex,
