@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { X, Volume2, VolumeX, Trophy,MicOff, Mic } from 'lucide-react';
 import {useEffect, useState} from "react";
+import AnimatedNumber from './AnimatedNumber';
 
 export default function ProgressBar({
     currentIndex,
@@ -95,7 +96,7 @@ export default function ProgressBar({
                     {/*</button>*/}
                     <div className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs">
                         <Trophy size={14} className="text-qn-sungold" />
-                        <span>{score} PTS</span>
+                        <AnimatedNumber value={score} suffix=" PTS" />
                     </div>
 
                     {toggleSound && (
