@@ -117,10 +117,15 @@ export default function StartScreen({
                             </span>
                             <span>
                                 <span className="block font-display text-base font-bold text-qn-sahelnight sm:text-lg">3 Indices</span>
-                                <span className="mt-1 block text-xs text-slate-400">Bonus +2 sans indice</span>
+                                <span className="mt-1 block text-xs text-slate-400">3 aides maximum · −30 pts par indice</span>
                             </span>
                         </div>
                     </div>
+
+                    <Link to="/guide" className="mt-4 inline-flex items-center gap-2 self-start rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100">
+                        <Lightbulb size={17}/>
+                        Nouveau sur QuizNiger ? Découvrir les règles du jeu
+                    </Link>
 
                     {!user && (
                         <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-slate-600 bg-qn-terracotta/10 p-4 rounded-xl">
