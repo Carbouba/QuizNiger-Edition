@@ -49,9 +49,11 @@ export default function TextInputField({
                     autoFocus={true}
                 />
 
-                <button
+                <motion.button
                     type="button"
                     onClick={() => onSubmit(value)}
+                    whileHover={canSubmit ? { scale: 1.04 } : undefined}
+                    whileTap={canSubmit ? { scale: 0.94 } : undefined}
                     disabled={!canSubmit}
                     aria-label="Valider la réponse"
                     className={cn(
@@ -62,7 +64,7 @@ export default function TextInputField({
                     )}
                 >
                     <ArrowRight size={20} strokeWidth={3} />
-                </button>
+                </motion.button>
             </div>
         </motion.div>
     );
