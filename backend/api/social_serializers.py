@@ -1,4 +1,4 @@
-from django.db.models import Count, Max, Q, Value, DecimalField
+from django.db.models import Count, Max, Q, Sum, Value, DecimalField
 from rest_framework import serializers
 
 from django.db.models.functions import Coalesce
@@ -22,6 +22,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.username", read_only=True)
     target_exp = serializers.IntegerField(read_only=True)
     best_score = serializers.SerializerMethodField()
+    total_score = serializers.SerializerMethodField()
     total_play = serializers.SerializerMethodField()
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
@@ -39,6 +40,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "country",
             "bio",
             "best_score",
+            "total_score",
             "total_play",
             "completed_without_hint",
             "first_try_win",
@@ -52,6 +54,13 @@ class PublicProfileSerializer(serializers.ModelSerializer):
         return profile.user.games.filter(is_completed=True).aggregate(
             best_score=Max("score")
         )["best_score"] or 0
+
+    def get_total_score(self, profile):
+        if hasattr(profile, "total_score"):
+            return profile.total_score or Decimal("0.0")
+        return profile.user.games.filter(is_completed=True).aggregate(
+            total_score=Sum("score")
+        )["total_score"] or Decimal("0.0")
 
     def get_total_play(self, profile):
         if hasattr(profile, "total_play_count"):
@@ -87,6 +96,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
     target_exp = serializers.IntegerField(read_only=True)
     email_verified = serializers.BooleanField(read_only=True)
     best_score = serializers.SerializerMethodField()
+    total_score = serializers.SerializerMethodField()
     total_play = serializers.SerializerMethodField()
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
@@ -108,6 +118,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "bio",
             "email_verified",
             "best_score",
+            "total_score",
             "total_play",
             "completed_without_hint",
             "first_try_win",
@@ -145,6 +156,11 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         return profile.user.games.filter(is_completed=True).aggregate(
             best_score=Max("score")
         )["best_score"] or 0
+
+    def get_total_score(self, profile):
+        return profile.user.games.filter(is_completed=True).aggregate(
+            total_score=Sum("score")
+        )["total_score"] or Decimal("0.0")
 
     def get_total_play(self, profile):
         return profile.user.games.filter(is_completed=True).count()
@@ -344,6 +360,14 @@ def leaderboard_queryset(*, country=None, profile_ids=None):
             ),
             Value(Decimal("0.0")),  # Si pas de partie, le score vaut 0 (et plus jamais NULL !)
             output_field=DecimalField()
+        ),
+        total_score=Coalesce(
+            Sum(
+                "user__games__score",
+                filter=Q(user__games__is_completed=True),
+            ),
+            Value(Decimal("0.0")),
+            output_field=DecimalField(max_digits=12, decimal_places=1),
         ),
         total_play_count=Count(
             "user__games",
