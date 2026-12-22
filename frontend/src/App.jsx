@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header.jsx';
 import LandingPage from './components/screens/LandingPage.jsx';
@@ -38,6 +38,7 @@ function App() {
     const {user, signOut} = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const prefersReducedMotion = useReducedMotion();
     const isAdminArea = location.pathname.startsWith("/admin");
     console.log((user))
 
@@ -66,10 +67,10 @@ function App() {
             <AnimatePresence mode="wait" initial={false}>
             <motion.main
                 key={location.pathname}
-                initial={{ opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
                 className="flex-1 w-full flex flex-col pb-20"
             >
                 <Suspense fallback={<div className="mx-auto w-full max-w-6xl px-4 py-10 text-sm text-slate-500">Chargement…</div>}>
