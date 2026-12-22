@@ -24,6 +24,7 @@ import {
 import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
 import InfoTip from "../ui/InfoTip.jsx";
+import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import AccountActionModal from "../ui/AccountActionModal.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
 import {resendVerificationEmail} from "../../services/auth.js";
@@ -368,27 +369,27 @@ export default function AccountProfileScreen() {
                                     <Trophy size={18} className="mb-2 text-amber-600"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Meilleur
                                         score <InfoTip text="Ton record sur une seule partie terminée."/></p>
-                                    <p className="font-display text-2xl font-bold">{displayedScore} pts</p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={displayedScore} suffix=" pts" /></p>
                                 </div>
                                 <div className="rounded-2xl bg-emerald-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Score total <InfoTip text="La somme des scores de toutes tes parties terminées."/></p>
-                                    <p className="font-display text-2xl font-bold">{displayedCareerScore} pts</p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={displayedCareerScore} suffix=" pts" /></p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <User size={18} className="mb-2 text-slate-700"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Niveau</p>
-                                    <p className="font-display text-2xl font-bold">{profile?.level || 1}</p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={profile?.level || 1} /></p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">XP cumulés <InfoTip text="Le total d'expérience gagné. Les XP font progresser ton niveau et déterminent le classement."/></p>
-                                    <p className="font-display text-2xl font-bold">{profile?.total_exp ?? 0}</p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={profile?.total_exp ?? 0} /></p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <Gamepad2 size={18} className="mb-2 text-emerald-700"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Parties terminées</p>
-                                    <p className="font-display text-2xl font-bold">{profile?.total_play || 0}</p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={profile?.total_play || 0} /></p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <BowArrow size={18} className="mb-2 text-emerald-700"/>
