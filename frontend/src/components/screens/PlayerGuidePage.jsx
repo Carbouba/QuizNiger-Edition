@@ -28,6 +28,7 @@ const sections = [
             ['Indice utilisé : −30 points', 'Chaque indice appliqué pour la première fois à une question retire 30 points. Tu peux utiliser au maximum 3 indices par partie.'],
             ['Série : +50 points', 'Chaque fois que tu atteins 3 bonnes réponses consécutives, tu gagnes 50 points supplémentaires. Le compteur repart à zéro après une mauvaise réponse. Une série de 6 bonnes réponses rapporte donc deux bonus de série.'],
             ['Bonus de fin : +200 points', 'Il est accordé uniquement si tu as répondu aux 10 questions, obtenu au moins 7 bonnes réponses et utilisé zéro indice.'],
+            ['Exemple de score parfait : 1 150 points', '10 bonnes réponses = 800 points, 3 bonus de série = 150 points et le bonus de fin = 200 points. Le maximum actuel d’une partie de 10 questions est donc 1 150 points.'],
         ],
     },
     {
@@ -39,7 +40,8 @@ const sections = [
             ['Participation : +5 XP', 'Tu reçois 5 XP lorsque tu termines les 10 questions, quel que soit ton nombre de bonnes réponses.'],
             ['Série : +5 XP', 'Tu reçois ce bonus une seule fois si tu réalises au moins 3 bonnes réponses consécutives pendant une partie terminée.'],
             ['Bonus de fin : +35 XP', 'Comme le bonus de score, il exige les 10 questions terminées, au moins 7 bonnes réponses et aucun indice.'],
-            ['Niveau du joueur', 'Tes XP font progresser ton niveau. Le niveau décrit ton expérience globale : ce n’est pas un niveau de parcours qui débloque des séries de questions.'],
+            ['Niveau du joueur', 'Tes XP font progresser ton niveau. Le premier seuil est de 100 XP, puis le seuil augmente de 150 XP à chaque niveau (250 XP au niveau 2, 400 XP au niveau 3). Le niveau décrit ton expérience globale : ce n’est pas un niveau de parcours qui débloque des séries de questions.'],
+            ['Exemple de progression', 'Une partie parfaite sans indice peut rapporter jusqu’à 45 XP : 5 XP de participation, 5 XP pour une série et 35 XP de bonus de fin.'],
         ],
     },
     {
