@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {RotateCcw, Trophy, CheckCircle, Flame, ListChecks, Sparkles, TriangleAlert, UserPlus} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {useEffect, useState} from "react";
@@ -31,6 +31,7 @@ export default function ResultScreen({
     const hasBeatenRecord = !isAnonymous && finalScore > (previousScore ?? 0);
     const {user, isAuthenticated} = useAuth()
     const [profile, setProfile] = useState(null);
+    const prefersReducedMotion = useReducedMotion();
 
     useEffect(() => {
         if (!isAuthenticated) return undefined;
@@ -72,9 +73,9 @@ export default function ResultScreen({
     return (
         <motion.div
             key="finished"
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98, y: 8 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 8 }}
             transition={{ duration: 0.32 }}
             className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 select-none"
         >
