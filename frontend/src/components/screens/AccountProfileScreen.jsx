@@ -24,6 +24,7 @@ import {
 } from '../../services/social.js';
 import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
+import InfoTip from "../ui/InfoTip.jsx";
 import AccountActionModal from "../ui/AccountActionModal.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
 import {resendVerificationEmail} from "../../services/auth.js";
@@ -367,12 +368,12 @@ export default function AccountProfileScreen() {
                                 <div className="rounded-2xl bg-amber-50 p-4">
                                     <Trophy size={18} className="mb-2 text-amber-600"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Meilleur
-                                        score</p>
+                                        score <InfoTip text="Ton record sur une seule partie terminée."/></p>
                                     <p className="font-display text-2xl font-bold">{displayedScore} pts</p>
                                 </div>
                                 <div className="rounded-2xl bg-emerald-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Score total</p>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Score total <InfoTip text="La somme des scores de toutes tes parties terminées."/></p>
                                     <p className="font-display text-2xl font-bold">{displayedCareerScore} pts</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
@@ -382,7 +383,7 @@ export default function AccountProfileScreen() {
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">XP cumulés</p>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">XP cumulés <InfoTip text="Le total d'expérience gagné. Les XP font progresser ton niveau et déterminent le classement."/></p>
                                     <p className="font-display text-2xl font-bold">{profile?.total_exp || 1}</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
