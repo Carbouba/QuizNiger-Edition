@@ -33,6 +33,7 @@ export function useQuizGame() {
     const [experienceBreakdown, setExperienceBreakdown] = useState(null);
     const [scoreBreakdown, setScoreBreakdown] = useState(null);
     const [streakBonus, setStreakBonus] = useState(0);
+    const [scoreDelta, setScoreDelta] = useState(0);
     const [isAnonymous, setIsAnonymous] = useState(getGoAnonymous());
     const [isStarting, setIsStarting] = useState(false);
     const [startError, setStartError] = useState('');
@@ -84,6 +85,7 @@ export function useQuizGame() {
 
     const resetQuestionState = () => {
         setStreakBonus(0);
+        setScoreDelta(0);
         setShowHint(false);
         setDisabledOptions([]);
         setSelectedOption(null);
@@ -149,6 +151,7 @@ export function useQuizGame() {
             playHint();
             setHintsRemaining((remaining) => remaining - 1);
             setScore(Number(result.score));
+            setScoreDelta(Number(result.score_delta) || 0);
             setDisabledOptions(result.disabled_options || []);
             setQuestions((previous) => previous.map((question, index) => (
                 index === currentIndex
@@ -185,6 +188,7 @@ export function useQuizGame() {
             )));
             setIsCorrect(result.is_correct);
             setStreakBonus(Number(result.streak_bonus) || 0);
+            setScoreDelta(Number(result.score_delta) || 0);
             setScore(Number(result.score));
             if (result.is_correct) {
                 playCorrect();
@@ -262,6 +266,7 @@ export function useQuizGame() {
         experienceBreakdown,
         scoreBreakdown,
         streakBonus,
+        scoreDelta,
         corectQuestions: correctQuestions,
         isMuted,
         toggleSound,
