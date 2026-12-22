@@ -1,4 +1,5 @@
 import { Lightbulb } from 'lucide-react';
+import { motion } from 'motion/react';
 import { cn } from '../../lib/utils';
 
 export default function HintButton({
@@ -13,9 +14,13 @@ export default function HintButton({
 
     return (
         <div className="flex justify-center mb-5">
-            <button
+            <motion.button
                 type="button"
                 onClick={onTriggerHint}
+                whileHover={hasHintsLeft ? { y: -2, scale: 1.02 } : undefined}
+                whileTap={hasHintsLeft ? { scale: 0.97 } : undefined}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
                 disabled={!hasHintsLeft}
                 className={cn(
                     "inline-flex items-center gap-2 py-2 px-4 rounded-full text-xs font-bold transition-all border",
@@ -32,7 +37,7 @@ export default function HintButton({
                         ? `Demander un indice (${hintsRemaining} restant${hintsRemaining > 1 ? 's' : ''}) • -30 pt`
                         : "Plus d'indices disponibles"}
                 </span>
-            </button>
+            </motion.button>
         </div>
     );
 }
