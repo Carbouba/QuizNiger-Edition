@@ -6,7 +6,6 @@ import {
     Upload,
     User,
     Users,
-    Podium,
     BadgeCheck,
     Award,
     BadgeX,
