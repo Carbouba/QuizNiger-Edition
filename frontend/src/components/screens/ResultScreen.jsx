@@ -5,6 +5,7 @@ import {useEffect, useState} from "react";
 import {getOwnProfile, listGameHistory} from "../../services/social.js";
 import {useAuth} from "../../context/AuthContext.jsx";
 import InfoTip from "../ui/InfoTip.jsx";
+import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 
 export default function ResultScreen({
     finalScore,
@@ -72,6 +73,8 @@ export default function ResultScreen({
             key="finished"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98, y: 8 }}
+            transition={{ duration: 0.32 }}
             className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 select-none"
         >
             <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.35fr] items-center gap-8 md:gap-12">
@@ -101,6 +104,7 @@ export default function ResultScreen({
                         initial={{ scale: 0, rotate: -18 }}
                         animate={{ scale: 1, rotate: 0 }}
                         transition={{ type: "spring", bounce: 0.5, duration: 0.7, delay: 0.1 }}
+                        animate={{ scale: [0, 1.08, 1], rotate: [-18, 5, 0] }}
                         className="relative mx-auto md:mx-0 w-28 h-28 sm:w-32 sm:h-32"
                     >
                         <div className="absolute inset-0 rounded-[30px] bg-qn-sungold border-4 border-white shadow-[0_8px_0_#C2410C,0_14px_24px_rgba(245,158,11,0.28)] flex items-center justify-center text-white">
@@ -133,7 +137,7 @@ export default function ResultScreen({
                                 Score <InfoTip text="Les points obtenus pendant cette partie. Ils dépendent de tes réponses, des indices et des bonus."/>
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-oasis">
-                                {finalScore} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                                <AnimatedNumber value={finalScore} /> <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
                             </span>
                         </div>
 
@@ -142,7 +146,7 @@ export default function ResultScreen({
                                 Score total <InfoTip text="La somme des scores de toutes tes parties terminées avec ce compte."/>
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-emerald-700">
-                                {profile?.total_score ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                                <AnimatedNumber value={profile?.total_score ?? 0} /> <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
                             </span>
                         </div>
                         <div className="min-h-28 sm:min-h-32 p-3 sm:p-4 bg-[#F8FAFC] rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
@@ -159,7 +163,7 @@ export default function ResultScreen({
                                 Meilleur score <InfoTip text="Ton meilleur résultat sur une seule partie terminée."/>
                             </span>
                             <span className="font-display text-2xl sm:text-3xl font-black text-qn-sahelnight">
-                                {profile?.best_score ?? highScore ?? 0} <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
+                                <AnimatedNumber value={profile?.best_score ?? highScore ?? 0} /> <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small>
                             </span>
                         </div>
                     </div>
@@ -193,7 +197,7 @@ export default function ResultScreen({
                         ].map(([label, value]) => (
                             <div key={label} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"><span>{label}</span><b className="text-qn-oasis">+{value} XP</b></div>
                         ))}
-                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+{xp.total} XP</b></div>
+                        <div className="mt-2 flex items-center justify-between rounded-xl bg-qn-oasis-dark px-4 py-3 text-sm text-white"><span className="font-black uppercase">Total</span><b>+<AnimatedNumber value={xp.total} suffix=" XP" /></b></div>
                     </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[1.15fr_1fr] gap-3">
