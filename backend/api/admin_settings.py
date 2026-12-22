@@ -13,6 +13,8 @@ from .game_services import (
     SCORE_CORRECT_ANSWER,
     SCORE_END_GAME_BONUS,
     SCORE_HINT_PENALTY,
+    SCORE_STREAK_BONUS,
+    SCORE_STREAK_MIN_CONSECUTIVE,
     SCORE_WRONG_ANSWER,
 )
 
@@ -35,6 +37,8 @@ class AdminGameSettingsView(APIView):
                 "wrong_answer": int(SCORE_WRONG_ANSWER),
                 "hint": int(SCORE_HINT_PENALTY),
                 "end_game_bonus": int(SCORE_END_GAME_BONUS),
+                "streak_bonus": int(SCORE_STREAK_BONUS),
+                "streak_min_consecutive": SCORE_STREAK_MIN_CONSECUTIVE,
                 "end_game_min_correct": END_GAME_MIN_CORRECT,
                 "end_game_requires_no_hint": True,
             },
