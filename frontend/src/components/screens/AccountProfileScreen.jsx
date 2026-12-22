@@ -232,7 +232,7 @@ export default function AccountProfileScreen() {
             const result = await resetAccountProgress();
             setNotice(result.detail || 'Progression réinitialisée.');
             setProfile((current) => current ? {
-                ...current, level: result.level, current_exp: result.current_exp, target_exp: 100, best_score: 0,
+                ...current, level: result.level, current_exp: result.current_exp, target_exp: 100, best_score: 0, total_score: 0,
             } : current);
             await refreshUser();
         } catch (requestError) {
@@ -279,6 +279,7 @@ export default function AccountProfileScreen() {
         ? `/characters/avatars/${profile.avatar}.svg`
         : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
     const displayedScore = isAuthenticated ? profile?.best_score || 0 : 0;
+    const displayedCareerScore = isAuthenticated ? profile?.total_score || 0 : 0;
 
     return (
         <section className="w-full max-w-4xl mx-auto px-3 sm:px-4 py-8 overflow-x-hidden">
@@ -368,6 +369,11 @@ export default function AccountProfileScreen() {
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Meilleur
                                         score</p>
                                     <p className="font-display text-2xl font-bold">{displayedScore} pts</p>
+                                </div>
+                                <div className="rounded-2xl bg-emerald-50 p-4">
+                                    <Award size={18} className="mb-2 text-emerald-700"/>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Score de carrière</p>
+                                    <p className="font-display text-2xl font-bold">{displayedCareerScore} pts</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <User size={18} className="mb-2 text-slate-700"/>
