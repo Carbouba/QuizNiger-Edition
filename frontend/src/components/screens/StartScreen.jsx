@@ -8,7 +8,6 @@ import {
     Sun,
     Target,
     TriangleAlert,
-    Trophy,
     UserPlus,
 } from 'lucide-react';
 import {Link} from 'react-router-dom';
@@ -61,7 +60,6 @@ export default function StartScreen({
 
     const username = user?.user_name || 'Explorateur';
     const level = profile?.level || 1;
-    const bestScore = profile?.best_score ?? highScore ?? 0;
     const avatar = profile?.avatar || user?.avatar;
     const avatarSrc = profile?.profile_picture
         || (avatar ? `/characters/full/${avatar}.svg` : null);
