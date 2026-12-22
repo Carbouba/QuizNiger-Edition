@@ -1,4 +1,4 @@
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Max, Q, Sum
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser
@@ -23,6 +23,10 @@ class AdminPlayerDetailView(APIView):
                     distinct=True,
                 ),
                 best_score=Max(
+                    "user__games__score",
+                    filter=Q(user__games__is_completed=True),
+                ),
+                total_score=Sum(
                     "user__games__score",
                     filter=Q(user__games__is_completed=True),
                 ),
@@ -52,7 +56,8 @@ class AdminPlayerDetailView(APIView):
             "last_login": user.last_login,
             "games_count": profile.games_count,
             "completed_games_count": profile.completed_games_count,
-            "best_score": profile.best_score,
+            "best_score": profile.best_score or 0,
+            "total_score": profile.total_score or 0,
         })
 
     def patch(self, request, pk):
