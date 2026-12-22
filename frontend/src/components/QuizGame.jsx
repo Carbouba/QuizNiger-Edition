@@ -31,7 +31,7 @@ export default function QuizGame() {
         triggerHint,
         submitAnswer, user,
         previousHighScore, playError, toggleSound, isMuted, playIntro, playButtonClick, isGoAnonymous,
-        isStarting, startError, correctQuestions, experienceBreakdown, scoreBreakdown, streakBonus
+        isStarting, startError, correctQuestions, experienceBreakdown, scoreBreakdown, streakBonus, scoreDelta
     } = useQuizGame();
 
     // Masquer le Header global pendant la phase active de jeu (QuizScreen)
@@ -82,6 +82,7 @@ export default function QuizGame() {
                         selectedOption={selectedOption}
                         isCorrect={isCorrect}
                         streakBonus={streakBonus}
+                        scoreDelta={scoreDelta}
                         feedback={feedback}
                         textInput={textInput}
                         onTextInputChange={setTextInput}
