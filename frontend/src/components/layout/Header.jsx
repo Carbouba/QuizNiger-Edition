@@ -109,6 +109,14 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 <BookOpen size={14} className="text-slate-500" />
                                 <span>Blog</span>
                             </Link>
+                            <Link
+                                to="/guide"
+                                onClick={handleNavClick}
+                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
+                            >
+                                <HelpCircle size={14} className="text-qn-oasis" />
+                                <span>Guide du joueur</span>
+                            </Link>
                             {user && user?.is_staff &&  <Link
                                 to="/admin"
                                 onClick={handleNavClick}
@@ -160,6 +168,16 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                             >
                                 <BookOpen size={14} />
                                 <span>Blog</span>
+                            </Link>
+                            <Link
+                                to="/guide"
+                                onClick={handleNavClick}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                                    location.pathname === '/guide' ? 'text-qn-oasis bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                                }`}
+                            >
+                                <HelpCircle size={14} />
+                                <span>Guide</span>
                             </Link>
                              {user && user?.is_staff &&  <Link
                                 to="/admin"
@@ -312,6 +330,14 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 <BookOpen size={16} className="text-slate-500" />
                                 <span>Blog d'actualités</span>
                             </Link>
+                            <Link
+                                to="/guide"
+                                onClick={handleNavClick}
+                                className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 flex items-center gap-2.5"
+                            >
+                                <HelpCircle size={16} className="text-qn-oasis" />
+                                <span>Guide du joueur</span>
+                            </Link>
                         </>
                     ) : (
                         <>
@@ -321,6 +347,13 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
                             >
                                 <span>Blog</span>
+                            </Link>
+                            <Link
+                                to="/guide"
+                                onClick={handleNavClick}
+                                className="px-3 py-2.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                                <span>Guide du joueur</span>
                             </Link>
                         </>
                     )}
