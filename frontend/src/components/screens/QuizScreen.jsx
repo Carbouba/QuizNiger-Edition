@@ -22,6 +22,7 @@ export default function QuizScreen({
     selectedOption,
     isCorrect,
     streakBonus = 0,
+    scoreDelta = 0,
     feedback,
     textInput,
     onTextInputChange,
@@ -62,6 +63,7 @@ export default function QuizScreen({
                 currentIndex={currentIndex}
                 totalQuestions={totalQuestions}
                 score={displayedScore}
+                scoreDelta={scoreDelta}
                 highScore={highScore}
                 onOpenQuitModal={() => setIsQuitModalOpen(true)}
                 user={user}
