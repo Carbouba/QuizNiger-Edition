@@ -21,6 +21,8 @@ SCORE_CORRECT_ANSWER = Decimal("80")
 SCORE_WRONG_ANSWER = Decimal("-20")
 SCORE_HINT_PENALTY = Decimal("-30")
 SCORE_END_GAME_BONUS = Decimal("200")
+SCORE_STREAK_BONUS = Decimal("50")
+SCORE_STREAK_MIN_CONSECUTIVE = 3
 
 EXPERIENCE_PARTICIPATION = 5
 EXPERIENCE_STREAK_BONUS = 5
@@ -183,6 +185,44 @@ def _experience_breakdown(game):
     return breakdown
 
 
+def _score_breakdown(game):
+    """Détaille le score final à partir des réponses réellement enregistrées."""
+    answers = list(game.answers.order_by("position"))
+    correct_count = sum(answer.is_correct is True for answer in answers)
+    wrong_count = sum(answer.is_correct is False for answer in answers)
+    hint_count = sum(answer.hint_used for answer in answers)
+
+    streak_length = 0
+    streak_bonus_count = 0
+    for answer in answers:
+        if answer.is_correct is True:
+            streak_length += 1
+            if streak_length % SCORE_STREAK_MIN_CONSECUTIVE == 0:
+                streak_bonus_count += 1
+        else:
+            streak_length = 0
+
+    correct_points = correct_count * int(SCORE_CORRECT_ANSWER)
+    wrong_penalties = wrong_count * int(SCORE_WRONG_ANSWER)
+    hint_penalties = hint_count * int(SCORE_HINT_PENALTY)
+    streak_bonus = streak_bonus_count * int(SCORE_STREAK_BONUS)
+    end_game_bonus = int(SCORE_END_GAME_BONUS) if _qualifies_for_end_game_bonus(game, answers) else 0
+    raw_total = correct_points + wrong_penalties + hint_penalties + streak_bonus + end_game_bonus
+
+    return {
+        "correct_answers": correct_count,
+        "correct_points": correct_points,
+        "wrong_answers": wrong_count,
+        "wrong_penalties": wrong_penalties,
+        "hints_used": hint_count,
+        "hint_penalties": hint_penalties,
+        "streak_bonus_count": streak_bonus_count,
+        "streak_bonus": streak_bonus,
+        "end_game_bonus": end_game_bonus,
+        "total": max(0, raw_total),
+    }
+
+
 def _award_experience(game):
     """Calcule les bonus d'EXP confirmés et applique les montées de niveau."""
     breakdown = _experience_breakdown(game)
@@ -212,9 +252,10 @@ def _finalize_game(game):
     game.save(
         update_fields=("score", "is_completed", "experience_earned")
     )
+    return SCORE_END_GAME_BONUS if _qualifies_for_end_game_bonus(game) else Decimal("0")
 
 
-def _answer_response(game, game_answer, *, retry=False):
+def _answer_response(game, game_answer, *, retry=False, score_delta=None, streak_bonus=0):
     result = {
         "is_correct": game_answer.is_correct,
         "correct_answer": game_answer.correct_answer,
@@ -223,12 +264,16 @@ def _answer_response(game, game_answer, *, retry=False):
         "game_completed": game.is_completed,
         "retry": retry,
         "score_delta": 0 if retry else int(
-            SCORE_CORRECT_ANSWER if game_answer.is_correct else SCORE_WRONG_ANSWER
+            score_delta if score_delta is not None else (
+                SCORE_CORRECT_ANSWER if game_answer.is_correct else SCORE_WRONG_ANSWER
+            )
         ),
+        "streak_bonus": 0 if retry else int(streak_bonus),
     }
     if game.is_completed:
         result["experience_earned"] = game.experience_earned
         result["experience_breakdown"] = _experience_breakdown(game)
+        result["score_breakdown"] = _score_breakdown(game)
         result["score_saved"] = bool(game.user_id)
     else:
         next_answer = current_game_answer(game)
@@ -275,13 +320,34 @@ def submit_game_answer(game, question_code, submitted_answer):
     game_answer.submitted_answer = submitted_answer.strip()
     game_answer.is_correct = is_correct
     game_answer.save(update_fields=("submitted_answer", "is_correct"))
-    game.score += SCORE_CORRECT_ANSWER if is_correct else SCORE_WRONG_ANSWER
+
+    score_delta = SCORE_CORRECT_ANSWER if is_correct else SCORE_WRONG_ANSWER
+    streak_bonus = Decimal("0")
+    if is_correct:
+        recent_answers = game.answers.filter(
+            position__lte=game_answer.position
+        ).order_by("-position").values_list("is_correct", flat=True)
+        consecutive_correct = 0
+        for answer_is_correct in recent_answers:
+            if answer_is_correct is not True:
+                break
+            consecutive_correct += 1
+        if consecutive_correct and consecutive_correct % SCORE_STREAK_MIN_CONSECUTIVE == 0:
+            streak_bonus = SCORE_STREAK_BONUS
+
+    score_delta += streak_bonus
+    game.score += score_delta
     game.save(update_fields=("score",))
 
     if current_game_answer(game) is None:
-        _finalize_game(game)
+        score_delta += _finalize_game(game)
 
-    return _answer_response(game, game_answer)
+    return _answer_response(
+        game,
+        game_answer,
+        score_delta=score_delta,
+        streak_bonus=streak_bonus,
+    )
 
 
 @transaction.atomic
