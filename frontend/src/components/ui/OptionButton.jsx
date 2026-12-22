@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -13,6 +13,7 @@ export default function OptionButton({
     isDisabled,
     onSelect
 }) {
+    const prefersReducedMotion = useReducedMotion();
     const isSelected = selectedOption === option;
     const isTargetAnswer = Boolean(correctAnswer)
         && option.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
@@ -59,14 +60,12 @@ export default function OptionButton({
     return (
         <motion.button
             type="button"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{
-                opacity: isDisabled ? 0 : 1,
-                y: 0,
-                ...feedbackAnimation
-            }}
-            whileHover={!isUnavailable ? { y: -2 } : undefined}
-            whileTap={!isUnavailable ? { scale: 0.975, y: 2 } : undefined}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={prefersReducedMotion
+                ? { opacity: isDisabled ? 0 : 1 }
+                : { opacity: isDisabled ? 0 : 1, y: 0, ...feedbackAnimation }}
+            whileHover={!prefersReducedMotion && !isUnavailable ? { y: -2 } : undefined}
+            whileTap={!prefersReducedMotion && !isUnavailable ? { scale: 0.975, y: 2 } : undefined}
             transition={{ duration: 0.2, delay: hasAnswered ? 0 : index * 0.05 }}
             onClick={() => onSelect(option)}
             disabled={isUnavailable}
@@ -95,9 +94,9 @@ export default function OptionButton({
             {hasAnswered && (
                 <motion.div
                     className="shrink-0 ml-3"
-                    initial={{ opacity: 0, scale: 0.65 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.65 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 22, duration: prefersReducedMotion ? 0 : undefined }}
                     aria-hidden="true"
                 >
                     {isTargetAnswer && (
