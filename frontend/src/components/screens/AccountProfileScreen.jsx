@@ -384,7 +384,7 @@ export default function AccountProfileScreen() {
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">XP cumulés <InfoTip text="Le total d'expérience gagné. Les XP font progresser ton niveau et déterminent le classement."/></p>
-                                    <p className="font-display text-2xl font-bold">{profile?.total_exp || 1}</p>
+                                    <p className="font-display text-2xl font-bold">{profile?.total_exp ?? 0}</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <Gamepad2 size={18} className="mb-2 text-emerald-700"/>
@@ -396,16 +396,11 @@ export default function AccountProfileScreen() {
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Partie(s) parfaite(s)</p>
                                     <p className="font-display text-2xl font-bold">{profile?.first_try_win || 0}</p>
                                 </div>
-                                  <div className="rounded-2xl bg-emerald-50 p-4">
-                                    <Podium  className="mb-2 text-amber-600"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Rang dans le classement</p>
-                                    <p className="font-display text-2xl font-bold">{profile?.level}</p>
-                                </div>
                             </div>
                             {isAuthenticated && (
                                 <div className="mt-4">
                                     <div className="mb-1 flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-600">
-                                        <span>Expérience</span><span>{profile?.current_exp} / {profile?.target_exp} EXP</span>
+                                        <span>Expérience</span><span>{profile?.current_exp} / {profile?.target_exp} XP</span>
                                     </div>
                                     <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                                         <motion.div
