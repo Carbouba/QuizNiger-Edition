@@ -81,6 +81,29 @@ class ScoreStreakBonusTests(APITestCase):
         )
         self.assertEqual(result.data["experience_breakdown"]["total"], 45)
 
+    def test_using_hint_removes_end_game_bonus_but_keeps_streak_bonus(self):
+        game_id, question = self.start_game()
+        hint = self.client.post(
+            reverse("game-hint"),
+            {"game_id": game_id, "question_code": question["question_code"]},
+            format="json",
+        )
+        self.assertEqual(hint.status_code, status.HTTP_200_OK)
+        self.assertEqual(hint.data["score_delta"], -30)
+
+        result = None
+        for position in range(10):
+            result = self.answer(game_id, question)
+            self.assertEqual(result.status_code, status.HTTP_200_OK)
+            if position < 9:
+                question = result.data["next_question"]
+
+        self.assertEqual(result.data["score"], 920)
+        self.assertEqual(result.data["score_breakdown"]["hint_penalties"], -30)
+        self.assertEqual(result.data["score_breakdown"]["streak_bonus"], 150)
+        self.assertEqual(result.data["score_breakdown"]["end_game_bonus"], 0)
+        self.assertEqual(result.data["experience_breakdown"]["total"], 10)
+
     def test_wrong_answer_breaks_score_streak(self):
         game_id, question = self.start_game()
         deltas = []
