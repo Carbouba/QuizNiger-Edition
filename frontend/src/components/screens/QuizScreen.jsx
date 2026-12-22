@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import ProgressBar from '../ui/ProgressBar';
 import QuestionCard from '../ui/QuestionCard';
@@ -47,6 +48,12 @@ export default function QuizScreen({
         >
             {/* Feedback Toast discret en haut */}
             <FeedbackToast feedback={feedback} />
+
+            <div className="mb-3 flex justify-end">
+                <Link to="/guide" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] font-bold text-slate-600 shadow-sm hover:text-qn-terracotta">
+                    Règles du jeu <span aria-hidden="true">ⓘ</span>
+                </Link>
+            </div>
 
             {/* Barre de statut du jeu (Quitter 3D rouge, progression, score et son) */}
             <ProgressBar
