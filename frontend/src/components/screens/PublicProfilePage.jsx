@@ -16,8 +16,8 @@ export default function PublicProfilePage() {
         <div className="relative px-8 pb-8"><div className="-mt-14 h-28 w-28 overflow-hidden rounded-full border-4 border-white bg-amber-50">{profile.profile_picture ? <img src={profile.profile_picture} alt="" className="h-full w-full object-cover"/> : <span className="block pt-8 text-center text-3xl font-black text-amber-700">{profile.full_name?.slice(0,2).toUpperCase()}</span>}</div>
           <h1 className="mt-4 text-3xl font-black text-white">{profile.full_name}</h1><p className="text-sm font-bold text-amber-400">@{profile.username}</p>
           <p className="mt-4 max-w-xl text-slate-300">{profile.bio || 'Ce joueur n’a pas encore ajouté de biographie.'}</p>
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">{[
-            ['Meilleur score', `${profile.best_score} pts`], ['Niveau', `${profile.level}`], ['Expérience' ,`${profile.total_exp} XP`], ['Parties terminées', profile.total_play]
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">{[
+            ['Meilleur score', `${profile.best_score} pts`], ['Score de carrière', `${profile.total_score} pts`], ['Niveau', `${profile.level}`], ['Expérience' ,`${profile.total_exp} XP`], ['Parties terminées', profile.total_play]
           ].map(([label,value]) => <div key={label} className="rounded-2xl bg-slate-800 p-4"><p className="text-xs text-slate-400">{label}</p><p className="mt-1 text-xl font-black text-white">{value}</p></div>)}</div>
         </div>
       </div>
