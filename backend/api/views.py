@@ -4,12 +4,17 @@ from rest_framework.views import APIView
 from django.http import JsonResponse
 
 from .game_services import (
+    abandon_game,
     get_game_for_request,
     request_game_hint,
     start_game,
     submit_game_answer,
 )
-from .serializers import GameActionSerializer, GameAnswerSerializer
+from .serializers import (
+    GameAbandonSerializer,
+    GameActionSerializer,
+    GameAnswerSerializer,
+)
 
 
 def accueil(request):
@@ -60,3 +65,21 @@ class GameAnswerView(APIView):
             serializer.validated_data["answer"],
         )
         return Response(result)
+
+
+class GameAbandonView(APIView):
+    """Supprime une partie abandonnée sans attribuer de score ni d'EXP."""
+
+    permission_classes = (AllowAny,)
+
+    def post(self, request):
+        serializer = GameAbandonSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        game = get_game_for_request(
+            serializer.validated_data["game_id"],
+            request.user,
+        )
+        return Response(
+            abandon_game(game),
+            status=200,
+        )

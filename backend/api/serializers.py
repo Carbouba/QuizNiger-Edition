@@ -11,3 +11,9 @@ class GameAnswerSerializer(GameActionSerializer):
     """Valide la réponse envoyée pour la question courante."""
 
     answer = serializers.CharField(max_length=500, allow_blank=False, trim_whitespace=True)
+
+
+class GameAbandonSerializer(serializers.Serializer):
+    """Valide l'identifiant d'une session à abandonner."""
+
+    game_id = serializers.UUIDField()

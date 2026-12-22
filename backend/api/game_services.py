@@ -16,6 +16,18 @@ GAME_QUESTION_COUNT = 10
 GAME_SESSION_LIFETIME = timedelta(hours=24)
 MAX_HINTS_PER_GAME = 3
 
+# Règles de score centralisées : utilisées par le moteur et l'administration.
+SCORE_CORRECT_ANSWER = Decimal("80")
+SCORE_WRONG_ANSWER = Decimal("-20")
+SCORE_HINT_PENALTY = Decimal("-30")
+SCORE_END_GAME_BONUS = Decimal("200")
+
+EXPERIENCE_PARTICIPATION = 5
+EXPERIENCE_STREAK_BONUS = 5
+EXPERIENCE_STREAK_MIN_CONSECUTIVE = 3
+EXPERIENCE_END_GAME_BONUS = 35
+END_GAME_MIN_CORRECT = 7
+
 
 class GameConflict(APIException):
     """Erreur 409 pour les actions incompatibles avec l'état courant d'une partie."""
@@ -136,7 +148,7 @@ def _qualifies_for_end_game_bonus(game, answers=None):
         game.is_completed
         and len(answers) == GAME_QUESTION_COUNT
         and all(answer.is_correct is not None for answer in answers)
-        and sum(answer.is_correct is True for answer in answers) >= 7
+        and sum(answer.is_correct is True for answer in answers) >= END_GAME_MIN_CORRECT
         and game.hints_used == 0
     )
 
@@ -151,21 +163,21 @@ def _experience_breakdown(game):
     )
 
     # Un seul bonus de fin : 10 réponses, au moins 7 correctes, aucun indice.
-    end_game_bonus = 35 if _qualifies_for_end_game_bonus(game, answers) else 0
+    end_game_bonus = EXPERIENCE_END_GAME_BONUS if _qualifies_for_end_game_bonus(game, answers) else 0
 
     # Le bonus de série est accordé une seule fois, dès trois bonnes réponses consécutives.
     consecutive_correct = 0
     has_streak_bonus = False
     for answer in answers:
         consecutive_correct = consecutive_correct + 1 if answer.is_correct else 0
-        if consecutive_correct >= 3:
+        if consecutive_correct >= EXPERIENCE_STREAK_MIN_CONSECUTIVE:
             has_streak_bonus = True
             break
 
     breakdown = {
-        "participation": 5 if all_questions_completed else 0,
+        "participation": EXPERIENCE_PARTICIPATION if all_questions_completed else 0,
         "end_game_bonus": end_game_bonus,
-        "streak": 5 if all_questions_completed and has_streak_bonus else 0,
+        "streak": EXPERIENCE_STREAK_BONUS if all_questions_completed and has_streak_bonus else 0,
     }
     breakdown["total"] = sum(breakdown.values())
     return breakdown
@@ -195,7 +207,7 @@ def _finalize_game(game):
     game.is_completed = True
     game.score = max(Decimal("0"), game.score)
     if _qualifies_for_end_game_bonus(game):
-        game.score += Decimal("200")
+        game.score += SCORE_END_GAME_BONUS
     _award_experience(game)
     game.save(
         update_fields=("score", "is_completed", "experience_earned")
@@ -210,6 +222,9 @@ def _answer_response(game, game_answer, *, retry=False):
         "score": float(game.score),
         "game_completed": game.is_completed,
         "retry": retry,
+        "score_delta": 0 if retry else int(
+            SCORE_CORRECT_ANSWER if game_answer.is_correct else SCORE_WRONG_ANSWER
+        ),
     }
     if game.is_completed:
         result["experience_earned"] = game.experience_earned
@@ -260,7 +275,7 @@ def submit_game_answer(game, question_code, submitted_answer):
     game_answer.submitted_answer = submitted_answer.strip()
     game_answer.is_correct = is_correct
     game_answer.save(update_fields=("submitted_answer", "is_correct"))
-    game.score += Decimal("80") if is_correct else Decimal("-20")
+    game.score += SCORE_CORRECT_ANSWER if is_correct else SCORE_WRONG_ANSWER
     game.save(update_fields=("score",))
 
     if current_game_answer(game) is None:
@@ -270,8 +285,18 @@ def submit_game_answer(game, question_code, submitted_answer):
 
 
 @transaction.atomic
+def abandon_game(game):
+    """Supprime une session inachevée sans score enregistré ni EXP attribuée."""
+    game = Game.objects.select_for_update().get(pk=game.pk)
+    if game.is_completed:
+        raise ValidationError({"game_id": "Une partie terminée ne peut pas être abandonnée."})
+    game.delete()
+    return {"abandoned": True}
+
+
+@transaction.atomic
 def request_game_hint(game, question_code):
-    """Débite un demi-point une seule fois avant de révéler l'indice courant."""
+    """Applique la pénalité de 30 points une seule fois avant de révéler l'indice."""
     game = Game.objects.select_for_update().get(pk=game.pk)
     if game.is_completed:
         raise ValidationError({"game_id": "Cette partie est déjà terminée."})
@@ -280,6 +305,7 @@ def request_game_hint(game, question_code):
     if current_answer is None or current_answer.question.code != question_code:
         raise GameConflict("Un indice est disponible uniquement pour la question courante.")
 
+    hint_penalty_applied = False
     if not current_answer.hint_used:
         if game.hints_used >= MAX_HINTS_PER_GAME:
             raise ValidationError({"game_id": "Les trois indices de cette partie ont déjà été utilisés."})
@@ -288,7 +314,8 @@ def request_game_hint(game, question_code):
         current_answer.hint_used = True
         current_answer.save(update_fields=("hint_used",))
         game.hints_used += 1
-        game.score -= Decimal("30")
+        game.score += SCORE_HINT_PENALTY
+        hint_penalty_applied = True
         game.save(update_fields=("hints_used", "score"))
 
     if not current_answer.disabled_options and (
@@ -310,5 +337,6 @@ def request_game_hint(game, question_code):
         "hint": current_answer.hint_snapshot,
         "score": float(game.score),
         "hint_used": True,
+        "score_delta": int(SCORE_HINT_PENALTY) if hint_penalty_applied else 0,
         "disabled_options": current_answer.disabled_options,
     }
