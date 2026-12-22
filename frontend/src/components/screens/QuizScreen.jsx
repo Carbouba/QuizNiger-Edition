@@ -8,6 +8,7 @@ import TextInputField from '../ui/TextInputField';
 import HintButton from '../ui/HintButton';
 import FeedbackToast from '../ui/FeedbackToast';
 import QuitGameModal from '../ui/QuitGameModal';
+import StreakCelebration from '../ui/StreakCelebration';
 
 export default function QuizScreen({
     currentQuestion,
@@ -20,6 +21,7 @@ export default function QuizScreen({
     disabledOptions,
     selectedOption,
     isCorrect,
+    streakBonus = 0,
     feedback,
     textInput,
     onTextInputChange,
@@ -67,6 +69,8 @@ export default function QuizScreen({
                 isMuted={isMuted}
                 onBouttonClick={onBouttonClick}
             />
+
+            <StreakCelebration bonus={streakBonus} />
 
             {/* Carte Question Sahelo-Royal */}
             <QuestionCard
