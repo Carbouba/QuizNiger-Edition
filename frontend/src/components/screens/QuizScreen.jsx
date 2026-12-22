@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import ProgressBar from '../ui/ProgressBar';
 import QuestionCard from '../ui/QuestionCard';
 import OptionButton from '../ui/OptionButton';
@@ -36,6 +36,7 @@ export default function QuizScreen({
     onBouttonClick, isAnonymous
 }) {
     const [isQuitModalOpen, setIsQuitModalOpen] = useState(false);
+    const prefersReducedMotion = useReducedMotion();
 
     if (!currentQuestion) return null;
 
@@ -44,9 +45,9 @@ export default function QuizScreen({
     return (
         <motion.div
             key="playing"
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
             className="w-full max-w-2xl mx-auto px-3 sm:px-4 pb-8 relative"
         >
             {/* Feedback Toast discret en haut */}
