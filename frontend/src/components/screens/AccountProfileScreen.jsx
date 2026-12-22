@@ -372,7 +372,7 @@ export default function AccountProfileScreen() {
                                 </div>
                                 <div className="rounded-2xl bg-emerald-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Score de carrière</p>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Score total</p>
                                     <p className="font-display text-2xl font-bold">{displayedCareerScore} pts</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
@@ -382,7 +382,7 @@ export default function AccountProfileScreen() {
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>
-                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Total XP</p>
+                                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">XP cumulés</p>
                                     <p className="font-display text-2xl font-bold">{profile?.total_exp || 1}</p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4">
