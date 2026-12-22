@@ -27,6 +27,7 @@ class ScoreStreakBonusTests(APITestCase):
                 text=f"Question {index} ?",
                 answer=f"Bonne réponse {index}",
                 options=[f"Bonne réponse {index}", f"Mauvaise réponse {index}"],
+                hint=f"Indice {index}",
             )
             for index in range(10)
         ]
@@ -63,7 +64,7 @@ class ScoreStreakBonusTests(APITestCase):
                 question = result.data["next_question"]
 
         self.assertEqual(result.data["score"], 1150)
-        self.assertEqual(deltas, [80, 80, 130, 80, 80, 130, 80, 80, 130, 330])
+        self.assertEqual(deltas, [80, 80, 130, 80, 80, 130, 80, 80, 130, 280])
         self.assertEqual(
             result.data["score_breakdown"],
             {
