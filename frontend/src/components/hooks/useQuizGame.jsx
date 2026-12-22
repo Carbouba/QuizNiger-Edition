@@ -31,6 +31,7 @@ export function useQuizGame() {
     const [textInput, setTextInput] = useState('');
     const [correctQuestions, setCorrectQuestions] = useState(0);
     const [experienceBreakdown, setExperienceBreakdown] = useState(null);
+    const [scoreBreakdown, setScoreBreakdown] = useState(null);
     const [isAnonymous, setIsAnonymous] = useState(getGoAnonymous());
     const [isStarting, setIsStarting] = useState(false);
     const [startError, setStartError] = useState('');
@@ -104,6 +105,7 @@ export function useQuizGame() {
             setHintsRemaining(3);
             setCorrectQuestions(0);
             setExperienceBreakdown(null);
+            setScoreBreakdown(null);
             setPreviousHighScore(highScore);
             setIsAnonymous(!localStorage.getItem('access_token'));
             resetQuestionState();
@@ -130,6 +132,7 @@ export function useQuizGame() {
         setHintsRemaining(3);
         setCorrectQuestions(0);
         setExperienceBreakdown(null);
+        setScoreBreakdown(null);
         setSelectedOption(null);
         setFeedback(null);
         setGameId(null);
@@ -204,6 +207,7 @@ export function useQuizGame() {
                     const finalScore = Number(result.score);
                     setScore(finalScore);
                     setExperienceBreakdown(result.experience_breakdown);
+                    setScoreBreakdown(result.score_breakdown || null);
                     setPreviousHighScore(highScore);
                     if (result.score_saved) {
                         setHighScore((record) => Math.max(record, finalScore));
@@ -253,6 +257,7 @@ export function useQuizGame() {
         user,
         correctQuestions,
         experienceBreakdown,
+        scoreBreakdown,
         corectQuestions: correctQuestions,
         isMuted,
         toggleSound,
