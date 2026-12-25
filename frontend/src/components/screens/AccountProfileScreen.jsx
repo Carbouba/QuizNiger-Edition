@@ -364,7 +364,7 @@ export default function AccountProfileScreen() {
                                     <Trophy size={18} className="mb-2 text-amber-600"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Meilleur
                                         score <InfoTip text="Ton record sur une seule partie terminée."/></p>
-                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={displayedScore} suffix=" pts" duration={0.90}/></p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={displayedScore}/>  <small className="text-[9px] sm:text-[10px] text-slate-400">pts</small></p>
                                 </div>
                                 <div className="rounded-2xl bg-emerald-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>

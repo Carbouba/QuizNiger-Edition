@@ -47,7 +47,7 @@ function formatDate(value) {
 }
 
 export default function CommunityScreen({initialTab = 'leaderboard'}) {
-    const {user} = useQuizGame();
+    const { user, isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
     const isAuthenticated = Boolean(getAccessToken());
     const canInteract = isAuthenticated && Boolean(user?.email_verified);
     const [activeTab, setActiveTab] = useState(initialTab);
@@ -184,6 +184,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
         );
     };
 
+     const handleButtonClick = () => {
+        if (playButtonClick()) playButtonClick();
+    };
+
     return (
         <section className="w-full max-w-6xl mx-auto px-4 py-8 sm:py-12">
             <header className="mb-7">
@@ -230,6 +234,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             } else {
                                 setError('');
                                 setLoading(true);
+                                handleButtonClick()
                                 setActiveTab(id);
                             }
                         }}
@@ -256,6 +261,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             onClick={() => {
                                 setError('');
                                 setLoading(true);
+                                handleButtonClick()
                                 setScope(id);
                             }}
                             className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
@@ -365,7 +371,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 {/*        ? <img src={team?.team_picture} alt="" className="h-full w-full object-cover"/>*/}
                                 {/*        : <span className="font-display text-5xl font-bold text-white/50">{(team?.team_name || 'QN').slice(0, 2).toUpperCase()}</span>}*/}
                                 {/*</div>*/}
-                                <button type="button" onClick={() => setSelectedTeam({id: team.id})}
+                                <button type="button" onClick={() => {
+                                    handleButtonClick()
+                                    setSelectedTeam({id: team.id})
+                                }}
                                         className="text-left">
                                     <h2 className="font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
                                     <p className="mt-1 text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
@@ -379,14 +388,20 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         équipe</Link>
                                     <button
                                         type="button"
-                                        onClick={() => runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée.')}
+                                        onClick={() => {
+                                            handleButtonClick()
+                                            runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée.')
+                                        }}
                                         disabled={!canInteract}
                                         className="btn-3d-green rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-40"
                                     >
                                         Demander à rejoindre
                                     </button>
                                     {selectedTeam?.id === team.id && (
-                                        <button type="button" onClick={() => setSelectedTeam(null)}
+                                        <button type="button" onClick={() => {
+                                            handleButtonClick()
+                                            setSelectedTeam(null)
+                                        }}
                                                 className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold">
                                             Fermer les détails
                                         </button>
@@ -407,6 +422,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                             <button
                                                 type="button"
                                                 onClick={() => runAction(async () => {
+                                                    handleButtonClick()
                                                     await leaveTeam();
                                                     setSelectedTeam(null);
                                                 }, 'Tu as quitté cette équipe.')}
@@ -453,7 +469,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                             />
                         </label>
-                        <button disabled={!canInteract}
+                        <button disabled={!canInteract} onClick={() => handleButtonClick()}
                                 className="btn-3d-green w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-40">
                             Créer l’équipe
                         </button>
@@ -470,13 +486,19 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                         <div className="rounded-2xl border border-slate-200 bg-white p-5">
                             <div className="flex items-center gap-3 mb-3">
                                 <button
-                                    onClick={() => setFriendsTab('my-friends')}
+                                    onClick={() => {
+                                        setFriendsTab('my-friends')
+                                        handleButtonClick()
+                                    }}
                                     className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
                                         friendsTab === 'my-friends' ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
                                     }`}>Mes amis
                                 </button>
                                 <button
-                                    onClick={() => setFriendsTab('request-friend')}
+                                    onClick={() => {
+                                        handleButtonClick()
+                                        setFriendsTab('request-friend')
+                                    }}
                                     className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
                                         friendsTab === 'request-friend' ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
                                     }`}>Demandes en attente
@@ -500,8 +522,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                                     {item?.friend?.profile_picture
                                                         ? <img src={item?.friend?.profile_picture} alt=""
                                                                className="h-full w-full object-cover"/>
-                                                        : <span
-                                                            className="font-display text-2xl font-bold text-qn-terracotta">{(item?.friend?.full_name || item?.friend?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                                        :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                                 </div>
                                             </div>
                                             <div>
@@ -514,10 +535,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <Link to={`/u/${item?.friend?.username}`}
+                                            <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
                                                   className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
                                                 profil </Link>
-                                            <Link to={`/u/${item?.friend?.username}`}
+                                            <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
                                                   className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
                                         </div>
                                     </motion.div>
@@ -542,8 +563,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                                                 {item?.friend?.profile_picture
                                                                     ? <img src={item?.friend?.profile_picture} alt=""
                                                                            className="h-full w-full object-cover"/>
-                                                                    : <span
-                                                                        className="font-display text-2xl font-bold text-qn-terracotta">{(item?.friend?.full_name || item?.friend?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                                                    :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
                                                             </div>
                                                         </div>
                                                         <div>
@@ -555,11 +575,17 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                                         {incoming && (
                                                             <div className="flex gap-2">
                                                                 <button type="button"
-                                                                        onClick={() => runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')}
+                                                                        onClick={() => {
+                                                                            handleButtonClick()
+                                                                            runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')
+                                                                        }}
                                                                         className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Accepter
                                                                 </button>
                                                                 <button type="button"
-                                                                        onClick={() => runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')}
+                                                                        onClick={() => {
+                                                                            handleButtonClick()
+                                                                            runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')
+                                                                        }}
                                                                         className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 btn-3d-red">Refuser
                                                                 </button>
                                                             </div>
@@ -600,8 +626,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         {player?.profile_picture
                                             ? <img src={player?.profile_picture} alt=""
                                                    className="h-full w-full object-cover"/>
-                                            : <span
-                                                className="font-display text-2xl font-bold text-qn-terracotta">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                            :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                     </div>
                                 </div>
                                 <div>
@@ -611,7 +636,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             </div>
                             <div className="flex items-center gap-3">
                                 <button type="button"
-                                        onClick={() => handleFriendRequest(player?.username)}
+                                        onClick={() => {
+                                            handleButtonClick()
+                                            handleFriendRequest(player?.username)
+                                        }}
                                         className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Ajouter
                                 </button>
                             </div>
@@ -644,7 +672,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 </div>
                                 {!notification.is_read && (
                                     <button type="button" title="Marquer comme lue"
-                                            onClick={() => runAction(() => markNotificationRead(notification.id), 'Notification marquée comme lue.')}
+                                            onClick={() => {
+                                                handleButtonClick()
+                                                runAction(() => markNotificationRead(notification.id), 'Notification marquée comme lue.')
+                                            }}
                                             className="rounded-lg p-2 text-slate-500 hover:bg-white">
                                         <Check size={17}/>
                                     </button>
@@ -653,7 +684,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             {notification.notification_type === 'team_join_request' && (
                                 <div className="mt-3 flex gap-2">
                                     <button type="button" disabled={!canInteract}
-                                            onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'approve'), 'Demande d’équipe acceptée.')}
+                                            onClick={() => {
+                                                handleButtonClick()
+                                                runAction(() => decideTeamMembership(notification.object_id, 'approve'), 'Demande d’équipe acceptée.')
+                                            }}
                                             className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-40">
                                         Accepter la demande
                                     </button>
@@ -713,7 +747,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             placeholder="Qu’aimerais-tu partager ?"
                             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                         />
-                        <button disabled={!canInteract}
+                        <button disabled={!canInteract} onClick={() =>  handleButtonClick()}
                                 className="btn-3d-green w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-40">Publier
                             mon avis
                         </button>

@@ -109,7 +109,7 @@ function App() {
                     <Route path="/connexion" element={<AuthScreen mode="login" />} />
                     <Route path="/inscription" element={<AuthScreen mode="register" />} />
                     <Route path="/verify-email" element={<VerifyEmailScreen />} />
-                    <Route path="/communaute" element={<CommunityScreen />} />
+                    <Route path="/communaute" element={<CommunityScreen initialTab="teams"/>}  />
 
                     {/* 3. Création de profil (supporte les deux variantes d'URL) */}
                     <Route

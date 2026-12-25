@@ -20,13 +20,21 @@ export default function QuestionCard({ question, currentIndex, showHint }) {
                 transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
                 className="w-full p-6 sm:p-8 rounded-[28px] bg-white border border-slate-200/90 shadow-md text-center relative overflow-hidden"
             >
-                {/* Badge Catégorie */}
+              <div className="flex-col md:flex-normal md:justify-center md:items-center gap-2">
+                    {/* Badge Catégorie */}
                 {question.category && (
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-qn-terracotta text-[10px] font-black uppercase tracking-widest mb-3">
                         <span>✦</span>
                         <span>{question.category}</span>
                     </div>
                 )}
+                {question?.source && (
+                    <div className="inline-flex items-center gap-1.5 px-3 ml-2 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-500 text-[10px] font-black tracking-widest mb-3">
+                        <span className="font-bold text-slate-900">Source : </span>
+                        <span>{question?.source}</span>
+                    </div>
+                )}
+              </div>
 
                 {/* Numéro de question discret */}
                 {formattedIndex && (
@@ -54,7 +62,7 @@ export default function QuestionCard({ question, currentIndex, showHint }) {
                         <span>
                             {question.hint
                                 ? `Indice : ${question.hint}`
-                                : 'Indice demandé au serveur.'}
+                                : 'Indice en attente.'}
                         </span>
                     </motion.div>
                 )}
