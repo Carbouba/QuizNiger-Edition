@@ -11,6 +11,7 @@ from .models import (
     Review,
     Team,
     TeamMembership,
+    TeamMessage,
 )
 
 
@@ -86,6 +87,21 @@ class TeamMembershipAdmin(admin.ModelAdmin):
     list_filter = ("status", "role", "created_at")
     search_fields = ("profile__full_name", "profile__user__username", "team__team_name")
     readonly_fields = ("created_at",)
+
+
+@admin.register(TeamMessage)
+class TeamMessageAdmin(admin.ModelAdmin):
+    """Permet de consulter et modérer l'historique des chats d'équipe."""
+
+    list_display = ("team", "author", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("team__team_name", "author__full_name", "author__user__username", "content")
+    readonly_fields = ("team", "author", "content", "created_at")
+    list_select_related = ("team", "author__user")
+
+    def has_add_permission(self, request):
+        # Les messages sont créés uniquement depuis l'API authentifiée du chat.
+        return False
 
 
 @admin.register(Friendship)
