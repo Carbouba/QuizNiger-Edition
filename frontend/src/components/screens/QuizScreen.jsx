@@ -41,6 +41,7 @@ export default function QuizScreen({
     if (!currentQuestion) return null;
 
     const isLocked = selectedOption !== null;
+    const isPending = isLocked && isCorrect === null;
 
     return (
         <motion.div
@@ -100,6 +101,7 @@ export default function QuizScreen({
                             correctAnswer={currentQuestion.answer}
                             selectedOption={selectedOption}
                             isCorrect={isCorrect}
+                            isPending={isPending}
                             isDisabled={disabledOptions.includes(idx)}
                             onSelect={onSubmitAnswer}
                         />

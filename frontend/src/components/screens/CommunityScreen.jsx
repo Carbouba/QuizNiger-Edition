@@ -289,7 +289,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             animate={{opacity: 1, y: 0}}
                             transition={{delay: index * 0.1}}
                             key={player.id}
-                            className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                            className="grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs hover:bg-slate-100/20">
                             {index + 1 === 1 ? <>
                                 <span
                                     className="p-3 rounded-xl bg-qn-terracotta text-white flex items-center justify-center">
@@ -298,8 +298,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                             </> : <span
                                 className={`font-display  font-black p-3 rounded-xl  ${index + 1 === 2 && "bg-qn-sungold text-white"} ${index + 1 === 3 && "bg-qn-oasis text-white"}  text-slate-500`}>#{index + 1}</span>}
 
-                            <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
-                                <div className="relative mb-4">
+                            <div className="min-w-0 flex gap-2 items-center">
+                                <div className="relative shrink-0">
                                     <div
                                         className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
                                         {player?.profile_picture
@@ -328,8 +328,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                             Savant du sahel
                                         </span>}
                                 </div>
-                                <div>
-                                    <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{player.full_name}</p>
+                                <div className="min-w-0 flex-1">
+                                    <p className="max-w-full truncate font-bold text-slate-900">{player.full_name}</p>
                                     <p className="text-xs text-slate-500">@{player.username}  <span className="text-xs text-slate-500">· {player?.country} · </span>
                                         <span className="text-black text-[12px]">Niv.{player.level}</span>
                                         <span className="text-black  text-[12px]"> · Score  {player.best_score} Pts</span>
@@ -338,9 +338,9 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                     {/*    <span className="font-normal text-slate-500">XP</span></span>*/}
                                 </div>
                             </div>
-                            <div className="flex items-center gap-3">
+                            <div className="col-span-2 sm:col-span-1 flex min-w-0 items-center justify-end gap-3">
                                 <span
-                                    className="font-display font-bold text-slate-800  md:flex justify-center md:gap-1">{player?.total_exp}
+                                    className="whitespace-nowrap font-display font-bold text-sm sm:text-base text-slate-800">{player?.total_exp}
                                     <span className="font-normal text-slate-500"> XP</span></span>
                                 <Link to={`/u/${player.username}`}
                                       className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
