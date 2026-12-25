@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShieldCheck, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
+import { ShieldCheck, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, Trophy, LogIn, LogOut } from 'lucide-react';
 import {getOwnProfile} from "../../services/social.js";
 import {useAuth} from "../../context/AuthContext.jsx";
 import UserProfileAvatar from "../ui/UserProfileAvatar.jsx";
@@ -176,6 +176,16 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
 
                         </>
                     )}
+                    <Link
+                        to="/classement"
+                        onClick={handleNavClick}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                            location.pathname.startsWith('/classement') ? 'text-qn-terracotta bg-orange-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                        }`}
+                    >
+                        <Trophy size={14} className="text-qn-terracotta" />
+                        <span>Classement</span>
+                    </Link>
                     {!isLanding && <Link
                         to="/communaute"
                         onClick={handleNavClick}
@@ -344,6 +354,26 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                             </Link>
                         </>
                     )}
+                    <Link
+                        to="/classement"
+                        onClick={handleNavClick}
+                        className={`px-3 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 ${
+                            location.pathname.startsWith('/classement') ? 'bg-orange-50 text-qn-terracotta' : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                    >
+                        <Trophy size={16} />
+                        <span>Classement</span>
+                    </Link>
+                    <Link
+                        to="/communaute"
+                        onClick={handleNavClick}
+                        className={`px-3 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 ${
+                            location.pathname.startsWith('/communaute') ? 'bg-orange-50 text-qn-terracotta' : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                    >
+                        <Users size={16} />
+                        <span>Communauté</span>
+                    </Link>
                     {isAuthenticated ? (
                         <button
                             type="button"
