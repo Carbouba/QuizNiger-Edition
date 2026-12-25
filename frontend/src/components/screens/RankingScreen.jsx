@@ -220,7 +220,7 @@ export default function RankingScreen() {
             return (
               <article key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <span className={`flex h-10 w-10 items-center justify-center rounded-xl font-black ${index === 0 ? 'bg-qn-terracotta text-white' : index === 1 ? 'bg-qn-sungold text-white' : index === 2 ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-600'}`}>
-                  {index < 3 ? <Trophy size={19} /> : `#${index + 1}`}
+                  {index < 3 ? index + 1 : `#${index + 1}`}
                 </span>
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="relative z-10 h-12 w-12 shrink-0">
