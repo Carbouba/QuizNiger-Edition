@@ -9,6 +9,7 @@ import {
   listLeaderboard,
   listTeams,
   requestFriend,
+  requestTeamJoin,
 } from '../../services/social.js';
 import UserProfileAvatar from '../ui/UserProfileAvatar.jsx';
 
@@ -36,6 +37,8 @@ export default function RankingScreen() {
   const username = user?.username || user?.user_name || '';
   const [category, setCategory] = useState('players');
   const [scope, setScope] = useState('world');
+  const [teamScope, setTeamScope] = useState('world');
+  const [busyTeamId, setBusyTeamId] = useState(null);
   const [players, setPlayers] = useState([]);
   const [teams, setTeams] = useState([]);
   const [friends, setFriends] = useState([]);
@@ -55,7 +58,7 @@ export default function RankingScreen() {
       setError('');
       try {
         if (category === 'teams') {
-          const data = await listTeams();
+          const data = await listTeams(teamScope);
           if (active) setTeams([...data].sort((a, b) => Number(b.team_score || 0) - Number(a.team_score || 0)));
         } else {
           if (category === 'friends' && !canInteract) {
@@ -93,7 +96,7 @@ export default function RankingScreen() {
     }
     load();
     return () => { active = false; };
-  }, [category, scope, canInteract, reloadKey]);
+  }, [category, scope, teamScope, canInteract, reloadKey]);
 
   const relationshipByUsername = useMemo(() => {
     const map = new Map();
@@ -178,6 +181,19 @@ export default function RankingScreen() {
         </div>
       )}
 
+      {category === 'teams' && (
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+          <button type="button" onClick={() => setTeamScope('world')}
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${teamScope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            <Globe2 size={16} /> Mondial
+          </button>
+          {user?.country && <button type="button" onClick={() => setTeamScope('country')}
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${teamScope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            <MapPin size={16} /> Pays
+          </button>}
+        </div>
+      )}
+
       {loading && <p className="mb-4 flex items-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={16} /> Chargement du classement…</p>}
 
       {category === 'friends' && !canInteract && (
@@ -237,16 +253,43 @@ export default function RankingScreen() {
 
       {category === 'teams' && (
         <div className="space-y-3">
-          {teams.map((team, index) => (
-            <article key={team.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{index + 1}</span>
-              <div className="min-w-0">
-                <p className="truncate font-bold text-slate-900">{team.team_name}</p>
-                <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
-              </div>
-              <Link to={`/teams/${team.slug || team.id}`} className="col-span-2 justify-self-end rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 sm:col-span-1">Voir l’équipe</Link>
-            </article>
-          ))}
+          {teams.map((team, index) => {
+            const isMember = team.my_membership_status === 'approved';
+            const isPending = team.my_membership_status === 'pending';
+            const isFull = Number(team.member_count || 0) >= Number(team.capacity || 0);
+            const joinDisabled = !canInteract || isMember || isPending || isFull || busyTeamId === team.id;
+            return (
+              <article key={team.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{index + 1}</span>
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-slate-900">{team.team_name}</p>
+                  <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
+                  <p className="text-xs text-slate-500">{team.leader_country || 'Pays du responsable non renseigné'}</p>
+                </div>
+                <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1">
+                  <Link to={`/teams/${team.slug || team.id}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voir l’équipe</Link>
+                  <button type="button" disabled={joinDisabled}
+                    onClick={async () => {
+                      setBusyTeamId(team.id);
+                      setError('');
+                      setNotice('');
+                      try {
+                        await requestTeamJoin(team.id);
+                        setNotice('Ta demande pour rejoindre l’équipe a été envoyée.');
+                        refresh();
+                      } catch (requestError) {
+                        setError(errorMessage(requestError));
+                      } finally {
+                        setBusyTeamId(null);
+                      }
+                    }}
+                    className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                    {busyTeamId === team.id ? 'Envoi…' : isMember ? 'Membre' : isPending ? 'Demande envoyée' : isFull ? 'Équipe complète' : 'Rejoindre'}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
           {!loading && teams.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucune équipe pour le moment.</p>}
         </div>
       )}
