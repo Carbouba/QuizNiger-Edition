@@ -58,6 +58,14 @@ export default function RankingScreen() {
           const data = await listTeams();
           if (active) setTeams([...data].sort((a, b) => Number(b.team_score || 0) - Number(a.team_score || 0)));
         } else {
+          if (category === 'friends' && !canInteract) {
+            if (active) {
+              setPlayers([]);
+              setFriends([]);
+              setRequests([]);
+            }
+            return;
+          }
           const selectedScope = category === 'weekly'
             ? 'weekly'
             : category === 'friends'
@@ -172,7 +180,13 @@ export default function RankingScreen() {
 
       {loading && <p className="mb-4 flex items-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={16} /> Chargement du classement…</p>}
 
-      {category !== 'teams' && (
+      {category === 'friends' && !canInteract && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
+          Connecte-toi et vérifie ton adresse e-mail pour consulter le classement de tes amis.
+        </div>
+      )}
+
+      {category !== 'teams' && !(category === 'friends' && !canInteract) && (
         <div className="space-y-2">
           {players.map((player, index) => {
             const relation = relationshipByUsername.get(player.username);
