@@ -23,6 +23,7 @@ import AdminGames from "./admin/pages/AdminGames.jsx";
 import AdminProgress from "./admin/pages/AdminProgress.jsx";
 import AdminRoles from "./admin/pages/AdminRoles.jsx";
 import AdminSettings from "./admin/pages/AdminSettings.jsx";
+import {Toaster} from "react-hot-toast";
 
 const AuthScreen = lazy(() => import('./components/screens/AuthScreen.jsx'));
 const VerifyEmailScreen = lazy(() => import('./components/screens/VerifyEmailScreen.jsx'));
@@ -49,6 +50,11 @@ function App() {
     };
 
     return (
+       <>
+            <Toaster
+            position="bottom-left"
+            reverseOrder={false}
+        />
         <div className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-amber-900">
             {/* Header global dynamique */}
             {!isAdminArea && (
@@ -139,6 +145,7 @@ function App() {
             </AnimatePresence>
             {!isAdminArea && <BottomNavigation onButtonClick={playButtonClick} />}
         </div>
+       </>
     );
 }
 
