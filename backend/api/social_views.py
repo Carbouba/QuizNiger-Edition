@@ -113,7 +113,7 @@ class LeaderboardView(generics.ListAPIView):
                 hour=0, minute=0, second=0, microsecond=0
             )
             return (
-                Profile.objects.select_related("user")
+                leaderboard_queryset()
                 .annotate(
                     weekly_exp=Coalesce(
                         Sum(
