@@ -50,9 +50,12 @@ class CareerScoreTests(APITestCase):
 
 
     def test_weekly_leaderboard_uses_xp_from_completed_games_in_current_week(self):
-        now = timezone.now()
-        this_week = now - timedelta(days=1)
-        last_week = now - timedelta(days=10)
+        local_now = timezone.localtime(timezone.now())
+        week_start = (local_now - timedelta(days=local_now.weekday())).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        this_week = week_start + timedelta(hours=1)
+        last_week = week_start - timedelta(seconds=1)
         recent_game = Game.objects.create(
             user=self.user,
             score=Decimal("800"),
