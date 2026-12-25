@@ -364,7 +364,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                         <Trophy size={16} />
                         <span>Classement</span>
                     </Link>
-                    <Link
+                    {!isLanding && <Link
                         to="/communaute"
                         onClick={handleNavClick}
                         className={`px-3 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 ${
@@ -373,7 +373,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                     >
                         <Users size={16} />
                         <span>Communauté</span>
-                    </Link>
+                    </Link>}
                     {isAuthenticated ? (
                         <button
                             type="button"
