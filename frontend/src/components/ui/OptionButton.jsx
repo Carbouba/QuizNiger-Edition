@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { Check, X } from 'lucide-react';
+import { Check, X, LoaderCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -10,6 +10,7 @@ export default function OptionButton({
     correctAnswer,
     selectedOption,
     isCorrect,
+    isPending = false,
     isDisabled,
     onSelect
 }) {
@@ -18,8 +19,8 @@ export default function OptionButton({
     const isTargetAnswer = Boolean(correctAnswer)
         && option.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
     const hasAnswered = selectedOption !== null;
-    const isWrongSelection = hasAnswered && isSelected && !isCorrect;
-    const isCorrectSelection = hasAnswered && isSelected && isCorrect;
+    const isWrongSelection = hasAnswered && !isPending && isSelected && isCorrect === false;
+    const isCorrectSelection = hasAnswered && !isPending && isSelected && isCorrect === true;
     const letter = LETTERS[index] || `${index + 1}`;
     const isUnavailable = hasAnswered || isDisabled;
 
@@ -27,9 +28,17 @@ export default function OptionButton({
     let containerStyle = "bg-white text-slate-800 border-2 border-slate-200/90 shadow-[0_4px_0_#CBD5E1] hover:border-qn-oasis/60 hover:shadow-[0_4px_0_#059669]";
     let badgeStyle = "bg-slate-100 text-slate-700 border border-slate-200";
 
-    if (hasAnswered) {
+    if (isPending) {
         if (isSelected) {
-            if (isCorrect) {
+            containerStyle = "bg-sky-50 text-sky-950 border-2 border-sky-400 shadow-[0_4px_0_#0284C7]";
+            badgeStyle = "bg-sky-500 text-white border border-sky-600";
+        } else {
+            containerStyle = "bg-slate-50 text-slate-400 border-2 border-slate-200 shadow-none opacity-60";
+            badgeStyle = "bg-slate-200 text-slate-400 border-transparent";
+        }
+    } else if (hasAnswered) {
+        if (isSelected) {
+            if (isCorrect === true) {
                 containerStyle = "bg-emerald-50 text-emerald-950 border-2 border-emerald-500 shadow-[0_4px_0_#047857]";
                 badgeStyle = "bg-emerald-500 text-white border border-emerald-600";
             } else {
@@ -99,12 +108,17 @@ export default function OptionButton({
                     transition={{ type: "spring", stiffness: 420, damping: 22, duration: prefersReducedMotion ? 0 : undefined }}
                     aria-hidden="true"
                 >
-                    {isTargetAnswer && (
+                    {isPending && isSelected && (
+                        <span className="w-7 h-7 rounded-full bg-sky-500 text-white flex items-center justify-center shadow-xs">
+                            <LoaderCircle size={16} className="animate-spin" />
+                        </span>
+                    )}
+                    {!isPending && isTargetAnswer && (
                         <span className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
                             <Check size={16} strokeWidth={3} />
                         </span>
                     )}
-                    {isSelected && !isCorrect && (
+                    {!isPending && isSelected && isCorrect === false && (
                         <span className="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-xs">
                             <X size={16} strokeWidth={3} />
                         </span>
