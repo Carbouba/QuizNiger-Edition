@@ -216,6 +216,7 @@ export default function RankingScreen() {
                   : 'Ajouter';
             const disabled = !canInteract || isSelf || relation?.state === 'accepted' || relation?.state === 'outgoing' || busyUsername === player.username;
             const scoreLabel = isWeekly ? (player.weekly_exp || 0) : (player.total_exp || 0);
+            const avatarSrc = player.profile_picture || (player.avatar ? `/characters/avatars/${player.avatar}.svg` : null);
             return (
               <article key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <span className={`flex h-10 w-10 items-center justify-center rounded-xl font-black ${index === 0 ? 'bg-qn-terracotta text-white' : index === 1 ? 'bg-qn-sungold text-white' : index === 2 ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-600'}`}>
@@ -223,8 +224,8 @@ export default function RankingScreen() {
                 </span>
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50">
-                    {player.profile_picture
-                      ? <img src={player.profile_picture} alt="" className="h-full w-full object-cover" />
+                    {avatarSrc
+                      ? <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
                       : <UserProfileAvatar fullName={player.full_name} CustomFontSize="text-xl" />}
                   </div>
                   <div className="min-w-0">
