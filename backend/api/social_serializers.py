@@ -26,6 +26,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     total_play = serializers.SerializerMethodField()
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
+    weekly_exp = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Profile
@@ -45,7 +46,8 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "completed_without_hint",
             "first_try_win",
             "current_exp",
-            "total_exp"
+            "total_exp",
+            "weekly_exp",
         )
 
     def get_best_score(self, profile):
