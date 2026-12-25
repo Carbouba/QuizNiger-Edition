@@ -13,6 +13,7 @@ from .models import (
     Review,
     Team,
     TeamMembership,
+    TeamMessage,
 )
 
 
@@ -299,6 +300,47 @@ class TeamMembershipSerializer(serializers.ModelSerializer):
         model = TeamMembership
         fields = ("id", "team", "username", "full_name", "role", "status", "created_at")
         read_only_fields = fields
+
+
+class TeamMessageSerializer(serializers.ModelSerializer):
+    """Expose un message avec les seules informations publiques de son auteur."""
+
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TeamMessage
+        fields = ("id", "content", "author", "created_at")
+        read_only_fields = ("id", "author", "created_at")
+
+    def validate_content(self, value):
+        content = value.strip()
+        if not content:
+            raise serializers.ValidationError("Le message ne peut pas être vide.")
+        return content
+
+    def get_author(self, message):
+        profile = message.author
+        if not profile:
+            return None
+
+        picture = None
+        if profile.profile_picture:
+            try:
+                picture = profile.profile_picture.url
+            except ValueError:
+                picture = None
+
+        request = self.context.get("request")
+        if picture and request and not picture.startswith(("http://", "https://")):
+            picture = request.build_absolute_uri(picture)
+
+        return {
+            "id": profile.pk,
+            "username": profile.user.username,
+            "full_name": profile.full_name,
+            "avatar": profile.avatar,
+            "profile_picture": picture,
+        }
 
 
 class FriendshipSerializer(serializers.ModelSerializer):
