@@ -194,13 +194,14 @@ class TeamListSerializer(serializers.ModelSerializer):
     leader_country = serializers.SerializerMethodField()
     my_membership_status = serializers.SerializerMethodField()
     my_membership_id = serializers.SerializerMethodField()
+    my_current_team_id = serializers.SerializerMethodField()
 
     class Meta:
         model = Team
         fields = (
             "id", "slug", "team_name", "slogan", "team_picture", "capacity",
             "member_count", "team_score", "leader_country",
-            "my_membership_status", "my_membership_id",
+            "my_membership_status", "my_membership_id", "my_current_team_id",
         )
 
     def get_leader_country(self, team):
@@ -235,6 +236,18 @@ class TeamListSerializer(serializers.ModelSerializer):
             status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
         ).only("id").first()
         return membership.id if membership else None
+
+    def get_my_current_team_id(self, team):
+        if hasattr(team, "my_current_team_id"):
+            return team.my_current_team_id
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return None
+        membership = TeamMembership.objects.filter(
+            profile__user=request.user,
+            status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
+        ).only("team_id").first()
+        return membership.team_id if membership else None
 
 
 class TeamDetailSerializer(TeamListSerializer):
