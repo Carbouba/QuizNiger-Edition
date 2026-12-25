@@ -229,7 +229,7 @@ class TeamListCreateView(generics.ListCreateAPIView):
             queryset = queryset.filter(leader_country__iexact=profile.country)
         elif scope != "world":
             raise ValidationError({"scope": "Valeurs possibles : world, country."})
-        return queryset.order_by("-team_score", "team_name", "id")
+        return queryset.order_by("team_name", "id")
 
     def create(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
