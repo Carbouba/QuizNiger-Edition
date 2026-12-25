@@ -33,6 +33,7 @@ from .social_views import (
     TeamLeaveView,
     TeamListCreateView,
     TeamMembershipDecisionView,
+    TeamMessageListCreateView,
 )
 
 urlpatterns = [
@@ -64,6 +65,7 @@ urlpatterns = [
     path('games/history/<int:pk>/', GameHistoryDetailView.as_view(), name='game-history-detail'),
     path('teams/', TeamListCreateView.as_view(), name='team-list'),
     path('teams/<slug:slug>/', TeamDetailView.as_view(), name='team-detail-slug'),
+    path('teams/<slug:slug>/messages/', TeamMessageListCreateView.as_view(), name='team-messages'),
     # path('teams/<int:pk>/', TeamDetailView.as_view(), name='team-detail'),
     path('teams/<int:team_id>/join/', TeamJoinRequestView.as_view(), name='team-join'),
     path('teams/memberships/<int:membership_id>/decision/', TeamMembershipDecisionView.as_view(), name='team-membership-decision'),
