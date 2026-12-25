@@ -20,6 +20,16 @@ export async function requestTeamJoin(teamId) {
     return data;
 }
 
+export async function listTeamMessages(teamSlug, page = 1) {
+    const {data} = await api.get(`teams/${teamSlug}/messages/`, {params: {page}});
+    return data;
+}
+
+export async function sendTeamMessage(teamSlug, content) {
+    const {data} = await api.post(`teams/${teamSlug}/messages/`, {content});
+    return data;
+}
+
 export async function leaveTeam() {
     const {data} = await api.post('teams/leave/');
     return data;

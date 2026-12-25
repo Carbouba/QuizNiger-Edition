@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from authentication.models import Profile, User
-from .models import Friendship, Game, Notification, Review, Team, TeamMembership
+from .models import Friendship, Game, Notification, Review, Team, TeamMembership, TeamMessage
 from .social_serializers import (
     FriendshipRequestSerializer,
     FriendshipSerializer,
@@ -26,6 +26,7 @@ from .social_serializers import (
     TeamDetailSerializer,
     TeamListSerializer,
     TeamMembershipSerializer,
+    TeamMessageSerializer,
     leaderboard_queryset,
 )
 
@@ -283,6 +284,63 @@ class TeamDetailView(generics.RetrieveAPIView):
             filter=Q(memberships__status=TeamMembership.Status.APPROVED),
         )
     )
+
+
+class TeamMessagePagination(PageNumberPagination):
+    """Charge l'historique par blocs pour limiter les réponses sur mobile."""
+
+    page_size = 30
+    page_size_query_param = "page_size"
+    max_page_size = 50
+
+
+class TeamMessageListCreateView(generics.ListCreateAPIView):
+    """Historique et envoi de messages accessibles aux membres approuvés."""
+
+    serializer_class = TeamMessageSerializer
+    permission_classes = (IsAuthenticated,)
+    pagination_class = TeamMessagePagination
+
+    def get_team_and_profile(self):
+        profile = require_verified_profile(self.request.user)
+        team = get_object_or_404(Team, slug=self.kwargs["slug"])
+        is_member = TeamMembership.objects.filter(
+            team=team,
+            profile=profile,
+            status=TeamMembership.Status.APPROVED,
+        ).exists()
+        if not is_member:
+            raise PermissionDenied("Le chat est réservé aux membres approuvés de cette équipe.")
+        return team, profile
+
+    def get_queryset(self):
+        team, _profile = self.get_team_and_profile()
+        return (
+            TeamMessage.objects.filter(team=team)
+            .select_related("author__user")
+            .order_by("-created_at", "-id")
+        )
+
+    def perform_create(self, serializer):
+        team, profile = self.get_team_and_profile()
+        with transaction.atomic():
+            message = serializer.save(team=team, author=profile)
+            members = (
+                TeamMembership.objects.filter(
+                    team=team,
+                    status=TeamMembership.Status.APPROVED,
+                )
+                .exclude(profile=profile)
+                .select_related("profile__user")
+            )
+            for membership in members:
+                create_notification(
+                    sender=self.request.user,
+                    recipient=membership.profile.user,
+                    notification_type=Notification.Type.TEAM_MESSAGE,
+                    content=f"Nouveau message de {profile.full_name} dans {team.team_name}.",
+                    related_object=message,
+                )
 
 
 class AccountResetView(APIView):

@@ -267,6 +267,39 @@ class TeamMembership(models.Model):
         return f"{self.profile.full_name} - {self.team.team_name}"
 
 
+class TeamMessage(models.Model):
+    """Message conservé dans l'historique d'une équipe."""
+
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    # SET_NULL préserve l'historique si le compte de l'auteur est supprimé.
+    author = models.ForeignKey(
+        "authentication.Profile",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="team_messages",
+    )
+    content = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("team", "-created_at"),
+                name="team_msg_recent_idx",
+            ),
+        ]
+
+    def __str__(self):
+        author_name = self.author.full_name if self.author_id else "Auteur supprimé"
+        return f"Message de {author_name} dans {self.team.team_name}"
+
+
 class Review(models.Model):
     """Avis public d'un joueur sur le jeu."""
 
@@ -302,6 +335,7 @@ class Notification(models.Model):
         FRIEND_REQUEST = "friend_request", "Demande d'ami"
         TEAM_JOIN_REQUEST = "team_join_request", "Demande d'adhésion à une équipe"
         TEAM_MEMBERSHIP = "team_membership", "Mise à jour d'adhésion à une équipe"
+        TEAM_MESSAGE = "team_message", "Nouveau message dans une équipe"
 
     # L'émetteur peut disparaître sans effacer la notification reçue.
     sender = models.ForeignKey(
