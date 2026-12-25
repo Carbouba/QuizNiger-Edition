@@ -79,6 +79,7 @@ export default function OptionButton({
             onClick={() => onSelect(option)}
             disabled={isUnavailable}
             aria-pressed={isSelected}
+            aria-busy={isPending && isSelected}
             className={cn(
                 "w-full p-4 rounded-2xl text-left flex items-center justify-between cursor-pointer font-sans select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/70 disabled:cursor-default",
                 isDisabled && "invisible pointer-events-none",
@@ -111,6 +112,7 @@ export default function OptionButton({
                     {isPending && isSelected && (
                         <span className="w-7 h-7 rounded-full bg-sky-500 text-white flex items-center justify-center shadow-xs">
                             <LoaderCircle size={16} className="animate-spin" />
+                            <span className="sr-only">Vérification de la réponse en cours</span>
                         </span>
                     )}
                     {!isPending && isTargetAnswer && (
