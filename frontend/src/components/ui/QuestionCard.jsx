@@ -4,6 +4,7 @@ import { Lightbulb } from 'lucide-react';
 export default function QuestionCard({ question, currentIndex, showHint }) {
     const prefersReducedMotion = useReducedMotion();
     if (!question) return null;
+    console.log('question', question);
 
     const formattedIndex = currentIndex !== undefined
         ? String(currentIndex + 1).padStart(2, '0')

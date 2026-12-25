@@ -55,6 +55,7 @@ def public_question_data(game_answer):
         "text": game_answer.question_text,
         "question_type": game_answer.question_type_snapshot,
         "options": options,
+        "source": question.source
     }
 
 

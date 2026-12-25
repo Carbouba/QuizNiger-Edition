@@ -21,6 +21,7 @@ import {
 } from '../../services/social.js';
 
 import {motion} from "motion/react";
+import UserProfileAvatar from "../ui/UserProfileAvatar.jsx";
 
 const TABS = [
     {id: 'leaderboard', label: 'Classement', icon: Trophy},
@@ -298,8 +299,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         {player?.profile_picture
                                             ? <img src={player?.profile_picture} alt=""
                                                    className="h-full w-full object-cover"/>
-                                            : <span
-                                                className="font-display text-2xl font-bold text-qn-terracotta">{(player?.full_name || player?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                            :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                     </div>
                                     {index + 1 === 1 &&
                                         <>

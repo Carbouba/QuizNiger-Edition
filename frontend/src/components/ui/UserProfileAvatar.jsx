@@ -10,7 +10,7 @@ function getAvatarColor(name = '') {
     return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
-export default function UserProfileAvatar({fullName = ''}){
+export default function UserProfileAvatar({fullName = '', CustomFontSize = 'text-xl'}){
 
     const initial = fullName
     .trim()
@@ -21,7 +21,7 @@ export default function UserProfileAvatar({fullName = ''}){
     .toUpperCase() // Transforme les lettre en majiscule
 
     return (
-        <div className={`w-20 h-20 rounded-full ${getAvatarColor(fullName)} text-white  flex items-center justify-center font-bold text-xl shrink-0 shadow-2xs`}>
+        <div className={`w-full h-full rounded-full ${getAvatarColor(fullName)} text-white  flex items-center justify-center font-bold ${CustomFontSize} shrink-0 shadow-2xs`}>
             {initial}
         </div>
     )

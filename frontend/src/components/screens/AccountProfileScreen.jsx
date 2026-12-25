@@ -28,6 +28,7 @@ import AnimatedNumber from "../ui/AnimatedNumber.jsx";
 import AccountActionModal from "../ui/AccountActionModal.jsx";
 import CustomSelect from "../ui/CustomSelect.jsx";
 import {resendVerificationEmail} from "../../services/auth.js";
+import UserProfileAvatar from "../ui/UserProfileAvatar.jsx";
 
 
 const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissalat', 'fati', 'boubacar', 'khadija', 'ali'];
@@ -333,17 +334,11 @@ export default function AccountProfileScreen() {
                         <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                             <div className="flex items-center gap-4">
                                 <div className="relative mb-4">
-                                    <div
-                                        className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
+                                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
                                         {avatarSrc
                                             ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
-                                            : <span
-                                                className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                            : <><UserProfileAvatar fullName={profile?.full_name}/></>}
                                     </div>
-                                    {/*<span*/}
-                                    {/*    className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-qn-sungold text-white text-[9px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">*/}
-                                    {/*        FUTUR CHAMPION*/}
-                                    {/*    </span>*/}
                                 </div>
                                 <div className="min-w-0">
                                     <h2 className=" font-display text-2xl font-bold text-slate-900">{profile?.full_name || user?.full_name || 'Joueur QuizNiger'}</h2>
@@ -369,7 +364,7 @@ export default function AccountProfileScreen() {
                                     <Trophy size={18} className="mb-2 text-amber-600"/>
                                     <p className="text-[10px] font-black uppercase tracking-wide text-slate-500">Meilleur
                                         score <InfoTip text="Ton record sur une seule partie terminée."/></p>
-                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={displayedScore} suffix=" pts" /></p>
+                                    <p className="font-display text-2xl font-bold"><AnimatedNumber value={displayedScore} suffix=" pts" duration={0.90}/></p>
                                 </div>
                                 <div className="rounded-2xl bg-emerald-50 p-4">
                                     <Award size={18} className="mb-2 text-emerald-700"/>

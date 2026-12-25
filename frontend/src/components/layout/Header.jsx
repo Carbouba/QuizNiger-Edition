@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, Volume2, VolumeX, Menu, X, User, Sparkles, BookOpen, Layers, HelpCircle, Users, LogIn, LogOut } from 'lucide-react';
 import {getOwnProfile} from "../../services/social.js";
 import {useAuth} from "../../context/AuthContext.jsx";
+import UserProfileAvatar from "../ui/UserProfileAvatar.jsx";
 
 export default function Header({  isMuted, toggleSound, onButtonClick, onLogout, isAuthenticated = false, isPlaying = false }) {
     const location = useLocation();
@@ -17,6 +18,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
         getOwnProfile()
         .then((ownProfile) => {
             if (!active) return;
+            console.log('profile:', ownProfile)
             setProfile(ownProfile);
         })
         .catch((requestError) => {
@@ -227,7 +229,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                     <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
                                         {avatarSrc
                                             ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
-                                            : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                            : <UserProfileAvatar fullName={profile?.full_name}/>}
                                     </div>
                                     <span className="text-xs font-bold text-slate-800 hidden sm:inline">
                                         @{user?.username}
@@ -250,7 +252,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                             <div className="w-7 h-7 rounded-full bg-qn-terracotta text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white">
                                 {avatarSrc
                                     ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/>
-                                    : <span className="font-display text-2xl font-bold text-qn-terracotta">{(profile?.full_name || user?.user_name || 'QN').slice(0, 2).toUpperCase()}</span>}
+                                    : <UserProfileAvatar fullName={profile?.full_name} CustomFontSize={'text-[10px]'}/>}
                             </div>
                             <span className="text-xs font-bold text-slate-800 hidden sm:inline">
                                 @{user.username}

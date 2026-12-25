@@ -31,6 +31,7 @@ function normalizeQuestion(question) {
 /** Démarre une session de jeu côté serveur et charge la première question. */
 export async function startServerGame() {
     const data = await gameRequest('/games/start/', {});
+    console.log(data);
     return {
         ...data,
         question: normalizeQuestion(data.question),
