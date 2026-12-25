@@ -223,10 +223,32 @@ export default function RankingScreen() {
                   {index < 3 ? <Trophy size={19} /> : `#${index + 1}`}
                 </span>
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50">
-                    {avatarSrc
-                      ? <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
-                      : <UserProfileAvatar fullName={player.full_name} CustomFontSize="text-xl" />}
+                  <div className="relative z-10 h-12 w-12 shrink-0">
+                    <div className="h-full w-full overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50">
+                      {avatarSrc
+                        ? <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+                        : <UserProfileAvatar fullName={player.full_name} CustomFontSize="text-xl" />}
+                    </div>
+                    {index === 0 && (
+                      <>
+                        <span className="absolute -bottom-2.5 left-1/2 max-w-[112px] -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-qn-terracotta px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow-sm">
+                          Sarki
+                        </span>
+                        <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-qn-terracotta text-white shadow-md">
+                          <Trophy size={13} />
+                        </span>
+                      </>
+                    )}
+                    {index === 1 && (
+                      <span className="absolute -bottom-2.5 left-1/2 max-w-[112px] -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-qn-sungold px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow-sm">
+                        Grand maître
+                      </span>
+                    )}
+                    {index === 2 && (
+                      <span className="absolute -bottom-2.5 left-1/2 max-w-[112px] -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-qn-oasis px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow-sm">
+                        Savant du Sahel
+                      </span>
+                    )}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-bold text-slate-900">{player.full_name}</p>
