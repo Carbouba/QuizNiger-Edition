@@ -27,6 +27,7 @@ import AdminSettings from "./admin/pages/AdminSettings.jsx";
 const AuthScreen = lazy(() => import('./components/screens/AuthScreen.jsx'));
 const VerifyEmailScreen = lazy(() => import('./components/screens/VerifyEmailScreen.jsx'));
 const CommunityScreen = lazy(() => import('./components/screens/CommunityScreen.jsx'));
+const RankingScreen = lazy(() => import('./components/screens/RankingScreen.jsx'));
 const AccountProfileScreen = lazy(() => import('./components/screens/AccountProfileScreen.jsx'));
 const TeamDetailPage = lazy(() => import('./components/screens/TeamDetailPage.jsx'));
 const PublicProfilePage = lazy(() => import('./components/screens/PublicProfilePage.jsx'));
@@ -100,7 +101,7 @@ function App() {
                     />
                     <Route path="/blog/:slug" element={<BlogDetailPage />} />
                     <Route path="/guide" element={<PlayerGuidePage />} />
-                    <Route path="/classement" element={<CommunityScreen initialTab="leaderboard" />} />
+                    <Route path="/classement" element={<RankingScreen />} />
                     <Route path="/teams" element={<CommunityScreen initialTab="teams" />} />
                     <Route path="/teams/:slug" element={<TeamDetailPage />} />
                     <Route path="/teams/:slug/:id" element={<TeamDetailPage />} />
