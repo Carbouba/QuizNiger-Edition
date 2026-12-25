@@ -1,6 +1,6 @@
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
-from django.db.models import Count, Q, Sum, Value, IntegerField
+from django.db.models import Count, Q, Sum, Value, IntegerField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from datetime import timedelta
@@ -194,12 +194,42 @@ class TeamListCreateView(generics.ListCreateAPIView):
         return TeamCreateSerializer if self.request.method == "POST" else TeamListSerializer
 
     def get_queryset(self):
-        return Team.objects.annotate(
+        queryset = Team.objects.annotate(
             member_count=Count(
                 "memberships",
                 filter=Q(memberships__status=TeamMembership.Status.APPROVED),
-            )
+            ),
+            leader_country=Subquery(
+                TeamMembership.objects.filter(
+                    team_id=OuterRef("pk"),
+                    role=TeamMembership.Role.ADMIN,
+                    status=TeamMembership.Status.APPROVED,
+                ).order_by("created_at").values("profile__country")[:1]
+            ),
         )
+        if self.request.user.is_authenticated:
+            profile = Profile.objects.filter(user=self.request.user).first()
+            if profile:
+                membership = TeamMembership.objects.filter(
+                    team_id=OuterRef("pk"),
+                    profile=profile,
+                    status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
+                )
+                queryset = queryset.annotate(
+                    my_membership_status=Subquery(membership.values("status")[:1]),
+                    my_membership_id=Subquery(membership.values("id")[:1]),
+                )
+        scope = self.request.query_params.get("scope", "world")
+        if scope == "country":
+            if not self.request.user.is_authenticated:
+                raise PermissionDenied("Connecte-toi pour consulter le classement des équipes de ton pays.")
+            profile = require_verified_profile(self.request.user)
+            if not profile.country:
+                raise ValidationError("Renseigne ton pays dans ton profil pour ce classement.")
+            queryset = queryset.filter(leader_country__iexact=profile.country)
+        elif scope != "world":
+            raise ValidationError({"scope": "Valeurs possibles : world, country."})
+        return queryset.order_by("-team_score", "team_name", "id")
 
     def create(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
