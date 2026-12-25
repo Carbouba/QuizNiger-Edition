@@ -152,6 +152,8 @@ class LeaderboardView(generics.ListAPIView):
                     if friendship.profile_one_id == own_profile.id
                     else friendship.profile_one_id
                 )
+            # Le classement entre amis inclut aussi le joueur connecté.
+            friend_ids.append(own_profile.id)
             return leaderboard_queryset(profile_ids=friend_ids)
         raise ValidationError({"scope": "Valeurs possibles : world, country, friends, weekly."})
 
