@@ -1,4 +1,7 @@
 from decimal import Decimal
+from datetime import timedelta
+
+from django.utils import timezone
 
 from django.urls import reverse
 from rest_framework import status
@@ -44,6 +47,34 @@ class CareerScoreTests(APITestCase):
 
         self.assertEqual(profile.total_score, Decimal("1770"))
         self.assertEqual(profile.best_score, Decimal("920"))
+
+
+    def test_weekly_leaderboard_uses_xp_from_completed_games_in_current_week(self):
+        local_now = timezone.localtime(timezone.now())
+        week_start = (local_now - timedelta(days=local_now.weekday())).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        this_week = week_start + timedelta(hours=1)
+        last_week = week_start - timedelta(seconds=1)
+        recent_game = Game.objects.create(
+            user=self.user,
+            score=Decimal("800"),
+            experience_earned=25,
+            is_completed=True,
+        )
+        old_game = Game.objects.create(
+            user=self.user,
+            score=Decimal("900"),
+            experience_earned=40,
+            is_completed=True,
+        )
+        Game.objects.filter(pk=recent_game.pk).update(played_at=this_week)
+        Game.objects.filter(pk=old_game.pk).update(played_at=last_week)
+        response = self.client.get(reverse("leaderboard"), {"scope": "weekly"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["results"][0]["username"], self.user.username)
+        self.assertEqual(response.data["results"][0]["weekly_exp"], 25)
 
     def test_admin_player_detail_exposes_career_score(self):
         Game.objects.create(user=self.user, score=Decimal("850"), is_completed=True)

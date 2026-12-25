@@ -1,7 +1,7 @@
 import api from './axios.js';
 
-export async function listTeams() {
-    const {data} = await api.get('teams/');
+export async function listTeams(scope = 'world') {
+    const {data} = await api.get('teams/', {params: {scope}});
     return data.results || data;
 }
 
@@ -73,7 +73,6 @@ export async function createReview(payload) {
 
 export async function listLeaderboard(scope = 'world') {
     const {data} = await api.get('leaderboard/', {params: {scope}});
-    console.log(data)
     return data.results || data;
 }
 

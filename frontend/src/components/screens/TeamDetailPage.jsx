@@ -26,14 +26,16 @@ export default function TeamDetailPage() {
         </div>
       </div>
       <div className="mt-8"><h2 className="mb-4 text-2xl font-black">Membres de l’équipe</h2>
-        <div className="space-y-3">{team.members?.map((member, index) => (
+        <div className="space-y-3">{team.members?.map((member, index) => {
+          const avatarSrc = member.profile_picture || (member.avatar ? `/characters/avatars/${member.avatar}.svg` : null);
+          return (
           <article key={member.id} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4">
             <span className="w-6 font-black text-slate-400">{index + 1}</span>
-            <div className="h-12 w-12 overflow-hidden rounded-full bg-amber-50">{member.profile_picture ? <img src={member.profile_picture} alt=""/> : <div className="pt-3 text-center font-black text-amber-700">{member.full_name?.slice(0,2)}</div>}</div>
+            <div className="h-12 w-12 overflow-hidden rounded-full bg-amber-50">{avatarSrc ? <img src={avatarSrc} alt="" className="h-full w-full object-cover"/> : <div className="pt-3 text-center font-black text-amber-700">{member.full_name?.slice(0,2)}</div>}</div>
             <div><p className="font-bold">{member.full_name}</p><p className="text-xs text-slate-500">@{member.username} <span className="font-bold text-sm">·</span> <span className="font-bold">Niv</span>.{member?.level} <span className="font-bold text-sm">·</span> <span className="font-bold">Score :</span> {member?.best_score} <span className="font-bold text-sm">·</span> {member?.total_exp} XP</p></div>
-            <Link to={`/u/${member.username}`} className="btn btn-3d-green ml-auto rounded-xl border px-4 py-2 text-sm font-bold">Voir profil</Link>
+            <Link to={`/u/${member.username}`} className="btn btn-3d-green ml-auto rounded-xl border px-4 py-2 text-sm font-bold">Voir le profil</Link>
           </article>
-        ))}</div>
+        ); })}</div>
       </div>
     </section>
   );

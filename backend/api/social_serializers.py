@@ -26,6 +26,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     total_play = serializers.SerializerMethodField()
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
+    weekly_exp = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Profile
@@ -45,7 +46,8 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "completed_without_hint",
             "first_try_win",
             "current_exp",
-            "total_exp"
+            "total_exp",
+            "weekly_exp",
         )
 
     def get_best_score(self, profile):
@@ -189,10 +191,63 @@ class TeamListSerializer(serializers.ModelSerializer):
 
     member_count = serializers.IntegerField(read_only=True)
     team_score = serializers.DecimalField(max_digits=10, decimal_places=1, read_only=True)
+    leader_country = serializers.SerializerMethodField()
+    my_membership_status = serializers.SerializerMethodField()
+    my_membership_id = serializers.SerializerMethodField()
+    my_current_team_id = serializers.SerializerMethodField()
 
     class Meta:
         model = Team
-        fields = ("id", "slug", "team_name", "slogan", "team_picture", "capacity", "member_count", "team_score")
+        fields = (
+            "id", "slug", "team_name", "slogan", "team_picture", "capacity",
+            "member_count", "team_score", "leader_country",
+            "my_membership_status", "my_membership_id", "my_current_team_id",
+        )
+
+    def get_leader_country(self, team):
+        if hasattr(team, "leader_country"):
+            return team.leader_country
+        leader = team.memberships.filter(
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        ).select_related("profile").order_by("created_at").first()
+        return leader.profile.country if leader else None
+
+    def get_my_membership_status(self, team):
+        if hasattr(team, "my_membership_status"):
+            return team.my_membership_status
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return None
+        membership = team.memberships.filter(
+            profile__user=request.user,
+            status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
+        ).only("status").first()
+        return membership.status if membership else None
+
+    def get_my_membership_id(self, team):
+        if hasattr(team, "my_membership_id"):
+            return team.my_membership_id
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return None
+        membership = team.memberships.filter(
+            profile__user=request.user,
+            status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
+        ).only("id").first()
+        return membership.id if membership else None
+
+    def get_my_current_team_id(self, team):
+        if hasattr(team, "my_current_team_id"):
+            return team.my_current_team_id
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return None
+        membership = TeamMembership.objects.filter(
+            profile__user=request.user,
+            status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
+        ).only("team_id").first()
+        return membership.team_id if membership else None
 
 
 class TeamDetailSerializer(TeamListSerializer):

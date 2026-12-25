@@ -302,8 +302,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 <div className="relative shrink-0">
                                     <div
                                         className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                        {player?.profile_picture
-                                            ? <img src={player?.profile_picture} alt=""
+                                        {player?.profile_picture || player?.avatar
+                                            ? <img src={player?.profile_picture || `/characters/avatars/${player?.avatar}.svg`} alt=""
                                                    className="h-full w-full object-cover"/>
                                             :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                     </div>
@@ -519,10 +519,10 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                             <div className="relative mb-4">
                                                 <div
                                                     className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                                    {item?.friend?.profile_picture
-                                                        ? <img src={item?.friend?.profile_picture} alt=""
+                                                    {item?.friend?.profile_picture || item?.friend?.avatar
+                                                        ? <img src={item?.friend?.profile_picture || `/characters/avatars/${item?.friend?.avatar}.svg`} alt=""
                                                                className="h-full w-full object-cover"/>
-                                                        :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
+                                                        :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
                                                 </div>
                                             </div>
                                             <div>
@@ -560,8 +560,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                                         <div className="relative">
                                                             <div
                                                                 className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                                                {item?.friend?.profile_picture
-                                                                    ? <img src={item?.friend?.profile_picture} alt=""
+                                                                {item?.friend?.profile_picture || item?.friend?.avatar
+                                                                    ? <img src={item?.friend?.profile_picture || `/characters/avatars/${item?.friend?.avatar}.svg`} alt=""
                                                                            className="h-full w-full object-cover"/>
                                                                     :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
                                                             </div>
@@ -623,8 +623,8 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                 <div className="relative mb-4">
                                     <div
                                         className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                        {player?.profile_picture
-                                            ? <img src={player?.profile_picture} alt=""
+                                        {player?.profile_picture || player?.avatar
+                                            ? <img src={player?.profile_picture || `/characters/avatars/${player?.avatar}.svg`} alt=""
                                                    className="h-full w-full object-cover"/>
                                             :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                     </div>
