@@ -1,0 +1,241 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Globe2, MapPin, Trophy, Users, UserPlus, Check, Clock3, LoaderCircle } from 'lucide-react';
+import { useQuizGame } from '../hooks/useQuizGame.jsx';
+import { getAccessToken } from '../../services/auth.js';
+import {
+  decideFriendRequest,
+  listFriends,
+  listLeaderboard,
+  listTeams,
+  requestFriend,
+} from '../../services/social.js';
+import UserProfileAvatar from '../ui/UserProfileAvatar.jsx';
+
+const CATEGORIES = [
+  { id: 'weekly', label: 'Hebdomadaire', icon: Trophy },
+  { id: 'players', label: 'Joueurs', icon: Users },
+  { id: 'friends', label: 'Amis', icon: UserPlus },
+  { id: 'teams', label: 'Équipes', icon: Users },
+];
+
+function errorMessage(error) {
+  const data = error.response?.data;
+  if (typeof data?.detail === 'string') return data.detail;
+  if (data && typeof data === 'object') {
+    const value = Object.values(data).flat().find((item) => typeof item === 'string');
+    if (value) return value;
+  }
+  return error.message || 'Une erreur est survenue. Réessaie.';
+}
+
+export default function RankingScreen() {
+  const { user } = useQuizGame();
+  const authenticated = Boolean(getAccessToken());
+  const canInteract = authenticated && Boolean(user?.email_verified);
+  const username = user?.username || user?.user_name || '';
+  const [category, setCategory] = useState('players');
+  const [scope, setScope] = useState('world');
+  const [players, setPlayers] = useState([]);
+  const [teams, setTeams] = useState([]);
+  const [friends, setFriends] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busyUsername, setBusyUsername] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refresh = useCallback(() => setReloadKey((value) => value + 1), []);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        if (category === 'teams') {
+          const data = await listTeams();
+          if (active) setTeams([...data].sort((a, b) => Number(b.team_score || 0) - Number(a.team_score || 0)));
+        } else {
+          const selectedScope = category === 'weekly'
+            ? 'weekly'
+            : category === 'friends'
+              ? 'friends'
+              : scope;
+          const requestsToLoad = [listLeaderboard(selectedScope)];
+          if (canInteract) requestsToLoad.push(listFriends());
+          const [ranking, social] = await Promise.all(requestsToLoad);
+          if (active) {
+            setPlayers(ranking);
+            if (social) {
+              setFriends(social.friends);
+              setRequests(social.requests);
+            } else {
+              setFriends([]);
+              setRequests([]);
+            }
+          }
+        }
+      } catch (requestError) {
+        if (active) setError(errorMessage(requestError));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, [category, scope, canInteract, reloadKey]);
+
+  const relationshipByUsername = useMemo(() => {
+    const map = new Map();
+    friends.forEach((item) => map.set(item.friend.username, { state: 'accepted' }));
+    requests.forEach((item) => {
+      const outgoing = item.requested_by === username;
+      map.set(item.friend.username, {
+        state: outgoing ? 'outgoing' : 'incoming',
+        id: item.id,
+      });
+    });
+    return map;
+  }, [friends, requests, username]);
+
+  async function handleFriendAction(player) {
+    if (!canInteract || !player?.username || player.username === username) return;
+    const relationship = relationshipByUsername.get(player.username);
+    setBusyUsername(player.username);
+    setError('');
+    setNotice('');
+    try {
+      if (relationship?.state === 'incoming') {
+        await decideFriendRequest(relationship.id, 'accept');
+        setNotice('Demande acceptée. Vous êtes maintenant amis.');
+      } else if (!relationship) {
+        await requestFriend(player.username);
+        setNotice('Demande d’amitié envoyée.');
+      }
+      refresh();
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+    } finally {
+      setBusyUsername('');
+    }
+  }
+
+  const isWeekly = category === 'weekly';
+  const title = category === 'teams' ? 'Classement des équipes' : 'Classement des joueurs';
+
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
+      <header className="mb-7">
+        <p className="text-xs font-black uppercase tracking-widest text-qn-terracotta">La compétition</p>
+        <h1 className="mt-1 font-display text-3xl font-bold text-slate-900 sm:text-4xl">{title}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-slate-600">
+          Compare ta progression, retrouve tes amis et découvre les équipes les mieux classées.
+        </p>
+      </header>
+
+      {!authenticated && (
+        <p className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          Les classements sont publics. <Link to="/connexion" className="font-bold underline">Connecte-toi</Link> pour ajouter des amis.
+        </p>
+      )}
+      {authenticated && !canInteract && (
+        <p className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          Vérifie ton adresse e-mail pour activer les interactions sociales.
+        </p>
+      )}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
+      {notice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{notice}</p>}
+
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+        {CATEGORIES.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" onClick={() => setCategory(id)}
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold ${category === id ? 'bg-qn-oasis text-white' : 'bg-white text-slate-600 shadow-sm'}`}>
+            <Icon size={17} />{label}
+          </button>
+        ))}
+      </div>
+
+      {category === 'players' && (
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+          <button type="button" onClick={() => setScope('world')}
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${scope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            <Globe2 size={16} /> Mondial
+          </button>
+          {user?.country && <button type="button" onClick={() => setScope('country')}
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${scope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            <MapPin size={16} /> Pays
+          </button>}
+        </div>
+      )}
+
+      {loading && <p className="mb-4 flex items-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={16} /> Chargement du classement…</p>}
+
+      {category !== 'teams' && (
+        <div className="space-y-2">
+          {players.map((player, index) => {
+            const relation = relationshipByUsername.get(player.username);
+            const isSelf = player.username === username;
+            const actionLabel = relation?.state === 'accepted'
+              ? 'Déjà amis'
+              : relation?.state === 'outgoing'
+                ? 'Invitation envoyée'
+                : relation?.state === 'incoming'
+                  ? 'Accepter'
+                  : 'Ajouter';
+            const disabled = !canInteract || isSelf || relation?.state === 'accepted' || relation?.state === 'outgoing' || busyUsername === player.username;
+            const scoreLabel = isWeekly ? (player.weekly_exp || 0) : (player.total_exp || 0);
+            return (
+              <article key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl font-black ${index === 0 ? 'bg-qn-terracotta text-white' : index === 1 ? 'bg-qn-sungold text-white' : index === 2 ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  {index < 3 ? <Trophy size={19} /> : `#${index + 1}`}
+                </span>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50">
+                    {player.profile_picture
+                      ? <img src={player.profile_picture} alt="" className="h-full w-full object-cover" />
+                      : <UserProfileAvatar fullName={player.full_name} CustomFontSize="text-xl" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-slate-900">{player.full_name}</p>
+                    <p className="truncate text-xs text-slate-500">@{player.username} · {player.country || 'Pays non renseigné'} · Niv. {player.level}</p>
+                    {!isWeekly && <p className="text-xs text-slate-500">Meilleur score : {player.best_score || 0} pts</p>}
+                  </div>
+                </div>
+                <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-1">
+                  <span className="mr-1 whitespace-nowrap font-bold text-slate-800">{scoreLabel} XP</span>
+                  <Link to={`/u/${player.username}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Voir le profil</Link>
+                  {!isSelf && (
+                    <button type="button" disabled={disabled} onClick={() => handleFriendAction(player)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                      {busyUsername === player.username ? <LoaderCircle size={14} className="animate-spin" /> : relation?.state === 'accepted' ? <Check size={14} /> : relation?.state === 'outgoing' ? <Clock3 size={14} /> : <UserPlus size={14} />}
+                      {actionLabel}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+          {!loading && players.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+        </div>
+      )}
+
+      {category === 'teams' && (
+        <div className="space-y-3">
+          {teams.map((team, index) => (
+            <article key={team.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{index + 1}</span>
+              <div className="min-w-0">
+                <p className="truncate font-bold text-slate-900">{team.team_name}</p>
+                <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
+              </div>
+              <Link to={`/teams/${team.slug || team.id}`} className="col-span-2 justify-self-end rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 sm:col-span-1">Voir l’équipe</Link>
+            </article>
+          ))}
+          {!loading && teams.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucune équipe pour le moment.</p>}
+        </div>
+      )}
+    </section>
+  );
+}
