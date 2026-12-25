@@ -1,6 +1,9 @@
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum, Value, IntegerField
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+from datetime import timedelta
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
@@ -93,7 +96,7 @@ class LeaderboardPagination(PageNumberPagination):
 
 
 class LeaderboardView(generics.ListAPIView):
-    """Classe les joueurs par meilleur score mondial, national ou parmi les amis."""
+    """Classe les joueurs par XP cumulé, XP de la semaine ou parmi les amis."""
 
     serializer_class = PublicProfileSerializer
     permission_classes = (AllowAny,)
@@ -103,6 +106,29 @@ class LeaderboardView(generics.ListAPIView):
         scope = self.request.query_params.get("scope", "world")
         if scope == "world":
             return leaderboard_queryset()
+        if scope == "weekly":
+            now = timezone.now()
+            local_now = timezone.localtime(now)
+            week_start = (local_now - timedelta(days=local_now.weekday())).replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+            return (
+                Profile.objects.select_related("user")
+                .annotate(
+                    weekly_exp=Coalesce(
+                        Sum(
+                            "user__games__experience_earned",
+                            filter=Q(
+                                user__games__is_completed=True,
+                                user__games__played_at__gte=week_start,
+                            ),
+                        ),
+                        Value(0),
+                        output_field=IntegerField(),
+                    )
+                )
+                .order_by("-weekly_exp", "user__username", "id")
+            )
         if scope == "country":
             if not self.request.user.is_authenticated:
                 raise PermissionDenied("Connecte-toi pour consulter le classement de ton pays.")
@@ -127,7 +153,7 @@ class LeaderboardView(generics.ListAPIView):
                     else friendship.profile_one_id
                 )
             return leaderboard_queryset(profile_ids=friend_ids)
-        raise ValidationError({"scope": "Valeurs possibles : world, country, friends."})
+        raise ValidationError({"scope": "Valeurs possibles : world, country, friends, weekly."})
 
 
 class GameHistoryListView(generics.ListAPIView):
