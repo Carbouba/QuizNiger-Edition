@@ -305,7 +305,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         {player?.profile_picture || player?.avatar
                                             ? <img src={player?.profile_picture || `/characters/avatars/${player?.avatar}.svg`} alt=""
                                                    className="h-full w-full object-cover"/>
-                                            :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
+                                            :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                     </div>
                                     {index + 1 === 1 &&
                                         <>
@@ -626,7 +626,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                                         {player?.profile_picture || player?.avatar
                                             ? <img src={player?.profile_picture || `/characters/avatars/${player?.avatar}.svg`} alt=""
                                                    className="h-full w-full object-cover"/>
-                                            :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
+                                            :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
                                     </div>
                                 </div>
                                 <div>
