@@ -218,6 +218,12 @@ class TeamListCreateView(generics.ListCreateAPIView):
                 queryset = queryset.annotate(
                     my_membership_status=Subquery(membership.values("status")[:1]),
                     my_membership_id=Subquery(membership.values("id")[:1]),
+                    my_current_team_id=Subquery(
+                        TeamMembership.objects.filter(
+                            profile=profile,
+                            status__in=(TeamMembership.Status.PENDING, TeamMembership.Status.APPROVED),
+                        ).values("team_id")[:1]
+                    ),
                 )
         scope = self.request.query_params.get("scope", "world")
         if scope == "country":
