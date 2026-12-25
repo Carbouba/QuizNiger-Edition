@@ -174,7 +174,7 @@ export default function RankingScreen() {
             className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${scope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <Globe2 size={16} /> Mondial
           </button>
-          {user?.country && <button type="button" onClick={() => setScope('country')}
+          {user?.country && canInteract && <button type="button" onClick={() => setScope('country')}
             className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${scope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <MapPin size={16} /> Pays
           </button>}
@@ -187,7 +187,7 @@ export default function RankingScreen() {
             className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${teamScope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <Globe2 size={16} /> Mondial
           </button>
-          {user?.country && <button type="button" onClick={() => setTeamScope('country')}
+          {user?.country && canInteract && <button type="button" onClick={() => setTeamScope('country')}
             className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${teamScope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <MapPin size={16} /> Pays
           </button>}
@@ -257,7 +257,8 @@ export default function RankingScreen() {
             const isMember = team.my_membership_status === 'approved';
             const isPending = team.my_membership_status === 'pending';
             const isFull = Number(team.member_count || 0) >= Number(team.capacity || 0);
-            const joinDisabled = !canInteract || isMember || isPending || isFull || busyTeamId === team.id;
+            const isInAnotherTeam = Boolean(team.my_current_team_id && Number(team.my_current_team_id) !== Number(team.id));
+            const joinDisabled = !canInteract || isMember || isPending || isInAnotherTeam || isFull || busyTeamId === team.id;
             return (
               <article key={team.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{index + 1}</span>
@@ -284,7 +285,7 @@ export default function RankingScreen() {
                       }
                     }}
                     className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
-                    {busyTeamId === team.id ? 'Envoi…' : isMember ? 'Membre' : isPending ? 'Demande envoyée' : isFull ? 'Équipe complète' : 'Rejoindre'}
+                    {busyTeamId === team.id ? 'Envoi…' : isMember ? 'Membre' : isPending ? 'Demande envoyée' : isInAnotherTeam ? 'Déjà dans une équipe' : isFull ? 'Équipe complète' : 'Rejoindre'}
                   </button>
                 </div>
               </article>
