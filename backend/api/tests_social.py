@@ -17,6 +17,7 @@ from .models import (
     Review,
     Team,
     TeamMembership,
+    TeamMessage,
 )
 
 
@@ -138,6 +139,99 @@ class SocialApiTests(APITestCase):
         self.assertEqual(decision.status_code, status.HTTP_200_OK)
         membership.refresh_from_db()
         self.assertEqual(membership.status, TeamMembership.Status.APPROVED)
+
+
+    def test_only_approved_team_members_can_read_and_send_messages(self):
+        admin_user, admin_profile = self.create_player("chat-admin")
+        member_user, member_profile = self.create_player("chat-member")
+        outsider_user, _ = self.create_player("chat-outsider")
+        team = Team.objects.create(team_name="Équipe des échanges")
+        TeamMembership.objects.create(
+            team=team,
+            profile=admin_profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        )
+        TeamMembership.objects.create(
+            team=team,
+            profile=member_profile,
+            status=TeamMembership.Status.APPROVED,
+        )
+        messages_url = reverse("team-messages", args=[team.slug])
+
+        self.client.force_authenticate(user=outsider_user)
+        denied_history = self.client.get(messages_url)
+        denied_send = self.client.post(
+            messages_url,
+            {"content": "Message non autorisé"},
+            format="json",
+        )
+        self.assertEqual(denied_history.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(denied_send.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(TeamMessage.objects.exists())
+
+        self.client.force_authenticate(user=member_user)
+        sent = self.client.post(
+            messages_url,
+            {"content": "Bonjour à toute l'équipe !"},
+            format="json",
+        )
+        self.assertEqual(sent.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(sent.data["author"]["username"], member_user.username)
+        self.assertEqual(sent.data["content"], "Bonjour à toute l'équipe !")
+        self.assertTrue(
+            Notification.objects.filter(
+                recipient=admin_user,
+                notification_type=Notification.Type.TEAM_MESSAGE,
+            ).exists()
+        )
+        self.assertFalse(
+            Notification.objects.filter(
+                recipient=member_user,
+                notification_type=Notification.Type.TEAM_MESSAGE,
+            ).exists()
+        )
+
+        self.client.force_authenticate(user=admin_user)
+        history = self.client.get(messages_url)
+        self.assertEqual(history.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(history.data["results"]), 1)
+        self.assertEqual(history.data["results"][0]["content"], "Bonjour à toute l'équipe !")
+
+    def test_unverified_approved_member_cannot_access_team_chat(self):
+        user, profile = self.create_player("chat-unverified", verified=False)
+        team = Team.objects.create(team_name="Équipe vérifiée")
+        TeamMembership.objects.create(
+            team=team,
+            profile=profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        )
+        self.client.force_authenticate(user=user)
+
+        response = self.client.get(reverse("team-messages", args=[team.slug]))
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_team_chat_rejects_empty_messages(self):
+        user, profile = self.create_player("chat-empty")
+        team = Team.objects.create(team_name="Équipe sans vide")
+        TeamMembership.objects.create(
+            team=team,
+            profile=profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        )
+        self.client.force_authenticate(user=user)
+
+        response = self.client.post(
+            reverse("team-messages", args=[team.slug]),
+            {"content": "   "},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(TeamMessage.objects.exists())
 
     def test_verified_player_can_create_team_and_become_its_admin(self):
         user, profile = self.create_player("new-team-admin")
