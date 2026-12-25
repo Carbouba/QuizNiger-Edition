@@ -53,20 +53,20 @@ class CareerScoreTests(APITestCase):
         now = timezone.now()
         this_week = now - timedelta(days=1)
         last_week = now - timedelta(days=10)
-        Game.objects.create(
+        recent_game = Game.objects.create(
             user=self.user,
             score=Decimal("800"),
             experience_earned=25,
             is_completed=True,
-            played_at=this_week,
         )
-        Game.objects.create(
+        old_game = Game.objects.create(
             user=self.user,
             score=Decimal("900"),
             experience_earned=40,
             is_completed=True,
-            played_at=last_week,
         )
+        Game.objects.filter(pk=recent_game.pk).update(played_at=this_week)
+        Game.objects.filter(pk=old_game.pk).update(played_at=last_week)
         response = self.client.get(reverse("leaderboard"), {"scope": "weekly"})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
