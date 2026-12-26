@@ -76,7 +76,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                 </Link>
 
                 {/* 2. Navigation Desktop */}
-                <nav className="hidden md:flex items-center gap-1.5 lg:gap-2">
+                <nav className="hidden xl:flex items-center gap-1.5 lg:gap-2">
                     {isLanding ? (
                         <>
                             {/*<a*/}
@@ -286,7 +286,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                     {/* Bouton Hamburger Mobile */}
                     <button
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        className="md:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors"
+                        className="xl:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors"
                         aria-label="Menu"
                     >
                         {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -296,7 +296,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
 
             {/* Menu Déroulant Mobile */}
             {mobileMenuOpen && (
-                <div className="md:hidden border-t border-slate-200 bg-white/98 px-4 pt-3 pb-5 flex flex-col gap-2 shadow-lg animate-in fade-in slide-in-from-top-2">
+                <div className="xl:hidden border-t border-slate-200 bg-white/98 px-4 pt-3 pb-5 flex flex-col gap-2 shadow-lg animate-in fade-in slide-in-from-top-2">
                     {isLanding ? (
                         <>
                             <a
