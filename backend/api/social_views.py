@@ -648,6 +648,37 @@ class FriendshipRequestCreateView(APIView):
         )
 
 
+class FriendshipRequestCancelView(APIView):
+    """Permet uniquement à l'expéditeur d'annuler sa demande encore en attente."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def delete(self, request, friendship_id):
+        profile = require_verified_profile(request.user)
+        with transaction.atomic():
+            friendship = get_object_or_404(
+                Friendship.objects.select_for_update(),
+                pk=friendship_id,
+                status=Friendship.Status.PENDING,
+                requested_by=profile,
+            )
+            recipient_id = (
+                friendship.profile_two.user_id
+                if friendship.profile_one_id == profile.pk
+                else friendship.profile_one.user_id
+            )
+            content_type = ContentType.objects.get_for_model(friendship)
+            Notification.objects.filter(
+                recipient_id=recipient_id,
+                content_type=content_type,
+                object_id=friendship.pk,
+                notification_type=Notification.Type.FRIEND_REQUEST,
+                is_read=False,
+            ).delete()
+            friendship.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class FriendshipDecisionView(APIView):
     """Accepte ou refuse une demande reçue par le joueur connecté."""
 
