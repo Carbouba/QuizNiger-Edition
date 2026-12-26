@@ -19,7 +19,6 @@ import {
     getOwnProfile,
     listGameHistory,
     resetAccountProgress,
-    uploadOwnProfilePicture,
 } from '../../services/social.js';
 import {motion} from "motion/react";
 import {useAuth} from "../../context/AuthContext.jsx";
@@ -67,9 +66,9 @@ export default function AccountProfileScreen() {
     const [activeTab, setActiveTab] = useState('informations');
     const [accountActionModalOpen, setAccountActionModalOpen] = useState(false);
     const [action, setAction] = useState('');
-    const [uploadingPicture, setUploadingPicture] = useState(false);
     const [previewUrl, setPreviewUrl] = useState(null);
     const [profilePicture, setProfilePicture] = useState(null);
+    const [pendingPictureRemoval, setPendingPictureRemoval] = useState(false);
     const [showAllAvatars, setShowAllAvatars] = useState(false);
     const [resendVerification, setResendVerification] = useState(false);
     const [isDeactivated, setDeactivated] = useState(false);
@@ -112,39 +111,18 @@ export default function AccountProfileScreen() {
         };
     }, [isAuthenticated]);
 
-    const handleRemoveProfile = async () =>{
-        try {
-         setSaving(true)
-            setError('')
-            setNotice('')
+    // La suppression reste en attente jusqu'à la validation du formulaire.
+    const handleRemoveProfile = () => {
+        setProfilePicture(null);
+        setPreviewUrl(null);
+        setPendingPictureRemoval(true);
+        setForm((current) => ({...current, avatar: ''}));
+        setError('');
+        setNotice('La suppression sera appliquée après avoir cliqué sur « Enregistrer ».');
+    };
 
-            const payload = {
-            ...form,
-            avatar: '',
-            profile_picture: null
-        };
-
-         const updated = await updateUser(payload);
-        setProfile(updated);
-        setPreviewUrl('');
-        setForm({
-            full_name: updated.full_name || '',
-            avatar: updated.avatar || '',
-            country: updated.country || '',
-            bio: updated.bio || '',
-        });
-        setNotice('Photo de profil supprimée avec succès.');
-        await refreshUser();
-
-        } catch (requestError) {
-            const data = requestError.response?.data;
-            setError(data?.detail || Object.values(data || {}).flat().find((value) => typeof value === 'string') || requestError.message);
-        } finally {
-            setSaving(false);
-        }
-    }
-
-    const handleProfilePictureChange = async (event) => {
+    // La sélection d'une image ne fait qu'actualiser l'aperçu local.
+    const handleProfilePictureChange = (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
@@ -163,38 +141,16 @@ export default function AccountProfileScreen() {
             return;
         }
 
-        setUploadingPicture(true);
-
-        // Pour l'affichage en direct
-        setPreviewUrl(URL.createObjectURL(file))
-
-        const reader = new FileReader()
-        reader.onload = () => {
-            setError('');
-        };
-        reader.readAsDataURL(file)
-
-        try {
-            const updated = await uploadOwnProfilePicture(file);
-            setProfile(updated);
-            setForm((current) => ({...current, avatar: updated.avatar || ''}));
-            await refreshUser();
-            setPreviewUrl('')
-            setNotice('Photo de profil mise à jour.');
-           setTimeout(() => setNotice(''), 3000);
-        } catch (requestError) {
-            const data = requestError.response?.data;
-            setError(
-                data?.detail
-                || Object.values(data || {}).flat().find((value) => typeof value === 'string')
-                || requestError.message
-                || 'Upload impossible.'
-            );
-        } finally {
-            setUploadingPicture(false);
-            event.target.value = '';
-        }
+        setProfilePicture(file);
+        setPendingPictureRemoval(false);
+        setPreviewUrl(URL.createObjectURL(file));
+        event.target.value = '';
     };
+
+    // Libère les URL d'aperçu locales lorsque l'aperçu change ou que l'écran se ferme.
+    useEffect(() => () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }, [previewUrl]);
 
     useEffect(() => {
         setTimeout(() => {
@@ -209,14 +165,30 @@ export default function AccountProfileScreen() {
         setNotice('');
         setSaving(true);
         try {
-            const updated = await updateUser(form);
+            let payload = {...form};
+
+            if (profilePicture) {
+                payload = new FormData();
+                Object.entries(form).forEach(([key, value]) => payload.append(key, value));
+                // Le backend vide l'avatar lorsqu'une photo est envoyée.
+                payload.delete('avatar');
+                payload.append('profile_picture', profilePicture);
+            } else if (pendingPictureRemoval) {
+                payload.profile_picture = null;
+            }
+
+            const updated = await updateUser(payload);
             setProfile(updated);
             setForm({
                 full_name: updated.full_name || '',
                 avatar: updated.avatar || '',
                 country: updated.country || '',
                 bio: updated.bio || '',
-            })
+            });
+            setProfilePicture(null);
+            setPendingPictureRemoval(false);
+            setPreviewUrl(null);
+            await refreshUser();
             setNotice('Ton profil a été mis à jour.');
         } catch (requestError) {
             const data = requestError.response?.data;
@@ -278,9 +250,14 @@ export default function AccountProfileScreen() {
         }
     }
 
-    const avatarSrc = profile?.profile_picture || (profile?.avatar
-        ? `/characters/avatars/${profile.avatar}.svg`
-        : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null);
+    const hasPendingAvatarChange = form.avatar !== (profile?.avatar || '');
+    const avatarSrc = previewUrl || (
+        pendingPictureRemoval || hasPendingAvatarChange
+            ? (form.avatar ? `/characters/avatars/${form.avatar}.svg` : null)
+            : profile?.profile_picture || (profile?.avatar
+                ? `/characters/avatars/${profile.avatar}.svg`
+                : user?.avatar ? `/characters/avatars/${user.avatar}.svg` : null)
+    );
     const displayedScore = isAuthenticated ? profile?.best_score || 0 : 0;
     const displayedCareerScore = isAuthenticated ? profile?.total_score || 0 : 0;
 
@@ -491,6 +468,9 @@ export default function AccountProfileScreen() {
                                                         type="button"
                                                         onClick={() => {
                                                             setForm((current) => ({...current, avatar: av.slug}));
+                                                            setProfilePicture(null);
+                                                            setPreviewUrl(null);
+                                                            setPendingPictureRemoval(Boolean(profile?.profile_picture));
                                                             playButtonClick();
                                                         }}
                                                         className={`relative w-14 h-14 rounded-2xl p-1 transition-all cursor-pointer border-2 ${
@@ -532,15 +512,18 @@ export default function AccountProfileScreen() {
                                             {previewUrl ? (
                                                 <img
                                                     src={previewUrl}
-                                                    alt="Aperçu de l'avatar"
+                                                    alt="Aperçu de la photo sélectionnée"
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            ) : pendingPictureRemoval && form.avatar ? (
+                                                <img
+                                                    src={`/characters/avatars/${form.avatar}.svg`}
+                                                    alt="Aperçu de l'avatar sélectionné"
                                                     className="w-full h-full object-cover"
                                                 />
                                             ) : (
-                                                /* Placeholder affiché avant la sélection d'un fichier */
-                                                <div
-                                                    className="flex flex-col items-center justify-center text-slate-400 p-1 text-center">
-                                                    PHOTO
-                                                    {/*<span className="text-[10px] mt-1 font-medium">---</span>*/}
+                                                <div className="flex flex-col items-center justify-center text-slate-400 p-1 text-center">
+                                                    {pendingPictureRemoval ? 'Photo à retirer' : 'PHOTO'}
                                                 </div>
                                             )}
                                         </div>
@@ -557,22 +540,25 @@ export default function AccountProfileScreen() {
                                                     type="file"
                                                     accept="image/*"
                                                     className="hidden"
-                                                    disabled={uploadingPicture}
+                                                    disabled={saving}
                                                 />
                                             </label>
-                                            {profilePicture &&
-                                                <p className="text-[10px] mt-2 text-black">Fichier téléversé : <span
-                                                    className="text-slate-400">{profilePicture?.name}</span></p>}
-                                            {previewUrl && <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setProfilePicture('')
-                                                    setPreviewUrl('')
-                                                }}
-                                                className="text-[11px] text-rose-600 p-1.5  rounded-sm hover:bg-rose-400/25 transition-all mt-1 font-medium cursor-pointer"
-                                            >
-                                                Retirer la photo
-                                            </button>}
+                                            {profilePicture && (
+                                                <p className="text-[10px] mt-2 text-black">Sélection en attente : <span className="text-slate-400">{profilePicture.name}</span></p>
+                                            )}
+                                            {profilePicture && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setProfilePicture(null);
+                                                        setPreviewUrl(null);
+                                                        setPendingPictureRemoval(false);
+                                                    }}
+                                                    className="text-[11px] text-rose-600 p-1.5 rounded-sm hover:bg-rose-400/25 transition-all mt-1 font-medium cursor-pointer"
+                                                >
+                                                    Annuler la sélection
+                                                </button>
+                                            )}
 
                                         </div>
                                     </div>
@@ -581,14 +567,24 @@ export default function AccountProfileScreen() {
                                             className="w-full btn-3d-green rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50">
                                         {saving ? 'Enregistrement…' : 'Enregistrer'}
                                     </button>
-                                     {profile?.profile_picture && <button
+                                     {profile?.profile_picture && !pendingPictureRemoval && <button
                                                 type="button"
-                                                onClick={() => {
-                                                    handleRemoveProfile()
-                                                }}
+                                                onClick={handleRemoveProfile}
+                                                disabled={saving}
                                                 className="w-full btn-3d-red rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50"
                                             >
-                                                Supprimer la photo de profil actuelle
+                                                Préparer la suppression de la photo
+                                            </button>}
+                                     {pendingPictureRemoval && <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setPendingPictureRemoval(false);
+                                                    setForm((current) => ({...current, avatar: profile?.avatar || ''}));
+                                                }}
+                                                disabled={saving}
+                                                className="w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold disabled:opacity-50"
+                                            >
+                                                Annuler la suppression
                                             </button>}
                                    </div>
                                 </form>
