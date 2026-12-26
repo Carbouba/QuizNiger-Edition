@@ -583,13 +583,19 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     <button type="button" disabled={!canInteract}
                                             onClick={() => {
                                                 handleButtonClick()
-                                                runAction(() => decideTeamMembership(notification.object_id, 'approve'), 'Demande d’équipe acceptée.')
+                                                runAction(async () => {
+                                                    await decideTeamMembership(notification.object_id, 'approve');
+                                                    await markNotificationRead(notification.id);
+                                                }, 'Demande d’équipe acceptée.')
                                             }}
                                             className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-40">
                                         Accepter la demande
                                     </button>
                                     <button type="button" disabled={!canInteract}
-                                            onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'reject'), 'Demande d’équipe refusée.')}
+                                            onClick={() => runAction(async () => {
+                                                await decideTeamMembership(notification.object_id, 'reject');
+                                                await markNotificationRead(notification.id);
+                                            }, 'Demande d’équipe refusée.')}
                                             className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 disabled:opacity-40">
                                         Refuser
                                     </button>
