@@ -128,6 +128,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
     is_active = serializers.BooleanField(source="user.is_active", read_only=True)
+    team = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
@@ -149,9 +150,32 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "total_play",
             "completed_without_hint",
             "first_try_win",
-            "is_active"
+            "is_active",
+            "team",
         )
         read_only_fields = ("level", "current_exp", "email_verified")
+
+    def get_team(self, profile):
+        membership = profile.team_memberships.filter(
+            status=TeamMembership.Status.APPROVED
+        ).select_related("team").first()
+        if not membership:
+            return None
+        picture = None
+        if membership.team.team_picture:
+            try:
+                picture = membership.team.team_picture.url
+            except ValueError:
+                picture = None
+        request = self.context.get("request")
+        if picture and request and not picture.startswith(("http://", "https://")):
+            picture = request.build_absolute_uri(picture)
+        return {
+            "id": membership.team_id,
+            "slug": membership.team.slug,
+            "team_name": membership.team.team_name,
+            "team_picture": picture,
+        }
 
     def validate(self, attrs):
         avatar = attrs.get("avatar", self.instance.avatar if self.instance else "")
