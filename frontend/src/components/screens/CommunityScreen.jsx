@@ -402,10 +402,10 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                 <motion.div
                     initial={{opacity: 0, y: 10}}
                     animate={{opacity: 1, y: 0}}
-                    className="grid gap-5 lg:grid-cols-2 ">
-                    <div className="space-y-5">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                            <div className="flex items-center gap-3 mb-3">
+                    className="grid min-w-0 gap-5 xl:grid-cols-2 ">
+                    <div className="min-w-0 space-y-5">
+                        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
+                            <div className="mb-3 flex flex-wrap items-center gap-2">
                                 <button
                                     onClick={() => {
                                         setFriendsTab('my-friends')
@@ -432,10 +432,10 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                         // transition={{delay: 0.2}}
                                         transition={{delay: index * 0.05}}
                                         key={item.id}
-                                        className="mt-2 flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
+                                        className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs hover:bg-slate-100/20 sm:p-4">
                                         <span
                                             className={`font-display  font-black p-3 rounded-xl   text-slate-500`}>#{index + 1}</span>
-                                        <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
+                                        <div className="flex min-w-0 flex-1 items-center gap-2">
                                             <div className="relative mb-4">
                                                 <div
                                                     className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
@@ -445,18 +445,18 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                                         :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
                                                 </div>
                                             </div>
-                                            <div>
-                                                <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{item?.friend?.full_name}</p>
-                                                <p className="text-xs text-slate-500">@{item?.friend?.username} · <span
+                                            <div className="min-w-0 flex-1">
+                                                <p className="max-w-full truncate font-bold text-slate-900">{item?.friend?.full_name}</p>
+                                                <p className="break-words text-xs text-slate-500">@{item?.friend?.username} · <span
                                                     className="font-bold text-black">Niv.</span>{item?.friend?.level}
                                                     <span
                                                         className="font-bold text-black">· Score : </span> {item?.friend?.best_score} Pts
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-3">
+                                        <div className="flex shrink-0 items-center gap-3">
                                             <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
-                                                  className="btn btn-3d-green inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir le profil</Link>
+                                                  className="btn btn-3d-green inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir le profil</Link>
                                         </div>
                                     </motion.div>
                                 ))}
@@ -513,7 +513,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                             transition={{delay: index * 0.1}}
                             key={player.id}
                             className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs  hover:bg-slate-100/20">
-                            <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
+                            <div className="flex min-w-0 flex-1 items-center gap-2">
                                 <div className="relative mb-4">
                                     <div
                                         className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
