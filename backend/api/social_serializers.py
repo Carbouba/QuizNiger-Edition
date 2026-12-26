@@ -178,8 +178,9 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         }
 
     def update(self, instance, validated_data):
-        # La contrainte CHECK est évaluée sur la ligne complète. Utiliser
-        # une seule UPDATE SQL évite tout état intermédiaire invalide.
+        # La contrainte CHECK exige une mise à jour SQL unique des deux champs.
+        # FieldFile.save() envoie d'abord le fichier au storage (Cloudinary),
+        # puis QuerySet.update() écrit ensemble avatar et chemin enregistré.
         avatar = validated_data.pop("avatar", serializers.empty)
         picture = validated_data.pop("profile_picture", serializers.empty)
 
@@ -190,9 +191,10 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             )
             instance.refresh_from_db(fields=("avatar", "profile_picture"))
         elif picture is not serializers.empty and picture:
+            instance.profile_picture.save(picture.name, picture, save=False)
             Profile.objects.filter(pk=instance.pk).update(
                 avatar="",
-                profile_picture=picture,
+                profile_picture=instance.profile_picture.name,
             )
             instance.refresh_from_db(fields=("avatar", "profile_picture"))
         elif avatar is not serializers.empty or picture is not serializers.empty:
@@ -200,7 +202,9 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             if avatar is not serializers.empty:
                 updates["avatar"] = avatar
             if picture is not serializers.empty:
-                updates["profile_picture"] = picture
+                updates["profile_picture"] = (
+                    None if picture is None else picture
+                )
             Profile.objects.filter(pk=instance.pk).update(**updates)
             instance.refresh_from_db(fields=tuple(updates))
 

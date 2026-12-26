@@ -2,6 +2,9 @@ from urllib.parse import urlparse, parse_qs
 
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
+from django.core.files.uploadedfile import SimpleUploadedFile
+from io import BytesIO
+from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 from unittest.mock import patch
@@ -100,6 +103,38 @@ class SocialApiTests(APITestCase):
         profile.refresh_from_db()
         self.assertEqual(profile.avatar, "hadiza")
         self.assertFalse(profile.profile_picture)
+
+    def test_uploading_profile_picture_saves_file_to_storage(self):
+        user, profile = self.create_player("profile-picture-upload")
+        profile.profile_picture = "profile-pictures/previous-photo.jpg"
+        profile.save(update_fields=("profile_picture",))
+        self.client.force_authenticate(user=user)
+
+        image_buffer = BytesIO()
+        Image.new("RGB", (1, 1), color="red").save(image_buffer, format="PNG")
+        uploaded_image = SimpleUploadedFile(
+            "profile.png",
+            image_buffer.getvalue(),
+            content_type="image/png",
+        )
+        storage = Profile._meta.get_field("profile_picture").storage
+
+        with patch.object(
+            storage,
+            "save",
+            return_value="profile-pictures/uploaded.png",
+        ) as storage_save:
+            response = self.client.patch(
+                reverse("my-profile"),
+                {"profile_picture": uploaded_image},
+                format="multipart",
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        storage_save.assert_called_once()
+        profile.refresh_from_db()
+        self.assertEqual(profile.avatar, "")
+        self.assertEqual(profile.profile_picture.name, "profile-pictures/uploaded.png")
 
     def test_world_leaderboard_orders_by_cumulative_xp(self):
         first_user, first_profile = self.create_player("score-first")
