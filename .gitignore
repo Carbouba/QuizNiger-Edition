@@ -36,3 +36,7 @@ __pycache__/
 *.pyc
 QuizNiger Édition.svg
 
+# Autoriser les illustrations des personnages dans le frontend
+!frontend/public/characters/avatars/*.svg
+!frontend/public/characters/full/*.svg
+
