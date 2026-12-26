@@ -257,37 +257,39 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         {teams.map((team) => (
                             <article key={team.id}
                                      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                                {/*<div className="h-24 w-24  shrink-0 flex items-center justify-center overflow-hidden  rounded-3xl border-4 border-white/20 bg-white/10">*/}
-                                {/*    {team?.team_picture*/}
-                                {/*        ? <img src={team?.team_picture} alt="" className="h-full w-full object-cover"/>*/}
-                                {/*        : <span className="font-display text-5xl font-bold text-white/50">{(team?.team_name || 'QN').slice(0, 2).toUpperCase()}</span>}*/}
-                                {/*</div>*/}
-                                <button type="button" onClick={() => {
-                                    handleButtonClick()
-                                    setSelectedTeam({id: team.id})
-                                }}
-                                        className="text-left">
-                                    <h2 className="font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
-                                    <p className="mt-1 text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
-                                    <p className="mt-3 text-xs font-semibold text-slate-500">
-                                        {team.member_count}/{team.capacity} membres · {team.team_score} pts
-                                    </p>
-                                </button>
+                                <div className="flex items-center gap-4">
+                                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-amber-100 bg-amber-50 text-xl font-black text-amber-800">
+                                        {team.team_picture
+                                            ? <img src={team.team_picture} alt={`Équipe ${team.team_name}`} className="h-full w-full object-cover" />
+                                            : (team.team_name || 'QN').trim().slice(0, 2).toUpperCase()}
+                                    </div>
+                                    <button type="button" onClick={() => {
+                                        handleButtonClick()
+                                        setSelectedTeam({id: team.id})
+                                    }} className="min-w-0 text-left">
+                                        <h2 className="truncate font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
+                                        <p className="mt-1 truncate text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
+                                        <p className="mt-2 text-xs font-semibold text-slate-500">
+                                            {team.member_count}/{team.capacity} membres · {team.team_score} pts
+                                        </p>
+                                    </button>
+                                </div>
                                 <div className="mt-4 flex flex-wrap gap-2">
                                     <Link to={`/teams/${team.slug || team.id}`}
-                                          className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir
-                                        équipe</Link>
-                                    <button
+                                          className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir l’équipe</Link>
+                                    {team.my_membership_status !== 'approved' && (
+                                      <button
                                         type="button"
                                         onClick={() => {
                                             handleButtonClick()
-                                            runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée.')
+                                            runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée. Le responsable de l’équipe doit maintenant l’examiner.')
                                         }}
-                                        disabled={!canInteract}
-                                        className="btn-3d-green rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-40"
-                                    >
-                                        Demander à rejoindre
-                                    </button>
+                                        disabled={!canInteract || team.my_membership_status === 'pending' || Boolean(team.my_current_team_id)}
+                                        className="btn-3d-green rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-50"
+                                      >
+                                        {team.my_membership_status === 'pending' ? 'Demande en cours' : team.my_current_team_id ? 'Déjà dans une équipe' : 'Rejoindre'}
+                                      </button>
+                                    )}
                                     {selectedTeam?.id === team.id && (
                                         <button type="button" onClick={() => {
                                             handleButtonClick()
