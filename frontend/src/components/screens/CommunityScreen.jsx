@@ -113,9 +113,6 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         setFriendRequests([]);
                         setLeaderboard([]);
                     }
-                } else if (activeTab === 'notifications' && canInteract) {
-                    const data = await listNotifications();
-                    if (active) setNotifications(data);
                 } else if (activeTab === 'reviews') {
                     const data = await listReviews();
                     if (active) setReviews(data);
@@ -349,7 +346,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                                 </div>
                                             ))}
                                         </div>
-                                        {selectedTeam.members.some((member) => member.username === user?.user_name) && (
+                                        {selectedTeam.members.some((member) => member.username === currentUsername) && (
                                             <button
                                                 type="button"
                                                 onClick={() => runAction(async () => {
