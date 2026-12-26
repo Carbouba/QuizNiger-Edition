@@ -113,9 +113,6 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         setFriendRequests([]);
                         setLeaderboard([]);
                     }
-                } else if (activeTab === 'notifications' && canInteract) {
-                    const data = await listNotifications();
-                    if (active) setNotifications(data);
                 } else if (activeTab === 'reviews') {
                     const data = await listReviews();
                     if (active) setReviews(data);
@@ -148,7 +145,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     useEffect(() => {
         if (!selectedTeamId) return undefined;
         let active = true;
-        getTeam(selectedTeamId)
+        getTeam(selectedTeam?.slug || selectedTeamId)
             .then((team) => {
                 if (active) {
                     setSelectedTeam((current) => current?.id === selectedTeamId ? team : current);
@@ -296,7 +293,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     </div>
                                     <button type="button" onClick={() => {
                                         handleButtonClick()
-                                        setSelectedTeam({id: team.id})
+                                        setSelectedTeam({id: team.id, slug: team.slug})
                                     }} className="min-w-0 text-left">
                                         <h2 className="truncate font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
                                         <p className="mt-1 truncate text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
@@ -336,13 +333,20 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                         <p className="mb-2 text-xs font-black uppercase tracking-wide text-slate-500">Membres</p>
                                         <div className="flex flex-wrap gap-2">
                                             {selectedTeam.members.map((member) => (
-                                                <span key={member.id}
-                                                      className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs">
-                                                    @{member.username} · niv. {member.level}
-                                                </span>
+                                                <div key={member.id}
+                                                     className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-xs">
+                                                    <span>@{member.username} · niv. {member.level}</span>
+                                                    <Link
+                                                        to={`/u/${member.username}`}
+                                                        onClick={handleButtonClick}
+                                                        className="font-bold text-qn-oasis underline underline-offset-2"
+                                                    >
+                                                        Voir le profil
+                                                    </Link>
+                                                </div>
                                             ))}
                                         </div>
-                                        {selectedTeam.members.some((member) => member.username === user?.user_name) && (
+                                        {selectedTeam.members.some((member) => member.username === currentUsername) && (
                                             <button
                                                 type="button"
                                                 onClick={() => runAction(async () => {
