@@ -222,7 +222,7 @@ export default function RankingScreen() {
           {players.length > 0 && (
             <section aria-label="Podium des trois meilleurs joueurs" className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-amber-50 via-white to-white p-4 shadow-sm sm:p-7">
               <div className="mb-5 flex items-center justify-center gap-2 text-sm font-black uppercase tracking-widest text-amber-800">
-                <Trophy size={18} /> Podium
+                <Trophy size={18} />
               </div>
               <div className="mx-auto grid max-w-3xl grid-cols-3 items-end gap-2 sm:gap-5">
                 {[1, 0, 2].map((position) => {
