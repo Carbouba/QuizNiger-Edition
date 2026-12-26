@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LoaderCircle, MessageCircle, RefreshCw, Send } from 'lucide-react';
-import { getTeam, listTeamMessages, sendTeamMessage } from '../../services/social.js';
+import { getTeam, leaveTeam, listTeamMessages, sendTeamMessage } from '../../services/social.js';
 import { useQuizGame } from '../hooks/useQuizGame.jsx';
 
 function getErrorMessage(error) {
@@ -77,6 +77,18 @@ export default function TeamDetailPage() {
 
   const isApprovedMember = team?.my_membership_status === 'approved';
   const canChat = isApprovedMember && Boolean(user?.email_verified);
+  const isTeamAdmin = team?.members?.some((member) => member.username === username && member.role === 'admin');
+
+  async function handleLeaveTeam() {
+    const confirmed = window.confirm('Veux-tu vraiment quitter cette équipe ? Tu perdras l’accès à son chat et à ses espaces réservés aux membres.');
+    if (!confirmed) return;
+    try {
+      await leaveTeam();
+      window.location.assign('/communaute');
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    }
+  }
 
   useEffect(() => {
     if (!canChat || !team?.slug) return undefined;
@@ -212,7 +224,10 @@ export default function TeamDetailPage() {
                     : (member.full_name || member.username || '?').slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold text-slate-900">{member.full_name}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate font-bold text-slate-900">{member.full_name}</p>
+                    {member.role === 'admin' && <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-amber-800">Chef d’équipe</span>}
+                  </div>
                   <p className="truncate text-xs text-slate-500">@{member.username} · Niv. {member.level} · Score : {member.best_score || 0} · {member.total_exp || 0} XP</p>
                 </div>
                 <Link to={`/u/${member.username}`} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
@@ -226,6 +241,13 @@ export default function TeamDetailPage() {
           )}
         </div>
       </div>
+
+      {isApprovedMember && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-100 bg-rose-50 p-4">
+          <p className="text-sm text-rose-900">{isTeamAdmin ? 'En tant que chef, ton rôle sera transféré à un autre membre si tu quittes.' : 'Tu peux quitter cette équipe à tout moment.'}</p>
+          <button type="button" onClick={handleLeaveTeam} className="min-h-11 rounded-xl border border-rose-200 px-4 py-2 text-sm font-bold text-rose-800 hover:bg-rose-100">Quitter l’équipe</button>
+        </div>
+      )}
 
       <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
