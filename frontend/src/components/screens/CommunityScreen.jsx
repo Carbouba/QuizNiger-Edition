@@ -336,10 +336,17 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                         <p className="mb-2 text-xs font-black uppercase tracking-wide text-slate-500">Membres</p>
                                         <div className="flex flex-wrap gap-2">
                                             {selectedTeam.members.map((member) => (
-                                                <span key={member.id}
-                                                      className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs">
-                                                    @{member.username} · niv. {member.level}
-                                                </span>
+                                                <div key={member.id}
+                                                     className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-xs">
+                                                    <span>@{member.username} · niv. {member.level}</span>
+                                                    <Link
+                                                        to={`/u/${member.username}`}
+                                                        onClick={handleButtonClick}
+                                                        className="font-bold text-qn-oasis underline underline-offset-2"
+                                                    >
+                                                        Voir le profil
+                                                    </Link>
+                                                </div>
                                             ))}
                                         </div>
                                         {selectedTeam.members.some((member) => member.username === user?.user_name) && (
