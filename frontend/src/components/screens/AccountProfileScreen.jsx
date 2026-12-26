@@ -31,7 +31,6 @@ import {resendVerificationEmail} from "../../services/auth.js";
 import UserProfileAvatar from "../ui/UserProfileAvatar.jsx";
 
 
-const AVATARS = ['issoufou', 'hadiza', 'amastan', 'aissata', 'oumarou', 'tissalat', 'fati', 'boubacar', 'khadija', 'ali'];
 const AVAILABLE_PROFIL_AVATARS = [
     {slug: "issoufou", name: "Issoufou"},
     {slug: "hadiza", name: "Hadiza"},
@@ -72,7 +71,6 @@ export default function AccountProfileScreen() {
     const [previewUrl, setPreviewUrl] = useState(null);
     const [profilePicture, setProfilePicture] = useState(null);
     const [showAllAvatars, setShowAllAvatars] = useState(false);
-    const [selectedAvatar, setSelectedAvatar] = useState("issoufou");
     const [resendVerification, setResendVerification] = useState(false);
     const [isDeactivated, setDeactivated] = useState(false);
 
@@ -454,16 +452,7 @@ export default function AccountProfileScreen() {
                                                required
                                                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"/>
                                     </label>
-                                    <label className="block text-sm font-bold text-slate-700">
-                                        Avatar
-                                        <select value={form.avatar}
-                                                onChange={(event) => setForm({...form, avatar: event.target.value})}
-                                                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5">
-                                            <option value="">Aucun</option>
-                                            {AVATARS.map((avatar) => <option key={avatar}
-                                                                             value={avatar}>{avatar}</option>)}
-                                        </select>
-                                    </label>
+
                                     <label className="block text-sm font-bold text-slate-700">
                                         Pays
                                         <input value={form.country} onChange={(event) => setForm({
@@ -493,49 +482,48 @@ export default function AccountProfileScreen() {
                                             className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2.5">
                                             Choisis ton avatar
                                         </label>
-                                        {/*<div className="flex items-center gap-3 flex-wrap">*/}
-                                        {/*    {visibleAvatars.map((av) => {*/}
-                                        {/*        const isSelected = selectedAvatar === av.slug;*/}
-                                        {/*        return (*/}
-                                        {/*            <button*/}
-                                        {/*                key={av.slug}*/}
-                                        {/*                type="button"*/}
-                                        {/*                onClick={() => {*/}
-                                        {/*                    setSelectedAvatar(av.slug);*/}
-                                        {/*                    if (onBouttonClick) onBouttonClick();*/}
-                                        {/*                }}*/}
-                                        {/*                className={`relative w-14 h-14 rounded-2xl p-1 transition-all cursor-pointer border-2 ${*/}
-                                        {/*                    isSelected*/}
-                                        {/*                        ? "border-qn-sungold bg-amber-50 shadow-md scale-105"*/}
-                                        {/*                        : "border-slate-200 bg-slate-50 hover:border-slate-300"*/}
-                                        {/*                }`}*/}
-                                        {/*                title={av.name}*/}
-                                        {/*            >*/}
-                                        {/*                <img*/}
-                                        {/*                    src={`/characters/avatars/${av.slug}.svg`}*/}
-                                        {/*                    alt={av.name}*/}
-                                        {/*                    className="w-full h-full object-cover rounded-xl"*/}
-                                        {/*                />*/}
-                                        {/*                {isSelected && (*/}
-                                        {/*                    <div*/}
-                                        {/*                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-qn-sungold text-white flex items-center justify-center text-[10px] shadow-xs">*/}
-                                        {/*                        ✓*/}
-                                        {/*                    </div>*/}
-                                        {/*                )}*/}
-                                        {/*            </button>*/}
-                                        {/*        );*/}
-
-                                        {/*    })}*/}
-
-                                        {/*    /!* Bouton afficher plus *!/*/}
-                                        {/*    <button*/}
-                                        {/*        type="button"*/}
-                                        {/*        onClick={() => setShowAllAvatars(!showAllAvatars)}*/}
-                                        {/*        className="w-14 h-14 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-bold text-xs flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer"*/}
-                                        {/*    >*/}
-                                        {/*        {showAllAvatars ? "Moins" : "+6"}*/}
-                                        {/*    </button>*/}
-                                        {/*</div>*/}
+                                        <div className="flex items-center gap-3 flex-wrap">
+                                            {visibleAvatars.map((av) => {
+                                                const isSelected = form.avatar === av.slug;
+                                                return (
+                                                    <button
+                                                        key={av.slug}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setForm((current) => ({...current, avatar: av.slug}));
+                                                            playButtonClick();
+                                                        }}
+                                                        className={`relative w-14 h-14 rounded-2xl p-1 transition-all cursor-pointer border-2 ${
+                                                            isSelected
+                                                                ? "border-qn-sungold bg-amber-50 shadow-md scale-105"
+                                                                : "border-slate-200 bg-slate-50 hover:border-slate-300"
+                                                        }`}
+                                                        title={av.name}
+                                                        aria-label={`Choisir l’avatar ${av.name}`}
+                                                        aria-pressed={isSelected}
+                                                    >
+                                                        <img
+                                                            src={`/characters/avatars/${av.slug}.svg`}
+                                                            alt={av.name}
+                                                            className="w-full h-full object-cover rounded-xl"
+                                                        />
+                                                        {isSelected && (
+                                                            <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-qn-sungold text-white flex items-center justify-center text-[10px] shadow-xs">
+                                                                ✓
+                                                            </div>
+                                                        )}
+                                                    </button>
+                                                );
+                                            })}
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAllAvatars((current) => !current)}
+                                                className="w-14 h-14 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 font-bold text-xs flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer"
+                                                aria-expanded={showAllAvatars}
+                                            >
+                                                {showAllAvatars ? "Moins" : "+6"}
+                                            </button>
+                                        </div>
                                     </div>
                                     <div className="flex  items-center gap-3 mt-3">
 
