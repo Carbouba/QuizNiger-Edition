@@ -604,6 +604,25 @@ class AdminProgressAndRolesTests(APITestCase):
         self.assertEqual(settings_response.data["score"]["end_game_bonus"], 200)
         self.assertEqual(settings_response.data["experience"]["end_game_bonus"], 35)
 
+    def test_progress_endpoint_returns_paginated_players_and_global_totals(self):
+        for index in range(25):
+            user = User.objects.create_user(
+                username=f"progress-player-{index}",
+                email=f"progress-player-{index}@example.com",
+                password="Strong-Password-2026",
+            )
+            Profile.objects.create(user=user, full_name=f"Progression {index}")
+
+        self.client.force_authenticate(user=self.staff)
+        response = self.client.get(reverse("admin-progress"), {"page": 2})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 26)
+        self.assertIsNotNone(response.data["previous"])
+        self.assertIsNone(response.data["next"])
+        self.assertEqual(len(response.data["results"]["results"]), 1)
+        self.assertEqual(response.data["results"]["totals"]["players"], 26)
+
     def test_only_superuser_can_grant_and_revoke_staff_role(self):
         self.client.force_authenticate(user=self.staff)
         denied = self.client.patch(
