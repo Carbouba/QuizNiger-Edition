@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+<pattern id="motif" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#153B63"/><path d="M0 8h40M0 24h40" stroke="#F59E0B" stroke-width="5"/></pattern>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#F59E0B"/><circle cx="128" cy="128" r="115" fill="#FFF8EC"/>
+<g transform="translate(-55 12) scale(1.02)" clip-path="url(#avatarClip)"><path d="M76 270c11-77 52-113 107-113 58 0 99 37 107 113Z" fill="url(#motif)"/><ellipse cx="183" cy="125" rx="58" ry="68" fill="#7A432A"/><path d="M119 105c4-45 27-70 64-70 35 0 59 25 64 70-29-12-98-12-128 0Z" fill="#211713"/>
+<ellipse cx="163" cy="125" rx="6" ry="8" fill="#20140F"/><ellipse cx="204" cy="125" rx="6" ry="8" fill="#20140F"/>
+<path d="M164 153c12 12 27 12 39 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<path d="M150 108c8-5 17-5 25 0M191 108c8-5 17-5 25 0" fill="none" stroke="#211713" stroke-width="5" stroke-linecap="round"/></g>
+<circle cx="128" cy="128" r="115" fill="none" stroke="#fff" stroke-width="6"/>
+<defs><clipPath id="avatarClip"><rect x="55" y="-12" width="251" height="251"/></clipPath></defs>
+</svg>
