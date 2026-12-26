@@ -178,34 +178,33 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         }
 
     def update(self, instance, validated_data):
-        # Mettre à jour les deux colonnes dans une seule requête SQL.
-        # Cela évite tout état intermédiaire qui violerait la contrainte CHECK.
+        # Sauvegarder les deux champs ensemble pour respecter la contrainte SQL.
+        # Model.save() conserve aussi le traitement normal du fichier uploadé.
         avatar = validated_data.pop("avatar", serializers.empty)
         picture = validated_data.pop("profile_picture", serializers.empty)
+        profile_fields = []
 
         if avatar is not serializers.empty and avatar:
-            Profile.objects.filter(pk=instance.pk).update(
-                avatar=avatar,
-                profile_picture=None,
-            )
-            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+            instance.avatar = avatar
+            instance.profile_picture = None
+            profile_fields = ["avatar", "profile_picture"]
         elif picture is not serializers.empty and picture:
-            Profile.objects.filter(pk=instance.pk).update(
-                avatar="",
-                profile_picture=picture,
-            )
-            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+            instance.avatar = ""
+            instance.profile_picture = picture
+            profile_fields = ["avatar", "profile_picture"]
         elif avatar is not serializers.empty or picture is not serializers.empty:
-            updates = {}
             if avatar is not serializers.empty:
-                updates["avatar"] = avatar
+                instance.avatar = avatar
+                profile_fields.append("avatar")
             if picture is not serializers.empty:
-                updates["profile_picture"] = picture
-            Profile.objects.filter(pk=instance.pk).update(**updates)
-            instance.refresh_from_db(fields=tuple(updates))
+                instance.profile_picture = picture
+                profile_fields.append("profile_picture")
 
-        # Enregistrer séparément les autres champs sans réécrire la photo
-        # et l'avatar déjà mis à jour atomiquement plus haut.
+        if profile_fields:
+            instance.save(update_fields=profile_fields)
+
+        # Ne pas appeler ModelSerializer.update() ici : son save() complet
+        # réécrirait les champs avatar/photo et réintroduirait le conflit.
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         if validated_data:
