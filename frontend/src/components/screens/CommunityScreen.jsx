@@ -556,7 +556,9 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         <p className="p-6 text-sm text-slate-500">Aucun nouveau joueur à suggérer pour le moment.</p>}
                     {!canInteract && (
                         <p className="p-4 text-sm text-slate-500">
-                            Vérifie ton adresse e-mail pour pouvoir ajouter des amis.
+                            {isAuthenticated
+                                ? "Vérifie ton adresse e-mail pour pouvoir ajouter des amis."
+                                : "Connecte-toi pour pouvoir ajouter des amis."}
                         </p>
                     )}
                     {loading && <p className="p-6 text-sm text-slate-500">Chargement des joueurs...</p>}
