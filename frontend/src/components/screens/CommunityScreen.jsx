@@ -456,10 +456,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
-                                                  className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
-                                                profil </Link>
-                                            <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
-                                                  className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
+                                                  className="btn btn-3d-green inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir le profil</Link>
                                         </div>
                                     </motion.div>
                                 ))}
