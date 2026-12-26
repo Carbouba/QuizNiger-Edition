@@ -16,8 +16,7 @@ export default function  BottomNavigation({onButtonClick}){
     };
     const location = useLocation()
     return (
-        <nav className=" w-full fixed bottom-0 left-0 z-1000 md:hidden
-        flex items-center justify-around border-t border-gray-200 px-2 py-3 shadow-lg bg-white/85 backdrop-blur-sm">
+        <nav className="fixed inset-x-0 bottom-0 z-[1000] flex w-full items-center justify-around border-t border-gray-200 bg-white/95 px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-lg backdrop-blur-sm md:hidden">
             {navItems.map((item) => {
                 const Icon = item.icon
                 const isLeaderboardScreen = location.pathname.startsWith('/classement')
@@ -30,16 +29,16 @@ export default function  BottomNavigation({onButtonClick}){
                         end={item.path === "/"}
                         onClick={() => handleNavClick()}
                         className={({isActive}) =>
-                            `flex flex-col items-center gap-1 text-xs lg:hidden max-w-7xl mx-auto 
+                            `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-center text-[10px] leading-tight
                             ${isPlayButton && 
-                            "bg-qn-oasis p-4 rounded-full text-white flex items-center justify-center text-sm shadow-xl btn-3d-green"}
+                            "mx-1 max-w-12 rounded-full bg-qn-oasis p-3 text-white shadow-xl btn-3d-green"}
                             ${isActive 
                                 ? `${item.label === 'classement' && isLeaderboardScreen && 'text-qn-terracotta font-bold '} ${item.label === 'communaute' && isCommunityScreen && 'text-qn-terracotta font-bold '} text-qn-terracotta font-bold ` 
                                 : "text-slate-900 font-medium"}`
                     }
                     >
                         <Icon size={20} strokeWidth={` ${isPlayButton ? "4" : "2"}`}/>
-                        {!isPlayButton && <span>{item.label}</span>}
+                        {!isPlayButton && <span className="max-w-full break-words">{item.label}</span>}
                     </NavLink>
                 )
             })}
