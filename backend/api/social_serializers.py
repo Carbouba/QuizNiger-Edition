@@ -290,6 +290,49 @@ class TeamCreateSerializer(serializers.ModelSerializer):
         return value
 
 
+class TeamUpdateSerializer(serializers.ModelSerializer):
+    """Autorise la mise à jour des informations publiques d'une équipe."""
+
+    class Meta:
+        model = Team
+        fields = ("team_name", "slogan", "team_picture", "capacity")
+
+    def validate_team_name(self, value):
+        value = value.strip()
+        queryset = Team.objects.filter(team_name__iexact=value)
+        if self.instance:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise serializers.ValidationError("Une équipe porte déjà ce nom.")
+        return value
+
+    def validate_capacity(self, value):
+        if not 1 <= value <= 50:
+            raise serializers.ValidationError("La capacité doit être comprise entre 1 et 50.")
+        if self.instance:
+            active_members = self.instance.memberships.filter(
+                status=TeamMembership.Status.APPROVED
+            ).count()
+            if value < active_members:
+                raise serializers.ValidationError(
+                    "La capacité ne peut pas être inférieure au nombre de membres actuels."
+                )
+        return value
+
+
+class TeamJoinRequestDetailSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="profile.user.username", read_only=True)
+    full_name = serializers.CharField(source="profile.full_name", read_only=True)
+    profile_picture = serializers.ImageField(source="profile.profile_picture", read_only=True)
+    avatar = serializers.CharField(source="profile.avatar", read_only=True)
+    level = serializers.IntegerField(source="profile.level", read_only=True)
+
+    class Meta:
+        model = TeamMembership
+        fields = ("id", "team", "username", "full_name", "profile_picture", "avatar", "level", "created_at")
+        read_only_fields = fields
+
+
 class TeamMembershipSerializer(serializers.ModelSerializer):
     """Résume une demande ou une adhésion pour son gestionnaire."""
 
