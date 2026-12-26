@@ -28,6 +28,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
     weekly_exp = serializers.IntegerField(read_only=True)
+    team = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
@@ -49,7 +50,30 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "current_exp",
             "total_exp",
             "weekly_exp",
+            "team",
         )
+
+    def get_team(self, profile):
+        membership = profile.team_memberships.filter(
+            status=TeamMembership.Status.APPROVED
+        ).select_related("team").first()
+        if not membership:
+            return None
+        picture = None
+        if membership.team.team_picture:
+            try:
+                picture = membership.team.team_picture.url
+            except ValueError:
+                picture = None
+        request = self.context.get("request")
+        if picture and request and not picture.startswith(("http://", "https://")):
+            picture = request.build_absolute_uri(picture)
+        return {
+            "id": membership.team_id,
+            "slug": membership.team.slug,
+            "team_name": membership.team.team_name,
+            "team_picture": picture,
+        }
 
     def get_best_score(self, profile):
         if hasattr(profile, "best_score"):
@@ -104,6 +128,7 @@ class OwnProfileSerializer(serializers.ModelSerializer):
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
     is_active = serializers.BooleanField(source="user.is_active", read_only=True)
+    team = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
@@ -125,9 +150,32 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "total_play",
             "completed_without_hint",
             "first_try_win",
-            "is_active"
+            "is_active",
+            "team",
         )
         read_only_fields = ("level", "current_exp", "email_verified")
+
+    def get_team(self, profile):
+        membership = profile.team_memberships.filter(
+            status=TeamMembership.Status.APPROVED
+        ).select_related("team").first()
+        if not membership:
+            return None
+        picture = None
+        if membership.team.team_picture:
+            try:
+                picture = membership.team.team_picture.url
+            except ValueError:
+                picture = None
+        request = self.context.get("request")
+        if picture and request and not picture.startswith(("http://", "https://")):
+            picture = request.build_absolute_uri(picture)
+        return {
+            "id": membership.team_id,
+            "slug": membership.team.slug,
+            "team_name": membership.team.team_name,
+            "team_picture": picture,
+        }
 
     def validate(self, attrs):
         avatar = attrs.get("avatar", self.instance.avatar if self.instance else "")
@@ -288,6 +336,49 @@ class TeamCreateSerializer(serializers.ModelSerializer):
         if not 1 <= value <= 50:
             raise serializers.ValidationError("La capacité doit être comprise entre 1 et 50.")
         return value
+
+
+class TeamUpdateSerializer(serializers.ModelSerializer):
+    """Autorise la mise à jour des informations publiques d'une équipe."""
+
+    class Meta:
+        model = Team
+        fields = ("team_name", "slogan", "team_picture", "capacity")
+
+    def validate_team_name(self, value):
+        value = value.strip()
+        queryset = Team.objects.filter(team_name__iexact=value)
+        if self.instance:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise serializers.ValidationError("Une équipe porte déjà ce nom.")
+        return value
+
+    def validate_capacity(self, value):
+        if not 1 <= value <= 50:
+            raise serializers.ValidationError("La capacité doit être comprise entre 1 et 50.")
+        if self.instance:
+            active_members = self.instance.memberships.filter(
+                status=TeamMembership.Status.APPROVED
+            ).count()
+            if value < active_members:
+                raise serializers.ValidationError(
+                    "La capacité ne peut pas être inférieure au nombre de membres actuels."
+                )
+        return value
+
+
+class TeamJoinRequestDetailSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="profile.user.username", read_only=True)
+    full_name = serializers.CharField(source="profile.full_name", read_only=True)
+    profile_picture = serializers.ImageField(source="profile.profile_picture", read_only=True)
+    avatar = serializers.CharField(source="profile.avatar", read_only=True)
+    level = serializers.IntegerField(source="profile.level", read_only=True)
+
+    class Meta:
+        model = TeamMembership
+        fields = ("id", "team", "username", "full_name", "profile_picture", "avatar", "level", "created_at")
+        read_only_fields = fields
 
 
 class TeamMembershipSerializer(serializers.ModelSerializer):

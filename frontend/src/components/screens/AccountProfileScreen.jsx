@@ -359,6 +359,16 @@ export default function AccountProfileScreen() {
                                     )}
                                 </div>
                             </div>
+                            {profile?.team && (
+                                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-amber-100 text-sm font-black text-amber-800">
+                                        {profile.team.team_picture
+                                            ? <img src={profile.team.team_picture} alt="" className="h-full w-full object-cover" />
+                                            : (profile.team.team_name || 'QN').slice(0, 2).toUpperCase()}
+                                    </div>
+                                    <p className="text-sm text-slate-600">Membre de <Link to={`/teams/${profile.team.slug}`} className="font-bold text-qn-oasis hover:underline">{profile.team.team_name}</Link></p>
+                                </div>
+                            )}
                             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="rounded-2xl bg-amber-50 p-4">
                                     <Trophy size={18} className="mb-2 text-amber-600"/>

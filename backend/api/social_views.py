@@ -26,6 +26,8 @@ from .social_serializers import (
     TeamDetailSerializer,
     TeamListSerializer,
     TeamMembershipSerializer,
+    TeamUpdateSerializer,
+    TeamJoinRequestDetailSerializer,
     TeamMessageSerializer,
     leaderboard_queryset,
 )
@@ -271,8 +273,8 @@ class TeamListCreateView(generics.ListCreateAPIView):
         return Response(output.data, status=status.HTTP_201_CREATED)
 
 
-class TeamDetailView(generics.RetrieveAPIView):
-    """Expose les détails d'une équipe et les profils de ses membres actifs."""
+class TeamDetailView(generics.RetrieveUpdateAPIView):
+    """Expose les détails d'une équipe ; seul son chef peut modifier ses informations."""
 
     serializer_class = TeamDetailSerializer
     permission_classes = (AllowAny,)
@@ -284,6 +286,63 @@ class TeamDetailView(generics.RetrieveAPIView):
             filter=Q(memberships__status=TeamMembership.Status.APPROVED),
         )
     )
+
+    def get_serializer_class(self):
+        if self.request.method in ("PUT", "PATCH"):
+            return TeamUpdateSerializer
+        return TeamDetailSerializer
+
+    def update(self, request, *args, **kwargs):
+        profile = require_verified_profile(request.user)
+        team = self.get_object()
+        is_admin = TeamMembership.objects.filter(
+            team=team,
+            profile=profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        ).exists()
+        if not is_admin:
+            raise PermissionDenied("Seul le chef de l'équipe peut modifier ses paramètres.")
+        response = super().update(request, *args, **kwargs)
+        team.refresh_from_db()
+        return Response(TeamDetailSerializer(
+            team,
+            context=self.get_serializer_context(),
+        ).data)
+
+
+class TeamJoinRequestsView(generics.ListAPIView):
+    """Liste les demandes en attente ; visible uniquement par le chef de l'équipe."""
+
+    serializer_class = TeamJoinRequestDetailSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        profile = require_verified_profile(self.request.user)
+        team = get_object_or_404(Team, slug=self.kwargs["slug"])
+        is_admin = TeamMembership.objects.filter(
+            team=team,
+            profile=profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        ).exists()
+        if not is_admin:
+            raise PermissionDenied("Seul le chef de l'équipe peut consulter les demandes.")
+        requests = TeamMembership.objects.filter(
+            team=team,
+            status=TeamMembership.Status.PENDING,
+        ).select_related("profile__user").order_by("created_at")
+        request_ids = list(requests.values_list("id", flat=True))
+        if request_ids:
+            request_content_type = ContentType.objects.get_for_model(TeamMembership)
+            Notification.objects.filter(
+                recipient=self.request.user,
+                content_type=request_content_type,
+                object_id__in=request_ids,
+                notification_type=Notification.Type.TEAM_JOIN_REQUEST,
+                is_read=False,
+            ).update(is_read=True)
+        return requests
 
 
 class TeamMessagePagination(PageNumberPagination):
@@ -448,6 +507,14 @@ class TeamMembershipDecisionView(APIView):
             else:
                 membership.status = TeamMembership.Status.REJECTED
             membership.save(update_fields=("status",))
+            request_content_type = ContentType.objects.get_for_model(membership)
+            Notification.objects.filter(
+                recipient=request.user,
+                content_type=request_content_type,
+                object_id=membership.pk,
+                notification_type=Notification.Type.TEAM_JOIN_REQUEST,
+                is_read=False,
+            ).update(is_read=True)
             create_notification(
                 sender=request.user,
                 recipient=membership.profile.user,
@@ -598,6 +665,36 @@ class FriendshipRequestCreateView(APIView):
             FriendshipSerializer(friendship, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class FriendshipRequestCancelView(APIView):
+    """Permet uniquement à l'expéditeur d'annuler sa demande encore en attente."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def delete(self, request, friendship_id):
+        profile = require_verified_profile(request.user)
+        with transaction.atomic():
+            friendship = get_object_or_404(
+                Friendship.objects.select_for_update(),
+                pk=friendship_id,
+                status=Friendship.Status.PENDING,
+                requested_by=profile,
+            )
+            recipient_id = (
+                friendship.profile_two.user_id
+                if friendship.profile_one_id == profile.pk
+                else friendship.profile_one.user_id
+            )
+            content_type = ContentType.objects.get_for_model(friendship)
+            Notification.objects.filter(
+                recipient_id=recipient_id,
+                content_type=content_type,
+                object_id=friendship.pk,
+                notification_type=Notification.Type.FRIEND_REQUEST,
+            ).delete()
+            friendship.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class FriendshipDecisionView(APIView):

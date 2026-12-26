@@ -6,6 +6,7 @@ import {getAccessToken} from '../../services/auth.js';
 import {
     createReview,
     createTeam,
+    cancelFriendRequest,
     decideFriendRequest,
     decideTeamMembership,
     getTeam,
@@ -61,10 +62,11 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     const [notifications, setNotifications] = useState([]);
     const [reviews, setReviews] = useState([]);
     const [selectedTeam, setSelectedTeam] = useState(null);
-    const [teamForm, setTeamForm] = useState({team_name: '', slogan: '', capacity: '10'});
+    const [teamForm, setTeamForm] = useState({team_name: '', slogan: '', capacity: '10', team_picture: null});
     const [friendUsername, setFriendUsername] = useState('');
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
     const [friendsTab, setFriendsTab] = useState('my-friends');
+    const currentUsername = user?.username || user?.user_name || '';
 
     const reload = useCallback(() => {
         setLoading(true);
@@ -118,6 +120,18 @@ export default function CommunityScreen({initialTab = 'teams'}) {
         };
     }, [activeTab, canInteract, refreshKey]);
 
+    useEffect(() => {
+        if (!canInteract) {
+            setNotifications([]);
+            return undefined;
+        }
+        let active = true;
+        listNotifications()
+            .then((data) => { if (active) setNotifications(data); })
+            .catch((requestError) => { if (active) setError(getErrorMessage(requestError)); });
+        return () => { active = false; };
+    }, [canInteract, refreshKey]);
+
     const selectedTeamId = selectedTeam?.id;
     useEffect(() => {
         if (!selectedTeamId) return undefined;
@@ -153,7 +167,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
         runAction(
             async () => {
                 await createTeam({...teamForm, capacity: Number(teamForm.capacity)});
-                setTeamForm({team_name: '', slogan: '', capacity: '10'});
+                setTeamForm({team_name: '', slogan: '', capacity: '10', team_picture: null});
             },
             'Ton équipe a été créée.',
         );
@@ -235,6 +249,11 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         }`}
                     >
                         <Icon size={16}/>{label}
+                        {id === 'notifications' && notifications.filter((item) => !item.is_read).length > 0 && (
+                            <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-black text-white">
+                                {notifications.filter((item) => !item.is_read).length > 99 ? '99+' : notifications.filter((item) => !item.is_read).length}
+                            </span>
+                        )}
                         {/*{id === 'notifications' && <span className="absolute right-50 flex items-center justify-center w-5 h-5 rounded-full bg-red-600">*/}
                         {/*    {notifications.length > 0*/}
                         {/*        ? notifications.length*/}
@@ -257,37 +276,39 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         {teams.map((team) => (
                             <article key={team.id}
                                      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                                {/*<div className="h-24 w-24  shrink-0 flex items-center justify-center overflow-hidden  rounded-3xl border-4 border-white/20 bg-white/10">*/}
-                                {/*    {team?.team_picture*/}
-                                {/*        ? <img src={team?.team_picture} alt="" className="h-full w-full object-cover"/>*/}
-                                {/*        : <span className="font-display text-5xl font-bold text-white/50">{(team?.team_name || 'QN').slice(0, 2).toUpperCase()}</span>}*/}
-                                {/*</div>*/}
-                                <button type="button" onClick={() => {
-                                    handleButtonClick()
-                                    setSelectedTeam({id: team.id})
-                                }}
-                                        className="text-left">
-                                    <h2 className="font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
-                                    <p className="mt-1 text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
-                                    <p className="mt-3 text-xs font-semibold text-slate-500">
-                                        {team.member_count}/{team.capacity} membres · {team.team_score} pts
-                                    </p>
-                                </button>
+                                <div className="flex items-center gap-4">
+                                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-amber-100 bg-amber-50 text-xl font-black text-amber-800">
+                                        {team.team_picture
+                                            ? <img src={team.team_picture} alt={`Équipe ${team.team_name}`} className="h-full w-full object-cover" />
+                                            : (team.team_name || 'QN').trim().slice(0, 2).toUpperCase()}
+                                    </div>
+                                    <button type="button" onClick={() => {
+                                        handleButtonClick()
+                                        setSelectedTeam({id: team.id})
+                                    }} className="min-w-0 text-left">
+                                        <h2 className="truncate font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
+                                        <p className="mt-1 truncate text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
+                                        <p className="mt-2 text-xs font-semibold text-slate-500">
+                                            {team.member_count}/{team.capacity} membres · {team.team_score} pts
+                                        </p>
+                                    </button>
+                                </div>
                                 <div className="mt-4 flex flex-wrap gap-2">
                                     <Link to={`/teams/${team.slug || team.id}`}
-                                          className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir
-                                        équipe</Link>
-                                    <button
+                                          className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir l’équipe</Link>
+                                    {team.my_membership_status !== 'approved' && (
+                                      <button
                                         type="button"
                                         onClick={() => {
                                             handleButtonClick()
-                                            runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée.')
+                                            runAction(() => requestTeamJoin(team.id), 'Ta demande d’adhésion a été envoyée. Le responsable de l’équipe doit maintenant l’examiner.')
                                         }}
-                                        disabled={!canInteract}
-                                        className="btn-3d-green rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-40"
-                                    >
-                                        Demander à rejoindre
-                                    </button>
+                                        disabled={!canInteract || team.my_membership_status === 'pending' || Boolean(team.my_current_team_id)}
+                                        className="btn-3d-green rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:opacity-50"
+                                      >
+                                        {team.my_membership_status === 'pending' ? 'Demande en cours' : team.my_current_team_id ? 'Déjà dans une équipe' : 'Rejoindre'}
+                                      </button>
+                                    )}
                                     {selectedTeam?.id === team.id && (
                                         <button type="button" onClick={() => {
                                             handleButtonClick()
@@ -350,6 +371,15 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                         />
                         <label className="block text-xs font-bold text-slate-600">
+                            Photo de l’équipe (facultatif)
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(event) => setTeamForm({...teamForm, team_picture: event.target.files?.[0] || null})}
+                                className="mt-1 w-full text-sm"
+                            />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">
                             Capacité
                             <input
                                 type="number"
@@ -386,13 +416,12 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     }`}>Mes amis
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        handleButtonClick()
-                                        setFriendsTab('request-friend')
-                                    }}
-                                    className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
-                                        friendsTab === 'request-friend' ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
-                                    }`}>Demandes en attente
+                                    onClick={() => { handleButtonClick(); setFriendsTab('request-friend'); }}
+                                    className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${friendsTab === 'request-friend' ? 'bg-qn-sungold-dark text-white shadow-sm' : 'text-slate-600 bg-white'}`}>Demandes en attente
+                                </button>
+                                <button
+                                    onClick={() => { handleButtonClick(); setFriendsTab('received-friend'); }}
+                                    className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${friendsTab === 'received-friend' ? 'bg-qn-sungold-dark text-white shadow-sm' : 'text-slate-600 bg-white'}`}>Mes demandes reçues
                                 </button>
                             </div>
                             {friendsTab === 'my-friends' && <>
@@ -427,10 +456,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
-                                                  className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
-                                                profil </Link>
-                                            <Link to={`/u/${item?.friend?.username}`} onClick={() => handleButtonClick()}
-                                                  className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
+                                                  className="btn btn-3d-green inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Voir le profil</Link>
                                         </div>
                                     </motion.div>
                                 ))}
@@ -438,56 +464,33 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     <p className="text-sm text-slate-500">Tu n’as pas encore d’amis.</p>}
                             </>}
                             {friendsTab === 'request-friend' && <>
-                                    {friendRequests.map((item) => {
-                                        const incoming = item.requested_by !== user?.user_name;
-                                        return (
-                                                <motion.div
-                                                    initial={{opacity: 0, y: 10}}
-                                                    animate={{opacity: 1, y: 0}}
-                                                    transition={{delay: 0.4}}
-                                                    key={item.id}
-                                                    className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 mt-2 shadow-xs  hover:bg-slate-100/20">
-                                                    <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
-                                                        <div className="relative">
-                                                            <div
-                                                                className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                                                {item?.friend?.profile_picture || item?.friend?.avatar
-                                                                    ? <img src={item?.friend?.profile_picture || `/characters/avatars/${item?.friend?.avatar}.svg`} alt=""
-                                                                           className="h-full w-full object-cover"/>
-                                                                    :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
-                                                            </div>
-                                                        </div>
-                                                        <div>
-                                                            <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{item?.friend?.full_name}</p>
-                                                            <p className="text-xs text-slate-500">@{item?.friend?.username} </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex items-center gap-3">
-                                                        {incoming && (
-                                                            <div className="flex gap-2">
-                                                                <button type="button"
-                                                                        onClick={() => {
-                                                                            handleButtonClick()
-                                                                            runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')
-                                                                        }}
-                                                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Accepter
-                                                                </button>
-                                                                <button type="button"
-                                                                        onClick={() => {
-                                                                            handleButtonClick()
-                                                                            runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')
-                                                                        }}
-                                                                        className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 btn-3d-red">Refuser
-                                                                </button>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </motion.div>
-
-                                        );
-                                    })}
-                                    {!loading && friendRequests.length === 0 &&
-                                        <p className="text-sm text-slate-500">Aucune demande en attente.</p>}
+                                {friendRequests.filter((item) => item.requested_by === currentUsername).map((item) => (
+                                    <div key={item.id} className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                                        <div className="min-w-0">
+                                            <p className="font-bold text-slate-900">{item.friend?.full_name}</p>
+                                            <p className="text-xs text-slate-500">@{item.friend?.username} · En attente de réponse</p>
+                                        </div>
+                                        <button type="button" onClick={() => runAction(() => cancelFriendRequest(item.id), 'Demande d’amitié annulée.')} className="min-h-10 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">Annuler la demande</button>
+                                    </div>
+                                ))}
+                                {!loading && friendRequests.filter((item) => item.requested_by === currentUsername).length === 0 &&
+                                    <p className="text-sm text-slate-500">Tu n’as envoyé aucune demande en attente.</p>}
+                            </>}
+                            {friendsTab === 'received-friend' && <>
+                                {friendRequests.filter((item) => item.requested_by !== currentUsername).map((item) => (
+                                    <div key={item.id} className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                                        <div className="min-w-0">
+                                            <p className="font-bold text-slate-900">{item.friend?.full_name}</p>
+                                            <p className="text-xs text-slate-500">@{item.friend?.username} · Demande reçue</p>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button type="button" onClick={() => runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')} className="min-h-10 rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800">Accepter</button>
+                                            <button type="button" onClick={() => runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')} className="min-h-10 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">Refuser</button>
+                                        </div>
+                                    </div>
+                                ))}
+                                {!loading && friendRequests.filter((item) => item.requested_by !== currentUsername).length === 0 &&
+                                    <p className="text-sm text-slate-500">Tu n’as reçu aucune demande en attente.</p>}
                             </>}
                         </div>
                     </div>
@@ -577,13 +580,19 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     <button type="button" disabled={!canInteract}
                                             onClick={() => {
                                                 handleButtonClick()
-                                                runAction(() => decideTeamMembership(notification.object_id, 'approve'), 'Demande d’équipe acceptée.')
+                                                runAction(async () => {
+                                                    await decideTeamMembership(notification.object_id, 'approve');
+                                                    await markNotificationRead(notification.id);
+                                                }, 'Demande d’équipe acceptée.')
                                             }}
                                             className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-40">
                                         Accepter la demande
                                     </button>
                                     <button type="button" disabled={!canInteract}
-                                            onClick={() => runAction(() => decideTeamMembership(notification.object_id, 'reject'), 'Demande d’équipe refusée.')}
+                                            onClick={() => runAction(async () => {
+                                                await decideTeamMembership(notification.object_id, 'reject');
+                                                await markNotificationRead(notification.id);
+                                            }, 'Demande d’équipe refusée.')}
                                             className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 disabled:opacity-40">
                                         Refuser
                                     </button>

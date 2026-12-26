@@ -218,81 +218,102 @@ export default function RankingScreen() {
       )}
 
       {category !== 'teams' && !(category === 'friends' && !canInteract) && (
-        <div className="space-y-2">
-          {players.map((player, index) => {
-            const relation = relationshipByUsername.get(player.username);
-            const isSelf = player.username === username;
-            const actionLabel = relation?.state === 'accepted'
-              ? 'Déjà amis'
-              : relation?.state === 'outgoing'
-                ? 'Invitation envoyée'
-                : relation?.state === 'incoming'
-                  ? 'Accepter'
-                  : 'Ajouter';
-            const disabled = !canInteract || isSelf || relation?.state === 'accepted' || relation?.state === 'outgoing' || busyUsername === player.username;
-            const scoreLabel = isWeekly ? (player.weekly_exp || 0) : (player.total_exp || 0);
-            const avatarSrc = player.profile_picture || (player.avatar ? `/characters/avatars/${player.avatar}.svg` : null);
-            return (
-              <motion.article
+        <div className="space-y-5">
+          {players.length > 0 && (
+            <section aria-label="Podium des trois meilleurs joueurs" className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-amber-50 via-white to-white p-4 shadow-sm sm:p-7">
+              <div className="mb-5 flex items-center justify-center gap-2 text-sm font-black uppercase tracking-widest text-amber-800">
+                <Trophy size={18} /> Podium
+              </div>
+              <div className="mx-auto grid max-w-3xl grid-cols-3 items-end gap-2 sm:gap-5">
+                {[1, 0, 2].map((position) => {
+                  const player = players[position];
+                  if (!player) return <div key={position} />;
+                  const place = position + 1;
+                  const scoreLabel = isWeekly ? (player.weekly_exp || 0) : (player.total_exp || 0);
+                  const avatarSrc = player.profile_picture || (player.avatar ? `/characters/avatars/${player.avatar}.svg` : null);
+                  const styles = place === 1
+                    ? { podium: 'h-36 sm:h-44 bg-amber-300 border-amber-400', avatar: 'h-20 w-20 sm:h-24 sm:w-24 border-4 border-amber-400', medal: 'bg-amber-400 text-amber-950', crown: true }
+                    : place === 2
+                      ? { podium: 'h-28 sm:h-32 bg-slate-200 border-slate-300', avatar: 'h-16 w-16 sm:h-20 sm:w-20 border-4 border-slate-300', medal: 'bg-slate-300 text-slate-800' }
+                      : { podium: 'h-24 sm:h-28 bg-orange-200 border-orange-300', avatar: 'h-16 w-16 sm:h-20 sm:w-20 border-4 border-orange-300', medal: 'bg-orange-300 text-orange-950' };
+                  return (
+                    <div key={player.id} className={`flex min-w-0 flex-col items-center text-center ${place === 1 ? 'order-2' : place === 2 ? 'order-1' : 'order-3'}`}>
+                      <div className="relative mb-2">
+                        <div className={`overflow-hidden rounded-full bg-white shadow-md ${styles.avatar}`}>
+                          {avatarSrc
+                            ? <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+                            : <UserProfileAvatar fullName={player.full_name} CustomFontSize="text-2xl" />}
+                        </div>
+                        {styles.crown && <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-2xl" aria-label="Première place">👑</span>}
+                        <span className={`absolute -bottom-2 left-1/2 flex h-7 min-w-7 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white px-1 text-xs font-black shadow ${styles.medal}`}>{place}</span>
+                      </div>
+                      <Link to={`/u/${player.username}`} className="max-w-full truncate text-xs font-extrabold text-slate-900 hover:underline sm:text-sm">{player.full_name}</Link>
+                      <span className="mt-0.5 text-[10px] text-slate-500 sm:text-xs">Niv. {player.level}</span>
+                      <div className={`mt-3 flex w-full flex-col items-center justify-start rounded-t-2xl border-x border-t px-1 pt-3 ${styles.podium}`}>
+                        <span className="text-2xl font-black text-slate-900 sm:text-3xl">{place}</span>
+                        <span className="mt-1 text-[10px] font-bold text-slate-700 sm:text-sm">{scoreLabel} XP</span>
+                        <span className="mt-1 hidden text-[10px] font-semibold text-slate-600 sm:block">{place === 1 ? 'Champion' : place === 2 ? 'Vice-champion' : 'Troisième place'}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+          <div className="space-y-2">
+            {players.slice(3).map((player, index) => {
+              const rank = index + 4;
+              const relation = relationshipByUsername.get(player.username);
+              const isSelf = player.username === username;
+              const actionLabel = relation?.state === 'accepted'
+                ? 'Déjà amis'
+                : relation?.state === 'outgoing'
+                  ? 'Invitation envoyée'
+                  : relation?.state === 'incoming'
+                    ? 'Accepter'
+                    : 'Ajouter';
+              const disabled = !canInteract || isSelf || relation?.state === 'accepted' || relation?.state === 'outgoing' || busyUsername === player.username;
+              const scoreLabel = isWeekly ? (player.weekly_exp || 0) : (player.total_exp || 0);
+              const avatarSrc = player.profile_picture || (player.avatar ? `/characters/avatars/${player.avatar}.svg` : null);
+              return (
+                <motion.article
                   initial={{opacity: 0, y: 10}}
                   animate={{opacity: 1, y: 0}}
-                  transition={{delay: index * 0.1}}
-                  key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-100/20 p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl font-black ${index === 0 ? 'bg-qn-terracotta text-white' : index === 1 ? 'bg-qn-sungold text-white' : index === 2 ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-600'}`}>
-                  {index < 3 ? index + 1 : `#${index + 1}`}
-                </span>
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="relative z-10 h-12 w-12 shrink-0">
-                    <div className="h-full w-full overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50">
+                  transition={{delay: index * 0.04}}
+                  key={player.id}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:bg-slate-100/20 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{rank}</span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50">
                       {avatarSrc
                         ? <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
                         : <UserProfileAvatar fullName={player.full_name} CustomFontSize="text-xl" />}
                     </div>
-                    {index === 0 && (
-                      <>
-                        <span className="absolute -bottom-2.5 left-1/2 max-w-[112px] -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-qn-terracotta px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow-sm">
-                          Sarki
-                        </span>
-                        <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-qn-terracotta text-white shadow-md">
-                          <Trophy size={13} />
-                        </span>
-                      </>
-                    )}
-                    {index === 1 && (
-                      <span className="absolute -bottom-2.5 left-1/2 max-w-[112px] -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-qn-sungold px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow-sm">
-                        Grand maître
-                      </span>
-                    )}
-                    {index === 2 && (
-                      <span className="absolute -bottom-2.5 left-1/2 max-w-[112px] -translate-x-1/2 truncate whitespace-nowrap rounded-full bg-qn-oasis px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow-sm">
-                        Savant du Sahel
-                      </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-slate-900">{player.full_name}</p>
+                      <p className="truncate text-xs text-slate-500">@{player.username} · {player.country || 'Pays non renseigné'} · Niv. {player.level}</p>
+                      {player.team && <Link to={`/teams/${player.team.slug}`} className="mt-1 inline-block max-w-full truncate text-xs font-bold text-qn-oasis hover:underline">{player.team.team_name}</Link>}
+                      {!isWeekly && <p className="text-xs text-slate-500">Meilleur score : {player.best_score || 0} pts</p>}
+                    </div>
+                  </div>
+                  <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-1">
+                    <span className="mr-1 whitespace-nowrap font-bold text-slate-800">{scoreLabel} XP</span>
+                    <Link to={`/u/${player.username}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Voir le profil</Link>
+                    {!isSelf && (
+                      <button type="button" disabled={disabled} onClick={() => handleFriendAction(player)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                        {busyUsername === player.username ? <LoaderCircle size={14} className="animate-spin" /> : relation?.state === 'accepted' ? <Check size={14} /> : relation?.state === 'outgoing' ? <Clock3 size={14} /> : <UserPlus size={14} />}
+                        {actionLabel}
+                      </button>
                     )}
                   </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-900">{player.full_name}</p>
-                    <p className="truncate text-xs text-slate-500">@{player.username} · {player.country || 'Pays non renseigné'} · Niv. {player.level}</p>
-                    {!isWeekly && <p className="text-xs text-slate-500">Meilleur score : {player.best_score || 0} pts</p>}
-                  </div>
-                </div>
-                <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-1">
-                  <span className="mr-1 whitespace-nowrap font-bold text-slate-800">{scoreLabel} XP</span>
-                  <Link to={`/u/${player.username}`} className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Voir le profil</Link>
-                  {!isSelf && (
-                    <button type="button" disabled={disabled} onClick={() => handleFriendAction(player)}
-                      className={`inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 ${actionLabel === 'Ajouter' &&  'btn-3d-green'} ${actionLabel === 'Accepter' &&  'btn-3d-green'}`}>
-                      {busyUsername === player.username ? <LoaderCircle size={14} className="animate-spin" /> : relation?.state === 'accepted' ? <Check size={14} /> : relation?.state === 'outgoing' ? <Clock3 size={14} /> : <UserPlus size={14} />}
-                      {actionLabel}
-                    </button>
-                  )}
-                </div>
-              </motion.article>
-            );
-          })}
-          {!loading && players.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+                </motion.article>
+              );
+            })}
+            {!loading && players.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+          </div>
         </div>
       )}
-
       {category === 'teams' && (
         <div className="space-y-3">
           {teams.map((team, index) => {
@@ -304,14 +325,19 @@ export default function RankingScreen() {
             return (
               <article key={team.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{index + 1}</span>
-                <div className="min-w-0">
-                  <p className="truncate font-bold text-slate-900">{team.team_name}</p>
-                  <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
-                  <p className="text-xs text-slate-500">{team.leader_country || 'Pays du responsable non renseigné'}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50 text-sm font-black text-amber-800">
+                    {team.team_picture ? <img src={team.team_picture} alt="" className="h-full w-full object-cover" /> : (team.team_name || 'QN').trim().slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-slate-900">{team.team_name}</p>
+                    <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
+                    <p className="text-xs text-slate-500">{team.leader_country || 'Pays du responsable non renseigné'}</p>
+                  </div>
                 </div>
                 <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1">
                   <Link to={`/teams/${team.slug || team.id}`} className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voir l’équipe</Link>
-                  <button type="button" disabled={joinDisabled}
+                  {team.my_membership_status !== 'approved' && <button type="button" disabled={joinDisabled}
                     onClick={async () => {
                       setBusyTeamId(team.id);
                       setError('');
@@ -327,8 +353,8 @@ export default function RankingScreen() {
                       }
                     }}
                     className=" rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
-                    {busyTeamId === team.id ? 'Envoi…' : isMember ? 'Membre' : isPending ? 'Demande envoyée' : isInAnotherTeam ? 'Déjà dans une équipe' : isFull ? 'Équipe complète' : 'Rejoindre'}
-                  </button>
+                    {busyTeamId === team.id ? 'Envoi…' : isPending ? 'Demande en cours' : isInAnotherTeam ? 'Déjà dans une équipe' : isFull ? 'Équipe complète' : 'Rejoindre'}
+                  </button>}
                 </div>
               </article>
             );

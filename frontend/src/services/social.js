@@ -6,13 +6,35 @@ export async function listTeams(scope = 'world') {
 }
 
 export async function createTeam(payload) {
-    const {data} = await api.post('teams/', payload);
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') formData.append(key, value);
+    });
+    const {data} = await api.post('teams/', formData, {
+        headers: {'Content-Type': 'multipart/form-data'},
+    });
     return data;
 }
 
 export async function getTeam(teamId) {
     const {data} = await api.get(`teams/${teamId}/`);
     return data;
+}
+
+export async function updateTeam(teamSlug, payload) {
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') formData.append(key, value);
+    });
+    const {data} = await api.patch(`teams/${teamSlug}/`, formData, {
+        headers: {'Content-Type': 'multipart/form-data'},
+    });
+    return data;
+}
+
+export async function listTeamJoinRequests(teamSlug) {
+    const {data} = await api.get(`teams/${teamSlug}/requests/`);
+    return data.results || data;
 }
 
 export async function requestTeamJoin(teamId) {
@@ -53,6 +75,11 @@ export async function listFriends() {
 
 export async function requestFriend(username) {
     const {data} = await api.post('friends/requests/create/', {username});
+    return data;
+}
+
+export async function cancelFriendRequest(friendshipId) {
+    const {data} = await api.delete(`friends/requests/${friendshipId}/cancel/`);
     return data;
 }
 
