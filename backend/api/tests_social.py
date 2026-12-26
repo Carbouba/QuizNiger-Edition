@@ -106,8 +106,8 @@ class SocialApiTests(APITestCase):
 
     def test_uploading_profile_picture_saves_file_to_storage(self):
         user, profile = self.create_player("profile-picture-upload")
-        profile.avatar = "hadiza"
-        profile.save(update_fields=("avatar",))
+        profile.profile_picture = "profile-pictures/previous-photo.jpg"
+        profile.save(update_fields=("profile_picture",))
         self.client.force_authenticate(user=user)
 
         image_buffer = BytesIO()
