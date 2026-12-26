@@ -6,6 +6,7 @@ import {getAccessToken} from '../../services/auth.js';
 import {
     createReview,
     createTeam,
+    cancelFriendRequest,
     decideFriendRequest,
     decideTeamMembership,
     getTeam,
@@ -65,6 +66,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     const [friendUsername, setFriendUsername] = useState('');
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
     const [friendsTab, setFriendsTab] = useState('my-friends');
+    const currentUsername = user?.username || user?.user_name || '';
 
     const reload = useCallback(() => {
         setLoading(true);
@@ -405,13 +407,12 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     }`}>Mes amis
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        handleButtonClick()
-                                        setFriendsTab('request-friend')
-                                    }}
-                                    className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
-                                        friendsTab === 'request-friend' ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
-                                    }`}>Demandes en attente
+                                    onClick={() => { handleButtonClick(); setFriendsTab('request-friend'); }}
+                                    className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${friendsTab === 'request-friend' ? 'bg-qn-sungold-dark text-white shadow-sm' : 'text-slate-600 bg-white'}`}>Demandes en attente
+                                </button>
+                                <button
+                                    onClick={() => { handleButtonClick(); setFriendsTab('received-friend'); }}
+                                    className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${friendsTab === 'received-friend' ? 'bg-qn-sungold-dark text-white shadow-sm' : 'text-slate-600 bg-white'}`}>Mes demandes reçues
                                 </button>
                             </div>
                             {friendsTab === 'my-friends' && <>
@@ -457,56 +458,33 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     <p className="text-sm text-slate-500">Tu n’as pas encore d’amis.</p>}
                             </>}
                             {friendsTab === 'request-friend' && <>
-                                    {friendRequests.map((item) => {
-                                        const incoming = item.requested_by !== user?.user_name;
-                                        return (
-                                                <motion.div
-                                                    initial={{opacity: 0, y: 10}}
-                                                    animate={{opacity: 1, y: 0}}
-                                                    transition={{delay: 0.4}}
-                                                    key={item.id}
-                                                    className="flex flex-wrap sm:flex-nowrap items-center justify-between  gap-3 rounded-2xl border border-slate-200 bg-white p-4 mt-2 shadow-xs  hover:bg-slate-100/20">
-                                                    <div className="min-w-0 flex flex-1 gap-2 items-center ml-2">
-                                                        <div className="relative">
-                                                            <div
-                                                                className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                                                {item?.friend?.profile_picture || item?.friend?.avatar
-                                                                    ? <img src={item?.friend?.profile_picture || `/characters/avatars/${item?.friend?.avatar}.svg`} alt=""
-                                                                           className="h-full w-full object-cover"/>
-                                                                    :  <UserProfileAvatar fullName={item?.friend?.full_name} CustomFontSize={'text-2xl'}/>}
-                                                            </div>
-                                                        </div>
-                                                        <div>
-                                                            <p className="max-w-[140px] sm:max-w-xs truncate font-bold text-slate-900">{item?.friend?.full_name}</p>
-                                                            <p className="text-xs text-slate-500">@{item?.friend?.username} </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex items-center gap-3">
-                                                        {incoming && (
-                                                            <div className="flex gap-2">
-                                                                <button type="button"
-                                                                        onClick={() => {
-                                                                            handleButtonClick()
-                                                                            runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')
-                                                                        }}
-                                                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Accepter
-                                                                </button>
-                                                                <button type="button"
-                                                                        onClick={() => {
-                                                                            handleButtonClick()
-                                                                            runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')
-                                                                        }}
-                                                                        className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 btn-3d-red">Refuser
-                                                                </button>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </motion.div>
-
-                                        );
-                                    })}
-                                    {!loading && friendRequests.length === 0 &&
-                                        <p className="text-sm text-slate-500">Aucune demande en attente.</p>}
+                                {friendRequests.filter((item) => item.requested_by === currentUsername).map((item) => (
+                                    <div key={item.id} className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                                        <div className="min-w-0">
+                                            <p className="font-bold text-slate-900">{item.friend?.full_name}</p>
+                                            <p className="text-xs text-slate-500">@{item.friend?.username} · En attente de réponse</p>
+                                        </div>
+                                        <button type="button" onClick={() => runAction(() => cancelFriendRequest(item.id), 'Demande d’amitié annulée.')} className="min-h-10 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">Annuler la demande</button>
+                                    </div>
+                                ))}
+                                {!loading && friendRequests.filter((item) => item.requested_by === currentUsername).length === 0 &&
+                                    <p className="text-sm text-slate-500">Tu n’as envoyé aucune demande en attente.</p>}
+                            </>}
+                            {friendsTab === 'received-friend' && <>
+                                {friendRequests.filter((item) => item.requested_by !== currentUsername).map((item) => (
+                                    <div key={item.id} className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                                        <div className="min-w-0">
+                                            <p className="font-bold text-slate-900">{item.friend?.full_name}</p>
+                                            <p className="text-xs text-slate-500">@{item.friend?.username} · Demande reçue</p>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button type="button" onClick={() => runAction(() => decideFriendRequest(item.id, 'accept'), 'Demande acceptée.')} className="min-h-10 rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800">Accepter</button>
+                                            <button type="button" onClick={() => runAction(() => decideFriendRequest(item.id, 'reject'), 'Demande refusée.')} className="min-h-10 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800">Refuser</button>
+                                        </div>
+                                    </div>
+                                ))}
+                                {!loading && friendRequests.filter((item) => item.requested_by !== currentUsername).length === 0 &&
+                                    <p className="text-sm text-slate-500">Tu n’as reçu aucune demande en attente.</p>}
                             </>}
                         </div>
                     </div>
