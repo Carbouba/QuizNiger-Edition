@@ -177,14 +177,29 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "team_picture": picture,
         }
 
-    def validate(self, attrs):
-        # Le joueur peut passer librement de la photo à l'avatar, et inversement.
-        # On efface l'ancien choix dans la même mise à jour pour respecter la contrainte SQL.
-        if attrs.get("avatar"):
-            attrs["profile_picture"] = None
-        elif attrs.get("profile_picture"):
-            attrs["avatar"] = ""
-        return attrs
+    def update(self, instance, validated_data):
+        # Les deux colonnes sont écrites ensemble pour que la contrainte SQL
+        # ne voie jamais un état intermédiaire où photo et avatar sont actifs.
+        avatar = validated_data.pop("avatar", serializers.empty)
+        picture = validated_data.pop("profile_picture", serializers.empty)
+
+        if avatar is not serializers.empty and avatar:
+            instance.avatar = avatar
+            instance.profile_picture = None
+            instance.save(update_fields=("avatar", "profile_picture"))
+        elif picture is not serializers.empty and picture:
+            instance.avatar = ""
+            instance.profile_picture = picture
+            instance.save(update_fields=("avatar", "profile_picture"))
+        else:
+            if avatar is not serializers.empty:
+                instance.avatar = avatar
+            if picture is not serializers.empty:
+                instance.profile_picture = picture
+            if avatar is not serializers.empty or picture is not serializers.empty:
+                instance.save(update_fields=("avatar", "profile_picture"))
+
+        return super().update(instance, validated_data)
 
     # def validate_country(self, value):
     #     country = value.strip().upper()
