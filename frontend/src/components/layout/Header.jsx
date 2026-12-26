@@ -79,30 +79,23 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                 <nav className="hidden md:flex items-center gap-1.5 lg:gap-2">
                     {isLanding ? (
                         <>
-                            <a
-                                href="#categories"
-                                onClick={handleNavClick}
-                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
-                            >
-                                <Layers size={14} className="text-qn-terracotta" />
-                                <span>Catégories</span>
-                            </a>
-                            <a
-                                href="#comment-jouer"
-                                onClick={handleNavClick}
-                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
-                            >
-                                <HelpCircle size={14} className="text-qn-oasis" />
-                                <span>Comment jouer</span>
-                            </a>
-                            <a
-                                href="#communaute"
-                                onClick={handleNavClick}
-                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
-                            >
-                                <Users size={14} className="text-qn-sungold" />
-                                <span>Communauté</span>
-                            </a>
+                            {/*<a*/}
+                            {/*    href="#categories"*/}
+                            {/*    onClick={handleNavClick}*/}
+                            {/*    className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"*/}
+                            {/*>*/}
+                            {/*    <Layers size={14} className="text-qn-terracotta" />*/}
+                            {/*    <span>Catégories</span>*/}
+                            {/*</a>*/}
+                            {/*<a*/}
+                            {/*    href="#comment-jouer"*/}
+                            {/*    onClick={handleNavClick}*/}
+                            {/*    className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"*/}
+                            {/*>*/}
+                            {/*    <HelpCircle size={14} className="text-qn-oasis" />*/}
+                            {/*    <span>Comment jouer</span>*/}
+                            {/*</a>*/}
+
                             <Link
                                 to="/blog"
                                 onClick={handleNavClick}
@@ -111,6 +104,7 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 <BookOpen size={14} className="text-slate-500" />
                                 <span>Blog</span>
                             </Link>
+
                             <Link
                                 to="/guide"
                                 onClick={handleNavClick}
@@ -119,6 +113,14 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                                 <HelpCircle size={14} className="text-qn-oasis" />
                                 <span>Guide du joueur</span>
                             </Link>
+                              <a
+                                href="#communaute"
+                                onClick={handleNavClick}
+                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
+                            >
+                                <Users size={14} className="text-qn-sungold" />
+                                <span>Communauté</span>
+                            </a>
                         </>
                     ) : (
                         <>
@@ -189,7 +191,9 @@ export default function Header({  isMuted, toggleSound, onButtonClick, onLogout,
                     {!isLanding && <Link
                         to="/communaute"
                         onClick={handleNavClick}
-                        className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5
+                        ${location.pathname.startsWith('/communaute') ? 'text-qn-sungold bg-orange-50 ' : ' text-slate-600 hover:text-slate-900 hover:bg-slate-100'}
+                        `}
                     >
                         <Users size={14} className="text-qn-sungold" />
                         <span>Communauté</span>

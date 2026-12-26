@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Globe2, MapPin, Trophy, Users, UserPlus, Check, Clock3, LoaderCircle } from 'lucide-react';
 import { useQuizGame } from '../hooks/useQuizGame.jsx';
 import { getAccessToken } from '../../services/auth.js';
+import {motion} from "motion/react";
 import {
   decideFriendRequest,
   listFriends,
@@ -31,11 +32,11 @@ function errorMessage(error) {
 }
 
 export default function RankingScreen() {
-  const { user } = useQuizGame();
+  const { user, isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
   const authenticated = Boolean(getAccessToken());
   const canInteract = authenticated && Boolean(user?.email_verified);
   const username = user?.username || user?.user_name || '';
-  const [category, setCategory] = useState('players');
+  const [category, setCategory] = useState('weekly');
   const [scope, setScope] = useState('world');
   const [teamScope, setTeamScope] = useState('world');
   const [busyTeamId, setBusyTeamId] = useState(null);
@@ -50,6 +51,17 @@ export default function RankingScreen() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const refresh = useCallback(() => setReloadKey((value) => value + 1), []);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setError('')
+      setNotice('')
+    }, 3000)
+  }, [notice, error]);
+
+   const handleButtonClick = () => {
+        if (playButtonClick()) playButtonClick();
+    };
 
   useEffect(() => {
     let active = true;
@@ -161,7 +173,10 @@ export default function RankingScreen() {
 
       <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
         {CATEGORIES.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" onClick={() => setCategory(id)}
+          <button key={id} type="button" onClick={() => {
+            handleButtonClick()
+            setCategory(id)
+          }}
             className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold ${category === id ? 'bg-qn-oasis text-white' : 'bg-white text-slate-600 shadow-sm'}`}>
             <Icon size={17} />{label}
           </button>
@@ -171,11 +186,11 @@ export default function RankingScreen() {
       {category === 'players' && (
         <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
           <button type="button" onClick={() => setScope('world')}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${scope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${scope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <Globe2 size={16} /> Mondial
           </button>
           {user?.country && canInteract && <button type="button" onClick={() => setScope('country')}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${scope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${scope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <MapPin size={16} /> Pays
           </button>}
         </div>
@@ -184,11 +199,11 @@ export default function RankingScreen() {
       {category === 'teams' && (
         <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
           <button type="button" onClick={() => setTeamScope('world')}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${teamScope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${teamScope === 'world' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <Globe2 size={16} /> Mondial
           </button>
           {user?.country && canInteract && <button type="button" onClick={() => setTeamScope('country')}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${teamScope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
+            className={`btn-3d flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${teamScope === 'country' ? 'bg-qn-sungold-dark text-white' : 'bg-white text-slate-600'}`}>
             <MapPin size={16} /> Pays
           </button>}
         </div>
@@ -218,7 +233,11 @@ export default function RankingScreen() {
             const scoreLabel = isWeekly ? (player.weekly_exp || 0) : (player.total_exp || 0);
             const avatarSrc = player.profile_picture || (player.avatar ? `/characters/avatars/${player.avatar}.svg` : null);
             return (
-              <article key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+              <motion.article
+                  initial={{opacity: 0, y: 10}}
+                  animate={{opacity: 1, y: 0}}
+                  transition={{delay: index * 0.1}}
+                  key={player.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-100/20 p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <span className={`flex h-10 w-10 items-center justify-center rounded-xl font-black ${index === 0 ? 'bg-qn-terracotta text-white' : index === 1 ? 'bg-qn-sungold text-white' : index === 2 ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-600'}`}>
                   {index < 3 ? index + 1 : `#${index + 1}`}
                 </span>
@@ -258,16 +277,16 @@ export default function RankingScreen() {
                 </div>
                 <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-1">
                   <span className="mr-1 whitespace-nowrap font-bold text-slate-800">{scoreLabel} XP</span>
-                  <Link to={`/u/${player.username}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Voir le profil</Link>
+                  <Link to={`/u/${player.username}`} className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Voir le profil</Link>
                   {!isSelf && (
                     <button type="button" disabled={disabled} onClick={() => handleFriendAction(player)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                      className={`inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 ${actionLabel === 'Ajouter' &&  'btn-3d-green'} ${actionLabel === 'Accepter' &&  'btn-3d-green'}`}>
                       {busyUsername === player.username ? <LoaderCircle size={14} className="animate-spin" /> : relation?.state === 'accepted' ? <Check size={14} /> : relation?.state === 'outgoing' ? <Clock3 size={14} /> : <UserPlus size={14} />}
                       {actionLabel}
                     </button>
                   )}
                 </div>
-              </article>
+              </motion.article>
             );
           })}
           {!loading && players.length === 0 && <p className="rounded-2xl bg-white p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
@@ -291,7 +310,7 @@ export default function RankingScreen() {
                   <p className="text-xs text-slate-500">{team.leader_country || 'Pays du responsable non renseigné'}</p>
                 </div>
                 <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1">
-                  <Link to={`/teams/${team.slug || team.id}`} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voir l’équipe</Link>
+                  <Link to={`/teams/${team.slug || team.id}`} className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voir l’équipe</Link>
                   <button type="button" disabled={joinDisabled}
                     onClick={async () => {
                       setBusyTeamId(team.id);
@@ -307,7 +326,7 @@ export default function RankingScreen() {
                         setBusyTeamId(null);
                       }
                     }}
-                    className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                    className=" rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
                     {busyTeamId === team.id ? 'Envoi…' : isMember ? 'Membre' : isPending ? 'Demande envoyée' : isInAnotherTeam ? 'Déjà dans une équipe' : isFull ? 'Équipe complète' : 'Rejoindre'}
                   </button>
                 </div>

@@ -24,7 +24,6 @@ import {motion} from "motion/react";
 import UserProfileAvatar from "../ui/UserProfileAvatar.jsx";
 
 const TABS = [
-    {id: 'leaderboard', label: 'Classement', icon: Trophy},
     {id: 'teams', label: 'Équipes', icon: Users},
     {id: 'friends', label: 'Amis', icon: Users},
     {id: 'notifications', label: 'Notifications', icon: Bell},
@@ -46,7 +45,7 @@ function formatDate(value) {
     return new Intl.DateTimeFormat('fr-FR', {dateStyle: 'medium'}).format(new Date(value));
 }
 
-export default function CommunityScreen({initialTab = 'leaderboard'}) {
+export default function CommunityScreen({initialTab = 'teams'}) {
     const { user, isMuted, toggleSound, playButtonClick, playIntro } = useQuizGame();
     const isAuthenticated = Boolean(getAccessToken());
     const canInteract = isAuthenticated && Boolean(user?.email_verified);
@@ -65,14 +64,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
     const [teamForm, setTeamForm] = useState({team_name: '', slogan: '', capacity: '10'});
     const [friendUsername, setFriendUsername] = useState('');
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
-    const [scope, setScope] = useState('world');
     const [friendsTab, setFriendsTab] = useState('my-friends');
-
-    const SCOPEFILTER = [
-        {id: 'world', label: 'Mondiale', icon: Globe2Icon},
-        {id: 'country', label: `${user?.country}`, icon: LucideMapPin},
-    ]
-
 
     const reload = useCallback(() => {
         setLoading(true);
@@ -124,7 +116,7 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
         return () => {
             active = false;
         };
-    }, [activeTab, canInteract, refreshKey, scope]);
+    }, [activeTab, canInteract, refreshKey]);
 
     const selectedTeamId = selectedTeam?.id;
     useEffect(() => {
@@ -252,110 +244,9 @@ export default function CommunityScreen({initialTab = 'leaderboard'}) {
                 ))}
 
             </div>
-            {activeTab === 'leaderboard' && (
-                <div className=" mb-6 flex gap-2 overflow-x-auto pb-2">
-                    {SCOPEFILTER.map(({id, label, icon: Icon}) => (
-                        <button
-                            key={id}
-                            type="button"
-                            onClick={() => {
-                                setError('');
-                                setLoading(true);
-                                handleButtonClick()
-                                setScope(id);
-                            }}
-                            className={`btn-3d   flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${
-                                scope === id ? 'bg-qn-sungold-dark text-white shadow-sm selected' : ' text-slate-600 bg-white'
-                            }`}
-                        >
-                            <Icon size={16}/> {user?.country ? label : id === 'world' && label}
-                        </button>
-                    ))}
 
-                </div>
-
-            )}
 
             {loading && <p className="mb-4 text-sm text-slate-500">Chargement…</p>}
-
-            {activeTab === 'leaderboard' && (
-                <motion.div
-                    initial={{opacity: 0, y: 10}}
-                    animate={{opacity: 1, y: 0}}
-                    className="overflow-hidden   space-y-2">
-                    {leaderboard.map((player, index) => (
-                        <motion.div
-                            initial={{opacity: 0, y: 10}}
-                            animate={{opacity: 1, y: 0}}
-                            transition={{delay: index * 0.1}}
-                            key={player.id}
-                            className="grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs hover:bg-slate-100/20">
-                            {index + 1 === 1 ? <>
-                                <span
-                                    className="p-3 rounded-xl bg-qn-terracotta text-white flex items-center justify-center">
-                                <Trophy size={22}/>
-                            </span>
-                            </> : <span
-                                className={`font-display  font-black p-3 rounded-xl  ${index + 1 === 2 && "bg-qn-sungold text-white"} ${index + 1 === 3 && "bg-qn-oasis text-white"}  text-slate-500`}>#{index + 1}</span>}
-
-                            <div className="min-w-0 flex gap-2 items-center">
-                                <div className="relative shrink-0">
-                                    <div
-                                        className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-amber-100 bg-amber-50">
-                                        {player?.profile_picture || player?.avatar
-                                            ? <img src={player?.profile_picture || `/characters/avatars/${player?.avatar}.svg`} alt=""
-                                                   className="h-full w-full object-cover"/>
-                                            :  <UserProfileAvatar fullName={player?.full_name} CustomFontSize={'text-2xl'}/>}
-                                    </div>
-                                    {index + 1 === 1 &&
-                                        <>
-                                             <span
-                                                 className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-terracotta text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
-                                            Sarki
-                                        </span>
-                                            <span
-                                                className="p-1 w-5.5 h-5.5 absolute -top-2 -right-1.5 shadow-md rounded-full bg-qn-terracotta text-white flex items-center justify-center">
-                                                 <ChessQueen className="w-5 h-5"/>
-                                             </span>
-                                        </>
-                                    }
-                                    {index + 1 === 2 && <span
-                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-sungold text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
-                                            Grand maître
-                                        </span>}
-                                    {index + 1 === 3 && <span
-                                        className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-qn-oasis text-white text-[7px] font-black uppercase tracking-wider shadow-xs whitespace-nowrap">
-                                            Savant du sahel
-                                        </span>}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="max-w-full truncate font-bold text-slate-900">{player.full_name}</p>
-                                    <p className="text-xs text-slate-500">@{player.username}  <span className="text-xs text-slate-500">· {player?.country} · </span>
-                                        <span className="text-black text-[12px]">Niv.{player.level}</span>
-                                        <span className="text-black  text-[12px]"> · Score  {player.best_score} Pts</span>
-                                    </p>
-                                    {/*<span className="font-display font-bold text-slate-800  md:hidden ml-1 text-sm">{player?.total_exp}*/}
-                                    {/*    <span className="font-normal text-slate-500">XP</span></span>*/}
-                                </div>
-                            </div>
-                            <div className="col-span-2 sm:col-span-1 flex min-w-0 items-center justify-end gap-3">
-                                <span
-                                    className="whitespace-nowrap font-display font-bold text-sm sm:text-base text-slate-800">{player?.total_exp}
-                                    <span className="font-normal text-slate-500"> XP</span></span>
-                                <Link to={`/u/${player.username}`}
-                                      className="btn btn-3d-green rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hidden md:flex">Voir
-                                    profil </Link>
-                                <Link to={`/u/${player.username}`}
-                                      className="btn btn-3d-green rounded-lg border border-slate-200 px-2 py-2 text-[8px] font-bold flex md:hidden"><UserRound/></Link>
-                            </div>
-
-                        </motion.div>
-                    ))}
-                    {!loading && leaderboard.length === 0 &&
-                        <p className="p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
-                    {loading && <p className="p-6 text-sm text-slate-500">Chargement des joueurs...</p>}
-                </motion.div>
-            )}
 
             {activeTab === 'teams' && (
                 <motion.div
