@@ -631,6 +631,14 @@ class FriendshipRequestCreateView(APIView):
                     )
                 friendship.status = Friendship.Status.ACCEPTED
                 friendship.save(update_fields=("status", "updated_at"))
+                friendship_content_type = ContentType.objects.get_for_model(friendship)
+                Notification.objects.filter(
+                    recipient=request.user,
+                    content_type=friendship_content_type,
+                    object_id=friendship.pk,
+                    notification_type=Notification.Type.FRIEND_REQUEST,
+                    is_read=False,
+                ).update(is_read=True)
                 create_notification(
                     sender=request.user,
                     recipient=target_user,
@@ -728,6 +736,14 @@ class FriendshipDecisionView(APIView):
                 else Friendship.Status.REJECTED
             )
             friendship.save(update_fields=("status", "updated_at"))
+            friendship_content_type = ContentType.objects.get_for_model(friendship)
+            Notification.objects.filter(
+                recipient=request.user,
+                content_type=friendship_content_type,
+                object_id=friendship.pk,
+                notification_type=Notification.Type.FRIEND_REQUEST,
+                is_read=False,
+            ).update(is_read=True)
             requester = friendship.requested_by.user
             create_notification(
                 sender=request.user,

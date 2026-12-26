@@ -177,17 +177,40 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             "team_picture": picture,
         }
 
-    def validate(self, attrs):
-        avatar = attrs.get("avatar", self.instance.avatar if self.instance else "")
-        picture = attrs.get(
-            "profile_picture",
-            self.instance.profile_picture if self.instance else None,
-        )
-        if avatar and picture:
-            raise serializers.ValidationError(
-                "Choisis un avatar ou une photo de profil, pas les deux."
+    def update(self, instance, validated_data):
+        # La contrainte CHECK est évaluée sur la ligne complète. Utiliser
+        # une seule UPDATE SQL évite tout état intermédiaire invalide.
+        avatar = validated_data.pop("avatar", serializers.empty)
+        picture = validated_data.pop("profile_picture", serializers.empty)
+
+        if avatar is not serializers.empty and avatar:
+            Profile.objects.filter(pk=instance.pk).update(
+                avatar=avatar,
+                profile_picture=None,
             )
-        return attrs
+            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+        elif picture is not serializers.empty and picture:
+            Profile.objects.filter(pk=instance.pk).update(
+                avatar="",
+                profile_picture=picture,
+            )
+            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+        elif avatar is not serializers.empty or picture is not serializers.empty:
+            updates = {}
+            if avatar is not serializers.empty:
+                updates["avatar"] = avatar
+            if picture is not serializers.empty:
+                updates["profile_picture"] = picture
+            Profile.objects.filter(pk=instance.pk).update(**updates)
+            instance.refresh_from_db(fields=tuple(updates))
+
+        # Sauvegarder les autres champs uniquement, sans réécrire avatar/photo.
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        if validated_data:
+            instance.save(update_fields=tuple(validated_data.keys()))
+
+        return instance
 
     # def validate_country(self, value):
     #     country = value.strip().upper()

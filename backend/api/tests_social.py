@@ -84,6 +84,23 @@ class SocialApiTests(APITestCase):
         self.assertEqual(profile.level, 1)
         self.assertEqual(profile.current_exp, 0)
 
+    def test_selecting_avatar_clears_existing_profile_picture(self):
+        user, profile = self.create_player("avatar-switch")
+        profile.profile_picture = "profile-pictures/previous-photo.jpg"
+        profile.save(update_fields=("profile_picture",))
+        self.client.force_authenticate(user=user)
+
+        response = self.client.patch(
+            reverse("my-profile"),
+            {"avatar": "hadiza"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        profile.refresh_from_db()
+        self.assertEqual(profile.avatar, "hadiza")
+        self.assertFalse(profile.profile_picture)
+
     def test_world_leaderboard_orders_by_cumulative_xp(self):
         first_user, first_profile = self.create_player("score-first")
         second_user, second_profile = self.create_player("score-second")
@@ -294,7 +311,11 @@ class SocialApiTests(APITestCase):
         friendship = Friendship.objects.get()
         self.assertEqual(sent.status_code, status.HTTP_201_CREATED)
         self.assertEqual(friendship.status, Friendship.Status.PENDING)
-        self.assertTrue(Notification.objects.filter(recipient=recipient).exists())
+        incoming_notification = Notification.objects.get(
+            recipient=recipient,
+            notification_type=Notification.Type.FRIEND_REQUEST,
+        )
+        self.assertFalse(incoming_notification.is_read)
 
         self.client.force_authenticate(user=recipient)
         accepted = self.client.post(
@@ -304,7 +325,9 @@ class SocialApiTests(APITestCase):
         )
         self.assertEqual(accepted.status_code, status.HTTP_200_OK)
         friendship.refresh_from_db()
+        incoming_notification.refresh_from_db()
         self.assertEqual(friendship.status, Friendship.Status.ACCEPTED)
+        self.assertTrue(incoming_notification.is_read)
         self.assertTrue(Notification.objects.filter(recipient=sender).exists())
         self.assertEqual(
             self.client.get(reverse("friend-list")).status_code,
