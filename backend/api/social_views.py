@@ -328,10 +328,21 @@ class TeamJoinRequestsView(generics.ListAPIView):
         ).exists()
         if not is_admin:
             raise PermissionDenied("Seul le chef de l'équipe peut consulter les demandes.")
-        return TeamMembership.objects.filter(
+        requests = TeamMembership.objects.filter(
             team=team,
             status=TeamMembership.Status.PENDING,
         ).select_related("profile__user").order_by("created_at")
+        request_ids = list(requests.values_list("id", flat=True))
+        if request_ids:
+            request_content_type = ContentType.objects.get_for_model(TeamMembership)
+            Notification.objects.filter(
+                recipient=self.request.user,
+                content_type=request_content_type,
+                object_id__in=request_ids,
+                notification_type=Notification.Type.TEAM_JOIN_REQUEST,
+                is_read=False,
+            ).update(is_read=True)
+        return requests
 
 
 class TeamMessagePagination(PageNumberPagination):
