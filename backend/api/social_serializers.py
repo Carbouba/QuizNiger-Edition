@@ -204,7 +204,14 @@ class OwnProfileSerializer(serializers.ModelSerializer):
             Profile.objects.filter(pk=instance.pk).update(**updates)
             instance.refresh_from_db(fields=tuple(updates))
 
-        return super().update(instance, validated_data)
+        # Enregistrer séparément les autres champs sans réécrire la photo
+        # et l'avatar déjà mis à jour atomiquement plus haut.
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        if validated_data:
+            instance.save(update_fields=tuple(validated_data.keys()))
+
+        return instance
 
     # def validate_country(self, value):
     #     country = value.strip().upper()
