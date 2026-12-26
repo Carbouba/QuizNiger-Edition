@@ -178,15 +178,12 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         }
 
     def validate(self, attrs):
-        avatar = attrs.get("avatar", self.instance.avatar if self.instance else "")
-        picture = attrs.get(
-            "profile_picture",
-            self.instance.profile_picture if self.instance else None,
-        )
-        if avatar and picture:
-            raise serializers.ValidationError(
-                "Choisis un avatar ou une photo de profil, pas les deux."
-            )
+        # Le joueur peut passer librement de la photo à l'avatar, et inversement.
+        # On efface l'ancien choix dans la même mise à jour pour respecter la contrainte SQL.
+        if attrs.get("avatar"):
+            attrs["profile_picture"] = None
+        elif attrs.get("profile_picture"):
+            attrs["avatar"] = ""
         return attrs
 
     # def validate_country(self, value):
