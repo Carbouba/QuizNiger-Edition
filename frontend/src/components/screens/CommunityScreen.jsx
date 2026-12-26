@@ -62,7 +62,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     const [notifications, setNotifications] = useState([]);
     const [reviews, setReviews] = useState([]);
     const [selectedTeam, setSelectedTeam] = useState(null);
-    const [teamForm, setTeamForm] = useState({team_name: '', slogan: '', capacity: '10'});
+    const [teamForm, setTeamForm] = useState({team_name: '', slogan: '', capacity: '10', team_picture: null});
     const [friendUsername, setFriendUsername] = useState('');
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
     const [friendsTab, setFriendsTab] = useState('my-friends');
@@ -167,7 +167,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
         runAction(
             async () => {
                 await createTeam({...teamForm, capacity: Number(teamForm.capacity)});
-                setTeamForm({team_name: '', slogan: '', capacity: '10'});
+                setTeamForm({team_name: '', slogan: '', capacity: '10', team_picture: null});
             },
             'Ton équipe a été créée.',
         );
@@ -370,6 +370,15 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                             onChange={(event) => setTeamForm({...teamForm, slogan: event.target.value})}
                             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
                         />
+                        <label className="block text-xs font-bold text-slate-600">
+                            Photo de l’équipe (facultatif)
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(event) => setTeamForm({...teamForm, team_picture: event.target.files?.[0] || null})}
+                                className="mt-1 w-full text-sm"
+                            />
+                        </label>
                         <label className="block text-xs font-bold text-slate-600">
                             Capacité
                             <input
