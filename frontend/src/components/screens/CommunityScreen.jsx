@@ -542,17 +542,18 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                             </div>
                             <div className="flex shrink-0 items-center gap-3">
                                 <button type="button"
+                                        disabled={!canInteract}
                                         onClick={() => {
                                             handleButtonClick()
                                             handleFriendRequest(player?.username)
                                         }}
-                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Ajouter
+                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green disabled:cursor-not-allowed disabled:opacity-50">Ajouter
                                 </button>
                             </div>
 
                         </motion.div>
                     ))}
-                    {!loading && friendSuggestions.length === 0 &&
+                    {canInteract && !loading && friendSuggestions.length === 0 &&
                         <p className="p-6 text-sm text-slate-500">Aucun nouveau joueur à suggérer pour le moment.</p>}
                     {!canInteract && (
                         <p className="p-4 text-sm text-slate-500">
