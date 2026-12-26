@@ -178,33 +178,36 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         }
 
     def update(self, instance, validated_data):
-        # La contrainte CHECK est évaluée sur la ligne complète. Utiliser
-        # une seule UPDATE SQL évite tout état intermédiaire invalide.
+        # Enregistrer avatar et photo ensemble : la contrainte CHECK est
+        # vérifiée sur la ligne finale, sans état intermédiaire invalide.
+        # Contrairement à QuerySet.update(), Model.save() déclenche
+        # FileField.pre_save() et transmet réellement le fichier au storage.
         avatar = validated_data.pop("avatar", serializers.empty)
         picture = validated_data.pop("profile_picture", serializers.empty)
 
+        profile_fields = ()
         if avatar is not serializers.empty and avatar:
-            Profile.objects.filter(pk=instance.pk).update(
-                avatar=avatar,
-                profile_picture=None,
-            )
-            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+            instance.avatar = avatar
+            instance.profile_picture = None
+            profile_fields = ("avatar", "profile_picture")
         elif picture is not serializers.empty and picture:
-            Profile.objects.filter(pk=instance.pk).update(
-                avatar="",
-                profile_picture=picture,
-            )
-            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+            instance.avatar = ""
+            instance.profile_picture = picture
+            profile_fields = ("avatar", "profile_picture")
         elif avatar is not serializers.empty or picture is not serializers.empty:
-            updates = {}
+            updates = []
             if avatar is not serializers.empty:
-                updates["avatar"] = avatar
+                instance.avatar = avatar
+                updates.append("avatar")
             if picture is not serializers.empty:
-                updates["profile_picture"] = picture
-            Profile.objects.filter(pk=instance.pk).update(**updates)
-            instance.refresh_from_db(fields=tuple(updates))
+                instance.profile_picture = picture
+                updates.append("profile_picture")
+            profile_fields = tuple(updates)
 
-        # Sauvegarder les autres champs uniquement, sans réécrire avatar/photo.
+        if profile_fields:
+            instance.save(update_fields=profile_fields)
+
+        # Sauvegarder les autres champs sans réécrire les champs média.
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         if validated_data:
