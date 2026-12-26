@@ -15,6 +15,22 @@ export async function getTeam(teamId) {
     return data;
 }
 
+export async function updateTeam(teamSlug, payload) {
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') formData.append(key, value);
+    });
+    const {data} = await api.patch(`teams/${teamSlug}/`, formData, {
+        headers: {'Content-Type': 'multipart/form-data'},
+    });
+    return data;
+}
+
+export async function listTeamJoinRequests(teamSlug) {
+    const {data} = await api.get(`teams/${teamSlug}/requests/`);
+    return data.results || data;
+}
+
 export async function requestTeamJoin(teamId) {
     const {data} = await api.post(`teams/${teamId}/join/`);
     return data;
