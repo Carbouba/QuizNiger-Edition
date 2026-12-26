@@ -178,36 +178,37 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         }
 
     def update(self, instance, validated_data):
-        # Enregistrer avatar et photo ensemble : la contrainte CHECK est
-        # vérifiée sur la ligne finale, sans état intermédiaire invalide.
-        # Contrairement à QuerySet.update(), Model.save() déclenche
-        # FileField.pre_save() et transmet réellement le fichier au storage.
+        # La contrainte CHECK exige une mise à jour SQL unique des deux champs.
+        # FieldFile.save() envoie d'abord le fichier au storage (Cloudinary),
+        # puis QuerySet.update() écrit ensemble avatar et chemin enregistré.
         avatar = validated_data.pop("avatar", serializers.empty)
         picture = validated_data.pop("profile_picture", serializers.empty)
 
-        profile_fields = ()
         if avatar is not serializers.empty and avatar:
-            instance.avatar = avatar
-            instance.profile_picture = None
-            profile_fields = ("avatar", "profile_picture")
+            Profile.objects.filter(pk=instance.pk).update(
+                avatar=avatar,
+                profile_picture=None,
+            )
+            instance.refresh_from_db(fields=("avatar", "profile_picture"))
         elif picture is not serializers.empty and picture:
-            instance.avatar = ""
-            instance.profile_picture = picture
-            profile_fields = ("avatar", "profile_picture")
+            instance.profile_picture.save(picture.name, picture, save=False)
+            Profile.objects.filter(pk=instance.pk).update(
+                avatar="",
+                profile_picture=instance.profile_picture.name,
+            )
+            instance.refresh_from_db(fields=("avatar", "profile_picture"))
         elif avatar is not serializers.empty or picture is not serializers.empty:
-            updates = []
+            updates = {}
             if avatar is not serializers.empty:
-                instance.avatar = avatar
-                updates.append("avatar")
+                updates["avatar"] = avatar
             if picture is not serializers.empty:
-                instance.profile_picture = picture
-                updates.append("profile_picture")
-            profile_fields = tuple(updates)
+                updates["profile_picture"] = (
+                    None if picture is None else picture
+                )
+            Profile.objects.filter(pk=instance.pk).update(**updates)
+            instance.refresh_from_db(fields=tuple(updates))
 
-        if profile_fields:
-            instance.save(update_fields=profile_fields)
-
-        # Sauvegarder les autres champs sans réécrire les champs média.
+        # Sauvegarder les autres champs uniquement, sans réécrire avatar/photo.
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         if validated_data:
