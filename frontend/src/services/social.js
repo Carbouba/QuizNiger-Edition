@@ -6,7 +6,13 @@ export async function listTeams(scope = 'world') {
 }
 
 export async function createTeam(payload) {
-    const {data} = await api.post('teams/', payload);
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') formData.append(key, value);
+    });
+    const {data} = await api.post('teams/', formData, {
+        headers: {'Content-Type': 'multipart/form-data'},
+    });
     return data;
 }
 
