@@ -49,7 +49,30 @@ class PublicProfileSerializer(serializers.ModelSerializer):
             "current_exp",
             "total_exp",
             "weekly_exp",
+            "team",
         )
+
+    def get_team(self, profile):
+        membership = profile.team_memberships.filter(
+            status=TeamMembership.Status.APPROVED
+        ).select_related("team").first()
+        if not membership:
+            return None
+        picture = None
+        if membership.team.team_picture:
+            try:
+                picture = membership.team.team_picture.url
+            except ValueError:
+                picture = None
+        request = self.context.get("request")
+        if picture and request and not picture.startswith(("http://", "https://")):
+            picture = request.build_absolute_uri(picture)
+        return {
+            "id": membership.team_id,
+            "slug": membership.team.slug,
+            "team_name": membership.team.team_name,
+            "team_picture": picture,
+        }
 
     def get_best_score(self, profile):
         if hasattr(profile, "best_score"):
