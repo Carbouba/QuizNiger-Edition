@@ -26,6 +26,8 @@ from .social_serializers import (
     TeamDetailSerializer,
     TeamListSerializer,
     TeamMembershipSerializer,
+    TeamUpdateSerializer,
+    TeamJoinRequestDetailSerializer,
     TeamMessageSerializer,
     leaderboard_queryset,
 )
@@ -271,8 +273,8 @@ class TeamListCreateView(generics.ListCreateAPIView):
         return Response(output.data, status=status.HTTP_201_CREATED)
 
 
-class TeamDetailView(generics.RetrieveAPIView):
-    """Expose les détails d'une équipe et les profils de ses membres actifs."""
+class TeamDetailView(generics.RetrieveUpdateAPIView):
+    """Expose les détails d'une équipe ; seul son chef peut modifier ses informations."""
 
     serializer_class = TeamDetailSerializer
     permission_classes = (AllowAny,)
@@ -284,6 +286,52 @@ class TeamDetailView(generics.RetrieveAPIView):
             filter=Q(memberships__status=TeamMembership.Status.APPROVED),
         )
     )
+
+    def get_serializer_class(self):
+        if self.request.method in ("PUT", "PATCH"):
+            return TeamUpdateSerializer
+        return TeamDetailSerializer
+
+    def update(self, request, *args, **kwargs):
+        profile = require_verified_profile(request.user)
+        team = self.get_object()
+        is_admin = TeamMembership.objects.filter(
+            team=team,
+            profile=profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        ).exists()
+        if not is_admin:
+            raise PermissionDenied("Seul le chef de l'équipe peut modifier ses paramètres.")
+        response = super().update(request, *args, **kwargs)
+        team.refresh_from_db()
+        return Response(TeamDetailSerializer(
+            team,
+            context=self.get_serializer_context(),
+        ).data)
+
+
+class TeamJoinRequestsView(generics.ListAPIView):
+    """Liste les demandes en attente ; visible uniquement par le chef de l'équipe."""
+
+    serializer_class = TeamJoinRequestDetailSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        profile = require_verified_profile(self.request.user)
+        team = get_object_or_404(Team, slug=self.kwargs["slug"])
+        is_admin = TeamMembership.objects.filter(
+            team=team,
+            profile=profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        ).exists()
+        if not is_admin:
+            raise PermissionDenied("Seul le chef de l'équipe peut consulter les demandes.")
+        return TeamMembership.objects.filter(
+            team=team,
+            status=TeamMembership.Status.PENDING,
+        ).select_related("profile__user").order_by("created_at")
 
 
 class TeamMessagePagination(PageNumberPagination):
