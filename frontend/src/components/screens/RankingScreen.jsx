@@ -59,9 +59,9 @@ export default function RankingScreen() {
     }, 3000)
   }, [notice, error]);
 
-   const handleButtonClick = () => {
-        if (playButtonClick()) playButtonClick();
-    };
+  const handleButtonClick = () => {
+    playButtonClick();
+  };
 
   useEffect(() => {
     let active = true;
