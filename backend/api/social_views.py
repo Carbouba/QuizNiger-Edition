@@ -496,6 +496,14 @@ class TeamMembershipDecisionView(APIView):
             else:
                 membership.status = TeamMembership.Status.REJECTED
             membership.save(update_fields=("status",))
+            request_content_type = ContentType.objects.get_for_model(membership)
+            Notification.objects.filter(
+                recipient=request.user,
+                content_type=request_content_type,
+                object_id=membership.pk,
+                notification_type=Notification.Type.TEAM_JOIN_REQUEST,
+                is_read=False,
+            ).update(is_read=True)
             create_notification(
                 sender=request.user,
                 recipient=membership.profile.user,
