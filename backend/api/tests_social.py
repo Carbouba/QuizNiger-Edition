@@ -153,6 +153,36 @@ class SocialApiTests(APITestCase):
         usernames = [item["username"] for item in response.data["results"]]
         self.assertLess(usernames.index(second_user.username), usernames.index(first_user.username))
 
+    def test_friends_leaderboard_includes_only_self_and_accepted_friends(self):
+        own_user, own_profile = self.create_player("friends-rank-own")
+        friend_user, friend_profile = self.create_player("friends-rank-friend")
+        pending_user, pending_profile = self.create_player("friends-rank-pending")
+        stranger_user, stranger_profile = self.create_player("friends-rank-stranger")
+
+        for other_profile, relationship_status in (
+            (friend_profile, Friendship.Status.ACCEPTED),
+            (pending_profile, Friendship.Status.PENDING),
+        ):
+            first, second = sorted((own_profile, other_profile), key=lambda item: item.pk)
+            Friendship.objects.create(
+                profile_one=first,
+                profile_two=second,
+                requested_by=own_profile,
+                status=relationship_status,
+            )
+
+        self.client.force_authenticate(user=own_user)
+        response = self.client.get(reverse("leaderboard"), {"scope": "friends"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        usernames = {item["username"] for item in response.data["results"]}
+        self.assertSetEqual(
+            usernames,
+            {own_user.username, friend_user.username},
+        )
+        self.assertNotIn(pending_user.username, usernames)
+        self.assertNotIn(stranger_user.username, usernames)
+
     def test_team_join_requires_admin_approval_and_notifies_admin(self):
         admin_user, admin_profile = self.create_player("team-admin")
         member_user, member_profile = self.create_player("team-member")

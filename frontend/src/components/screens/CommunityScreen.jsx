@@ -67,6 +67,15 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     const [reviewForm, setReviewForm] = useState({content: '', rating: '5'});
     const [friendsTab, setFriendsTab] = useState('my-friends');
     const currentUsername = user?.username || user?.user_name || '';
+    const existingFriendUsernames = new Set([
+        ...friends.map((item) => item.friend?.username),
+        ...friendRequests.map((item) => item.friend?.username),
+    ].filter(Boolean));
+    const friendSuggestions = leaderboard.filter((player) => (
+        player.username
+        && player.username !== currentUsername
+        && !existingFriendUsernames.has(player.username)
+    ));
 
     const reload = useCallback(() => {
         setLoading(true);
@@ -83,23 +92,26 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     useEffect(() => {
         let active = true;
         const loadTab = async () => {
+            setLoading(true);
             try {
-                if (activeTab === 'leaderboard') {
-                    const data = await listLeaderboard(`${scope}`);
-                    if (active) {
-                        setLeaderboard(data)
-                        console.log('leaderboard', data)
-                    }
-                } else if (activeTab === 'teams') {
+                if (activeTab === 'teams') {
                     const data = await listTeams();
-                    console.log('teams', data);
                     if (active) setTeams(data);
                 } else if (activeTab === 'friends' && canInteract) {
-                    const data = await listFriends();
-                    console.log('freands', data);
+                    const [friendData, players] = await Promise.all([
+                        listFriends(),
+                        listLeaderboard('world'),
+                    ]);
                     if (active) {
-                        setFriends(data.friends);
-                        setFriendRequests(data.requests);
+                        setFriends(friendData.friends);
+                        setFriendRequests(friendData.requests);
+                        setLeaderboard(players);
+                    }
+                } else if (activeTab === 'friends') {
+                    if (active) {
+                        setFriends([]);
+                        setFriendRequests([]);
+                        setLeaderboard([]);
                     }
                 } else if (activeTab === 'notifications' && canInteract) {
                     const data = await listNotifications();
@@ -190,8 +202,8 @@ export default function CommunityScreen({initialTab = 'teams'}) {
         );
     };
 
-     const handleButtonClick = () => {
-        if (playButtonClick()) playButtonClick();
+    const handleButtonClick = () => {
+        playButtonClick();
     };
 
     return (
@@ -506,7 +518,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                     initial={{opacity: 0, y: 10}}
                     animate={{opacity: 1, y: 0}}
                     className="overflow-hidden   space-y-2">
-                    {leaderboard.map((player, index) => (
+                    {friendSuggestions.map((player, index) => (
                         <motion.div
                             initial={{opacity: 0, y: 10}}
                             animate={{opacity: 1, y: 0}}
@@ -530,18 +542,26 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                             </div>
                             <div className="flex shrink-0 items-center gap-3">
                                 <button type="button"
+                                        disabled={!canInteract}
                                         onClick={() => {
                                             handleButtonClick()
                                             handleFriendRequest(player?.username)
                                         }}
-                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green">Ajouter
+                                        className="rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 btn-3d-green disabled:cursor-not-allowed disabled:opacity-50">Ajouter
                                 </button>
                             </div>
 
                         </motion.div>
                     ))}
-                    {!loading && leaderboard.length === 0 &&
-                        <p className="p-6 text-sm text-slate-500">Aucun joueur classé pour le moment.</p>}
+                    {canInteract && !loading && friendSuggestions.length === 0 &&
+                        <p className="p-6 text-sm text-slate-500">Aucun nouveau joueur à suggérer pour le moment.</p>}
+                    {!canInteract && (
+                        <p className="p-4 text-sm text-slate-500">
+                            {isAuthenticated
+                                ? "Vérifie ton adresse e-mail pour pouvoir ajouter des amis."
+                                : "Connecte-toi pour pouvoir ajouter des amis."}
+                        </p>
+                    )}
                     {loading && <p className="p-6 text-sm text-slate-500">Chargement des joueurs...</p>}
                 </motion.div>
                         </div>
