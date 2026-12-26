@@ -72,6 +72,11 @@ export async function requestFriend(username) {
     return data;
 }
 
+export async function cancelFriendRequest(friendshipId) {
+    const {data} = await api.delete(`friends/requests/${friendshipId}/cancel/`);
+    return data;
+}
+
 export async function decideFriendRequest(friendshipId, decision) {
     const {data} = await api.post(`friends/requests/${friendshipId}/decision/`, {decision});
     return data;
