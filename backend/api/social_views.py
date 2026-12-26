@@ -692,7 +692,6 @@ class FriendshipRequestCancelView(APIView):
                 content_type=content_type,
                 object_id=friendship.pk,
                 notification_type=Notification.Type.FRIEND_REQUEST,
-                is_read=False,
             ).delete()
             friendship.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
