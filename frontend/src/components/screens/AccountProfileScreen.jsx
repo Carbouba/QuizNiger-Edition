@@ -152,17 +152,20 @@ export default function AccountProfileScreen() {
 
         setError('');
         setNotice('');
-        setUploadingPicture(true);
 
         if (!file.type.startsWith('image/')) {
             setError('Veuillez sélectionner un fichier image valide (JPG, PNG, WebP).');
+            event.target.value = '';
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
             setError("L'image ne doit pas dépasser 5 Mo.");
+            event.target.value = '';
             return;
         }
+
+        setUploadingPicture(true);
 
         // Pour l'affichage en direct
         setPreviewUrl(URL.createObjectURL(file))
