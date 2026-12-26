@@ -143,7 +143,6 @@ export default function AccountProfileScreen() {
 
         setProfilePicture(file);
         setPendingPictureRemoval(false);
-        setForm((current) => ({...current, avatar: ''}));
         setPreviewUrl(URL.createObjectURL(file));
         event.target.value = '';
     };
