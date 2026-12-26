@@ -292,6 +292,7 @@ export default function RankingScreen() {
                     <div className="min-w-0">
                       <p className="truncate font-bold text-slate-900">{player.full_name}</p>
                       <p className="truncate text-xs text-slate-500">@{player.username} · {player.country || 'Pays non renseigné'} · Niv. {player.level}</p>
+                      {player.team && <Link to={`/teams/${player.team.slug}`} className="mt-1 inline-block max-w-full truncate text-xs font-bold text-qn-oasis hover:underline">{player.team.team_name}</Link>}
                       {!isWeekly && <p className="text-xs text-slate-500">Meilleur score : {player.best_score || 0} pts</p>}
                     </div>
                   </div>
@@ -324,14 +325,19 @@ export default function RankingScreen() {
             return (
               <article key={team.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-black text-slate-600">#{index + 1}</span>
-                <div className="min-w-0">
-                  <p className="truncate font-bold text-slate-900">{team.team_name}</p>
-                  <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
-                  <p className="text-xs text-slate-500">{team.leader_country || 'Pays du responsable non renseigné'}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-amber-100 bg-amber-50 text-sm font-black text-amber-800">
+                    {team.team_picture ? <img src={team.team_picture} alt="" className="h-full w-full object-cover" /> : (team.team_name || 'QN').trim().slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-slate-900">{team.team_name}</p>
+                    <p className="text-xs text-slate-500">{team.member_count}/{team.capacity} membres · {team.team_score} pts</p>
+                    <p className="text-xs text-slate-500">{team.leader_country || 'Pays du responsable non renseigné'}</p>
+                  </div>
                 </div>
                 <div className="col-span-2 flex flex-wrap justify-end gap-2 sm:col-span-1">
                   <Link to={`/teams/${team.slug || team.id}`} className="btn-3d-white rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Voir l’équipe</Link>
-                  <button type="button" disabled={joinDisabled}
+                  {team.my_membership_status !== 'approved' && <button type="button" disabled={joinDisabled}
                     onClick={async () => {
                       setBusyTeamId(team.id);
                       setError('');
@@ -347,8 +353,8 @@ export default function RankingScreen() {
                       }
                     }}
                     className=" rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
-                    {busyTeamId === team.id ? 'Envoi…' : isMember ? 'Membre' : isPending ? 'Demande envoyée' : isInAnotherTeam ? 'Déjà dans une équipe' : isFull ? 'Équipe complète' : 'Rejoindre'}
-                  </button>
+                    {busyTeamId === team.id ? 'Envoi…' : isPending ? 'Demande en cours' : isInAnotherTeam ? 'Déjà dans une équipe' : isFull ? 'Équipe complète' : 'Rejoindre'}
+                  </button>}
                 </div>
               </article>
             );
