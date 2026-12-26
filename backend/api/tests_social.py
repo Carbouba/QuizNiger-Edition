@@ -473,3 +473,35 @@ class SocialApiTests(APITestCase):
         self.assertEqual(marked.status_code, status.HTTP_200_OK)
         notification.refresh_from_db()
         self.assertTrue(notification.is_read)
+
+    def test_team_score_sums_each_approved_members_best_completed_score(self):
+        first_user, first_profile = self.create_player("team-score-first")
+        second_user, second_profile = self.create_player("team-score-second")
+        pending_user, pending_profile = self.create_player("team-score-pending")
+        team = Team.objects.create(team_name="Équipe du classement")
+
+        TeamMembership.objects.create(
+            team=team,
+            profile=first_profile,
+            role=TeamMembership.Role.ADMIN,
+            status=TeamMembership.Status.APPROVED,
+        )
+        TeamMembership.objects.create(
+            team=team,
+            profile=second_profile,
+            status=TeamMembership.Status.APPROVED,
+        )
+        TeamMembership.objects.create(
+            team=team,
+            profile=pending_profile,
+            status=TeamMembership.Status.PENDING,
+        )
+
+        Game.objects.create(user=first_user, score=80, is_completed=True)
+        Game.objects.create(user=first_user, score=120, is_completed=True)
+        Game.objects.create(user=first_user, score=999, is_completed=False)
+        Game.objects.create(user=second_user, score=70, is_completed=True)
+        Game.objects.create(user=pending_user, score=500, is_completed=True)
+
+        self.assertEqual(team.team_score, 190)
+
