@@ -128,7 +128,7 @@ export default function HeroSection({ onPlayClick }) {
                         className="lg:col-span-5 flex justify-center relative">
 
 
-                                <img src="/brand-assets/HeroBanner.png" alt="" className="w-100" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                <img src="/brand-assets/HeroBanner.png" alt="" className="h-auto w-full max-w-[25rem]" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
 
                         {/* Badge Flottant : Record 14 pts */}
                         <motion.div
