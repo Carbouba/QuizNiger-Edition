@@ -178,26 +178,31 @@ class OwnProfileSerializer(serializers.ModelSerializer):
         }
 
     def update(self, instance, validated_data):
-        # Les deux colonnes sont écrites ensemble pour que la contrainte SQL
-        # ne voie jamais un état intermédiaire où photo et avatar sont actifs.
+        # Mettre à jour les deux colonnes dans une seule requête SQL.
+        # Cela évite tout état intermédiaire qui violerait la contrainte CHECK.
         avatar = validated_data.pop("avatar", serializers.empty)
         picture = validated_data.pop("profile_picture", serializers.empty)
 
         if avatar is not serializers.empty and avatar:
-            instance.avatar = avatar
-            instance.profile_picture = None
-            instance.save(update_fields=("avatar", "profile_picture"))
+            Profile.objects.filter(pk=instance.pk).update(
+                avatar=avatar,
+                profile_picture=None,
+            )
+            instance.refresh_from_db(fields=("avatar", "profile_picture"))
         elif picture is not serializers.empty and picture:
-            instance.avatar = ""
-            instance.profile_picture = picture
-            instance.save(update_fields=("avatar", "profile_picture"))
-        else:
+            Profile.objects.filter(pk=instance.pk).update(
+                avatar="",
+                profile_picture=picture,
+            )
+            instance.refresh_from_db(fields=("avatar", "profile_picture"))
+        elif avatar is not serializers.empty or picture is not serializers.empty:
+            updates = {}
             if avatar is not serializers.empty:
-                instance.avatar = avatar
+                updates["avatar"] = avatar
             if picture is not serializers.empty:
-                instance.profile_picture = picture
-            if avatar is not serializers.empty or picture is not serializers.empty:
-                instance.save(update_fields=("avatar", "profile_picture"))
+                updates["profile_picture"] = picture
+            Profile.objects.filter(pk=instance.pk).update(**updates)
+            instance.refresh_from_db(fields=tuple(updates))
 
         return super().update(instance, validated_data)
 
