@@ -56,7 +56,7 @@ function App() {
             position="bottom-left"
             reverseOrder={false}
         />
-        <div className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-amber-900">
+        <div className="min-h-screen w-full min-w-0 bg-white text-slate-900 flex flex-col justify-between selection:bg-amber-100 selection:text-amber-900">
             {/* Header global dynamique */}
             {!isAdminArea && (
                 <Header
@@ -78,7 +78,7 @@ function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
-                className="flex-1 w-full flex flex-col pb-20"
+                className="min-w-0 w-full flex-1 flex flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0"
             >
                 <Suspense fallback={<div className="mx-auto w-full max-w-6xl px-4 py-10 text-sm text-slate-500">Chargement…</div>}>
                 <Routes>
