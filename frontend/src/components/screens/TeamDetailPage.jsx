@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { LoaderCircle, MessageCircle, RefreshCw, Send } from 'lucide-react';
-import { getTeam, leaveTeam, listTeamMessages, sendTeamMessage } from '../../services/social.js';
+import { Bell, Check, LoaderCircle, MessageCircle, RefreshCw, Save, Send, Settings, X } from 'lucide-react';
+import { decideTeamMembership, getTeam, leaveTeam, listTeamJoinRequests, listTeamMessages, sendTeamMessage, updateTeam } from '../../services/social.js';
 import { useQuizGame } from '../hooks/useQuizGame.jsx';
 
 function getErrorMessage(error) {
@@ -54,6 +54,10 @@ export default function TeamDetailPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [adminTab, setAdminTab] = useState('notifications');
+  const [joinRequests, setJoinRequests] = useState([]);
+  const [settingsDraft, setSettingsDraft] = useState({team_name: '', slogan: '', capacity: 50, team_picture: null});
+  const [savingSettings, setSavingSettings] = useState(false);
   const messagesEndRef = useRef(null);
   const scrollToBottomOnUpdate = useRef(true);
 
@@ -77,6 +81,54 @@ export default function TeamDetailPage() {
 
   const isApprovedMember = team?.my_membership_status === 'approved';
   const canChat = isApprovedMember && Boolean(user?.email_verified);
+  const isTeamAdmin = team?.members?.some((member) => member.username === username && member.role === 'admin');
+
+  useEffect(() => {
+    if (!team) return;
+    setSettingsDraft({
+      team_name: team.team_name || '',
+      slogan: team.slogan || '',
+      capacity: team.capacity || 50,
+      team_picture: null,
+    });
+  }, [team?.id, team?.team_name, team?.slogan, team?.capacity]);
+
+  useEffect(() => {
+    if (!isTeamAdmin || !team?.slug) {
+      setJoinRequests([]);
+      return undefined;
+    }
+    let active = true;
+    listTeamJoinRequests(team.slug)
+      .then((data) => { if (active) setJoinRequests(data); })
+      .catch((requestError) => { if (active) setError(getErrorMessage(requestError)); });
+    return () => { active = false; };
+  }, [isTeamAdmin, team?.slug]);
+
+  async function handleMembershipDecision(membershipId, decision) {
+    try {
+      await decideTeamMembership(membershipId, decision);
+      setJoinRequests((current) => current.filter((item) => item.id !== membershipId));
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    }
+  }
+
+  async function handleSaveTeamSettings(event) {
+    event.preventDefault();
+    if (!team?.slug || savingSettings) return;
+    setSavingSettings(true);
+    setError('');
+    try {
+      const updated = await updateTeam(team.slug, settingsDraft);
+      setTeam((current) => ({...current, ...updated}));
+      setSettingsDraft((current) => ({...current, team_picture: null}));
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setSavingSettings(false);
+    }
+  }
   const isTeamAdmin = team?.members?.some((member) => member.username === username && member.role === 'admin');
 
   async function handleLeaveTeam() {
@@ -209,6 +261,64 @@ export default function TeamDetailPage() {
       </div>
 
       {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">{error}</p>}
+
+      {isTeamAdmin && (
+        <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Gestion de l’équipe">
+            <button type="button" role="tab" aria-selected={adminTab === 'notifications'} onClick={() => setAdminTab('notifications')}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold ${adminTab === 'notifications' ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-700'}`}>
+              <Bell size={16} /> Notifications
+              {joinRequests.length > 0 && <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs text-white">{joinRequests.length}</span>}
+            </button>
+            <button type="button" role="tab" aria-selected={adminTab === 'settings'} onClick={() => setAdminTab('settings')}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold ${adminTab === 'settings' ? 'bg-qn-oasis text-white' : 'bg-slate-100 text-slate-700'}`}>
+              <Settings size={16} /> Paramètres de l’équipe
+            </button>
+          </div>
+          {adminTab === 'notifications' && (
+            <div className="space-y-3">
+              <h2 className="text-lg font-black text-slate-900">Demandes d’adhésion</h2>
+              {joinRequests.map((request) => (
+                <article key={request.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 p-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-50 font-bold text-amber-800">
+                    {request.profile_picture ? <img src={request.profile_picture} alt="" className="h-full w-full object-cover" /> : (request.full_name || request.username || '?').slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-900">{request.full_name}</p>
+                    <p className="text-xs text-slate-500">@{request.username} · Niveau {request.level}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => handleMembershipDecision(request.id, 'approve')} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-emerald-100 px-3 text-xs font-bold text-emerald-800"><Check size={14} /> Accepter</button>
+                    <button type="button" onClick={() => handleMembershipDecision(request.id, 'reject')} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-rose-100 px-3 text-xs font-bold text-rose-800"><X size={14} /> Refuser</button>
+                  </div>
+                </article>
+              ))}
+              {joinRequests.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Aucune nouvelle demande d’adhésion.</p>}
+            </div>
+          )}
+          {adminTab === 'settings' && (
+            <form onSubmit={handleSaveTeamSettings} className="space-y-3">
+              <label className="block text-sm font-semibold text-slate-700">Nom de l’équipe
+                <input required maxLength={100} value={settingsDraft.team_name} onChange={(event) => setSettingsDraft((current) => ({...current, team_name: event.target.value}))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3" />
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">Devise
+                <input maxLength={255} value={settingsDraft.slogan} onChange={(event) => setSettingsDraft((current) => ({...current, slogan: event.target.value}))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3" />
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">Capacité maximale
+                <input type="number" min="1" max="50" value={settingsDraft.capacity} onChange={(event) => setSettingsDraft((current) => ({...current, capacity: Number(event.target.value)}))} className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3" />
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">Photo de l’équipe
+                <input type="file" accept="image/*" onChange={(event) => setSettingsDraft((current) => ({...current, team_picture: event.target.files?.[0] || null}))} className="mt-1 block w-full text-sm" />
+              </label>
+              <button type="submit" disabled={savingSettings} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-qn-oasis px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
+                {savingSettings ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />} Enregistrer les paramètres
+              </button>
+            </form>
+          )}
+        </section>
+      )}
+
+
 
       <div className="mt-8">
         <h2 className="mb-4 text-2xl font-black text-slate-900">Membres de l'équipe</h2>
