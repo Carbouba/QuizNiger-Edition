@@ -28,6 +28,7 @@ class PublicProfileSerializer(serializers.ModelSerializer):
     completed_without_hint = serializers.SerializerMethodField()
     first_try_win = serializers.SerializerMethodField()
     weekly_exp = serializers.IntegerField(read_only=True)
+    team = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
