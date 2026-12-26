@@ -119,7 +119,7 @@ export async function getOwnProfile() {
 }
 
 export async function updateOwnProfile(payload) {
-    const config = payload instanceof FormData
+    const config = typeof FormData !== 'undefined' && payload instanceof FormData
         ? {headers: {'Content-Type': 'multipart/form-data'}}
         : {};
     const {data} = await api.patch('profile/me/', payload, config);
