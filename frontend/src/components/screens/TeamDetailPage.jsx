@@ -129,7 +129,6 @@ export default function TeamDetailPage() {
       setSavingSettings(false);
     }
   }
-  const isTeamAdmin = team?.members?.some((member) => member.username === username && member.role === 'admin');
 
   async function handleLeaveTeam() {
     const confirmed = window.confirm('Veux-tu vraiment quitter cette équipe ? Tu perdras l’accès à son chat et à ses espaces réservés aux membres.');
