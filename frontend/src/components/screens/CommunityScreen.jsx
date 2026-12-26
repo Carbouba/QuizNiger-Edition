@@ -145,7 +145,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
     useEffect(() => {
         if (!selectedTeamId) return undefined;
         let active = true;
-        getTeam(selectedTeamId)
+        getTeam(selectedTeam?.slug || selectedTeamId)
             .then((team) => {
                 if (active) {
                     setSelectedTeam((current) => current?.id === selectedTeamId ? team : current);
@@ -293,7 +293,7 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                                     </div>
                                     <button type="button" onClick={() => {
                                         handleButtonClick()
-                                        setSelectedTeam({id: team.id})
+                                        setSelectedTeam({id: team.id, slug: team.slug})
                                     }} className="min-w-0 text-left">
                                         <h2 className="truncate font-display text-xl font-bold text-slate-900">{team.team_name}</h2>
                                         <p className="mt-1 truncate text-sm text-slate-600">{team.slogan || 'Aucune devise'}</p>
