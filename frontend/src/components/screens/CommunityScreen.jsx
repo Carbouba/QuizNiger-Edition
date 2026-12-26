@@ -118,6 +118,18 @@ export default function CommunityScreen({initialTab = 'teams'}) {
         };
     }, [activeTab, canInteract, refreshKey]);
 
+    useEffect(() => {
+        if (!canInteract) {
+            setNotifications([]);
+            return undefined;
+        }
+        let active = true;
+        listNotifications()
+            .then((data) => { if (active) setNotifications(data); })
+            .catch((requestError) => { if (active) setError(getErrorMessage(requestError)); });
+        return () => { active = false; };
+    }, [canInteract, refreshKey]);
+
     const selectedTeamId = selectedTeam?.id;
     useEffect(() => {
         if (!selectedTeamId) return undefined;
@@ -235,6 +247,11 @@ export default function CommunityScreen({initialTab = 'teams'}) {
                         }`}
                     >
                         <Icon size={16}/>{label}
+                        {id === 'notifications' && notifications.filter((item) => !item.is_read).length > 0 && (
+                            <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-black text-white">
+                                {notifications.filter((item) => !item.is_read).length > 99 ? '99+' : notifications.filter((item) => !item.is_read).length}
+                            </span>
+                        )}
                         {/*{id === 'notifications' && <span className="absolute right-50 flex items-center justify-center w-5 h-5 rounded-full bg-red-600">*/}
                         {/*    {notifications.length > 0*/}
                         {/*        ? notifications.length*/}
